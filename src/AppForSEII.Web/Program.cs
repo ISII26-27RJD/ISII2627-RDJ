@@ -7,13 +7,13 @@ using AppForSEII.Web.Components.Account;
 using AppForSEII.Web.Data;
 using AppForSEII.Web.API;
 
-
+//PRIMERA MITAD: INYECCIÓN DE LAS DEPENDENCIAS DE Y REGISTRO DE SERVICIOS
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+    .AddInteractiveServerComponents(); //Mete registros de servicios necesarios para ejecutar componentes en modo servidor interactivo
 
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityRedirectManager>();
@@ -24,7 +24,7 @@ builder.Services.AddAuthentication(options =>
         options.DefaultScheme = IdentityConstants.ApplicationScheme;
         options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
     })
-    .AddIdentityCookies();
+    .AddIdentityCookies(); //Estos son los cookies de autentificación
 
 // var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 // builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -38,7 +38,9 @@ string? connection2Database = builder.Configuration.GetValue(typeof(string), "DB
 // If we are using the Production Environment, then the AZURE DB should be used,
 // otherwise the localdb or SQLite should be used
 //https://learn.microsoft.com/en-us/aspnet/core/fundamentals/environments?source=recommendations&view=aspnetcore-7.0
-switch (connection2Database) {
+
+switch (connection2Database) { //Leémos una clave 
+    //Este switch nos deja elegir entre la memoria, la variable de entorno, o un caso default (SQL server con "DefaultConection")
     case "SQLite":
         var _connection = new SqliteConnection("Filename=:memory:");
         //connection in case a persistent database is required
@@ -59,6 +61,7 @@ switch (connection2Database) {
             options.UseSqlServer(connectionString));
         break;
 }
+//NOTA IMPOTANTE: appsettings.json tiene a "DefaultConnection" como local, por lo que entrará en el caso default.
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
@@ -78,7 +81,13 @@ string? URI2API = builder.Configuration.GetValue(typeof(string), "AppForSEIIAPIC
 //the environment variable URI2API is defined in appsettings.json
 builder.Services.AddScoped<AppForSEIIAPIClient>(sp =>new AppForSEIIAPIClient(URI2API, new HttpClient()));
 
+
+//FIN DE LA PRIMERA MITAD DE PROGRAM.CS
+
 var app = builder.Build();
+
+//SEGUNDA MITAD: PIPELINE HTTP
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -98,7 +107,7 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+    .AddInteractiveServerRenderMode(); //Conectamos componente App, y activamos dicho componente de renderización
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();

@@ -61,4 +61,15 @@ public class ReservaStateContainer
         return true;
     }//Del método.
 
+    //¿Y si quiero vaciar del todo el carro de la compra?
+    public void ClearPistas()
+    {
+        if (Reserva.PistasReservadas.Count == 0)
+            return; //No hagas nada si no tienes nada, porque, uhhhhhhhhhhhhhhhhhh, 0-0 = 0.
+
+        Reserva.PistasReservadas.Clear();
+        ActualizarPrecioTotal();
+        NotifyStateChanged();
+    }//Del método
+
 }// De la clase

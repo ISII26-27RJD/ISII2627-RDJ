@@ -10,3 +10,22 @@
 @inject ReservaStateContainer reservaState
 @inject NavigationManager navigation
 @inject ILogger<ListPistasParaReservar> logger
+
+<PageTitle>Reservar pista</PageTitle>
+
+<div class="container-fluid">
+    <h3>Reservar pista</h3>
+    
+    @* En el caso de una fecha erroneo o fallo de la API*@
+    @if (!string.IsNullOrEmpty(errors))
+    {
+        <div class="row">
+            <div class="col">
+                <div class="alert alert-danger" role="alert" id="ErrorsShown">
+                    @errors
+                </div>
+            </div>
+        </div>
+    }
+
+</div>

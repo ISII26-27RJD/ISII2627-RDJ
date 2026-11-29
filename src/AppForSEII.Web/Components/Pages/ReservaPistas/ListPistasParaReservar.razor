@@ -1,0 +1,12 @@
+@page "/rentals/listpistasparareservar" 
+@*Por una URL, Y TIENE QUE COINCIDIR CON LA ESCRITA EN NAVMENU*@
+
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@* Descomenta el Authorize cuando tengamos listo el login *@
+@* @attribute [Authorize] *@
+
+@inject AppForSEIIAPIClient apiservice
+@inject ReservaStateContainer reservaState
+@inject NavigationManager navigation
+@inject ILogger<ListPistasParaReservar> logger

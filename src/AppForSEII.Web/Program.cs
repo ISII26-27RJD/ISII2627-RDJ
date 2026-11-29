@@ -6,6 +6,7 @@ using AppForSEII.Web.Components;
 using AppForSEII.Web.Components.Account;
 using AppForSEII.Web.Data;
 using AppForSEII.Web.API;
+using AppForSEII.Web;
 
 //PRIMERA MITAD: INYECCIÓN DE LAS DEPENDENCIAS DE Y REGISTRO DE SERVICIOS
 
@@ -15,7 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents(); //Mete registros de servicios necesarios para ejecutar componentes en modo servidor interactivo
 
-builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddCascadingAuthenticationState();// Autentificación en cascada.
 builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
 
@@ -65,6 +66,7 @@ switch (connection2Database) { //Leémos una clave
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
+//Estos son los servicios de autentificación que estan asociados con DbContext
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
     {
         options.SignIn.RequireConfirmedAccount = true;
@@ -76,11 +78,14 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
+//Leemos "AppForSEIIAPIClient_URL" dentro de appsettings.json, que tiene que valer como 5180
 string? URI2API = builder.Configuration.GetValue(typeof(string), "AppForSEIIAPIClient_URL") as string;
 
 //the environment variable URI2API is defined in appsettings.json
 builder.Services.AddScoped<AppForSEIIAPIClient>(sp =>new AppForSEIIAPIClient(URI2API, new HttpClient()));
-
+//Con el cliente registrado como "scooped", algo que obliga a crear una instacia por sesión de usuaria
+//builder.Services.AddScoped<ReservaStateContainer>(); //DESCOMENTAR CUANDO TENGAMOS EL CONTAINER HECHO
+//OJO: cada instancia recibe una URL base y un nuevo HttpClient() para peticiones HTTP para AppForSEII.API
 
 //FIN DE LA PRIMERA MITAD DE PROGRAM.CS
 
@@ -110,6 +115,6 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode(); //Conectamos componente App, y activamos dicho componente de renderización
 
 // Add additional endpoints required by the Identity /Account Razor components.
-app.MapAdditionalIdentityEndpoints();
+app.MapAdditionalIdentityEndpoints(); //Expone las rutas de "login/registro" de "/Account"
 
 app.Run();

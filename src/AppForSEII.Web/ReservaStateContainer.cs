@@ -72,4 +72,10 @@ public class ReservaStateContainer
         NotifyStateChanged();
     }//Del método
 
+    private void ActualizarPrecioTotal()
+    {
+        //Math.Round para evitar residuos insignificantes
+        Reserva.PrecioTotal = Math.Round(Reserva.PistasReservadas.Sum(p => p.Precio), 2);
+    }
+
 }// De la clase

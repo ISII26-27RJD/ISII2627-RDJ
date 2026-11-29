@@ -94,4 +94,22 @@ public class ReservaStateContainer
         //Si el usuario vuelve a entrar para otra reserva, no volverá a ver las pistas de la sesión anterior
     }
 
+    public void SetFechaReserva(DateTimeOffset? fechaReserva)
+    {
+        // Llega null? (usuario borra el input date), normalizamos a hoy
+        // fecha pasada? la rechazamos sin vaciar el carrito.
+        var nuevaFecha = (fechaReserva ?? DateTimeOffset.Now).Date;
+
+        if (nuevaFecha < DateTime.Today)
+            return;
+
+        if (Reserva.FechaReserva?.Date == nuevaFecha)
+            return;
+
+        Reserva.FechaReserva = nuevaFecha; //Actualizamos fecha
+        Reserva.PistasReservadas.Clear(); //vaciamos la lista
+        ActualizarPrecioTotal(); //Ponemos el precio a cero
+        NotifyStateChanged(); //Notificamos al resto de subscriptores
+    }//Del método
+
 }// De la clase

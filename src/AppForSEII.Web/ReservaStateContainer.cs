@@ -28,6 +28,8 @@ public class ReservaStateContainer
 
     public bool AddPistaToReserva(PistaParaReservarDTO pista)
     {
+        //Transformo un DTO de lectura, a un DTO de creación (SELECT -> POST)
+
         if (Reserva.PistasReservadas.Any(p => p.IdPista == pista.IdPista))
             return false; //Recorro duplicados, evito pistas con mísmo id.
             //Falso si ya estoy adentro, nada si no es el caso,
@@ -40,7 +42,7 @@ public class ReservaStateContainer
             NPersonas = pista.NPersonas,
             Precio = pista.Precio
             //OBSERVACIONES NO SE ASIGNA, POR LO QUE SE DEJA NULL
-        }); //Pistas reservadas guarda del tipo "PistaReservadaForCreateItemDTO", es decir, la reserva de la gran reserva final
+        }); 
         
 
         ActualizarPrecioTotal(); //recalculamos precio total
@@ -48,6 +50,7 @@ public class ReservaStateContainer
         return true;
     }
 
+    //Damos soporte al FA3, busco con ID para no depender de una referencia exacta del objeto
     public bool RemovePistaFromReserva(int idPista)
     {
         //Vamos a obtener el primer elemento que coincida con el primer id que tenga, teniendo una comparación comparable.
@@ -62,6 +65,7 @@ public class ReservaStateContainer
     }//Del método.
 
     //¿Y si quiero vaciar del todo el carro de la compra?
+    //OJO, vaciar lista, no resetear la reserva completa.
     public void ClearPistas()
     {
         if (Reserva.PistasReservadas.Count == 0)
@@ -74,8 +78,11 @@ public class ReservaStateContainer
 
     private void ActualizarPrecioTotal()
     {
-        //Math.Round para evitar residuos insignificantes
+        //Math.Round para evitar residuos insignificantes...
         Reserva.PrecioTotal = Math.Round(Reserva.PistasReservadas.Sum(p => p.Precio), 2);
+
+        //La idea detras de que esto es la encapsulación y la consistencia.
+        //Si lo llaman Add, Remove o Clear, el precio total nunca queda desincronizado, ni es necesario repetir formulas en varias páginas Razor
     }
 
 }// De la clase

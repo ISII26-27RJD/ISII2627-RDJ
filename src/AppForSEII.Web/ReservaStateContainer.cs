@@ -48,4 +48,17 @@ public class ReservaStateContainer
         return true;
     }
 
+    public bool RemovePistaFromReserva(int idPista)
+    {
+        //Vamos a obtener el primer elemento que coincida con el primer id que tenga, teniendo una comparación comparable.
+        var pista = Reserva.PistasReservadas.FirstOrDefault(p => p.IdPista == idPista); 
+        if (pista is null)
+            return false;
+
+        Reserva.PistasReservadas.Remove(pista);
+        ActualizarPrecioTotal(); //recalcula precio total
+        NotifyStateChanged(); //Notifica
+        return true;
+    }//Del método.
+
 }// De la clase

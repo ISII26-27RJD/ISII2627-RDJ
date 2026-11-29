@@ -4,5 +4,48 @@ namespace AppForSEII.Web;
 
 public class ReservaStateContainer
 {
-    
+    //Vamos a guardar directamete un ReservaForCreateDTO.
+    //Esto es lo que espera CreatePistareservaAsync en POST
+    public ReservaForCreateDTO Reserva { get; private set; } = CrearReservaVacia();
+    //El set es private porque quiero evitar que el mirar reemplaze el DTO por completo
+
+    //OnChange es un evento al que los componentes Razon se subscriben para enterarse de cambios en el carrito la compra.
+    public event Action? OnChange;
+
+    //ESTE MÉTODO ES AUXILIAR PARA CENTRALIZAR EL NACIMIENTO DE UNA NUEVA RESERVA
+    //Usarlo tras crear el contenedor, y vaciarlo cuando acabe una reserva
+    private static ReservaForCreateDTO CrearReservaVacia() => new()
+    {
+        //"muestra una lista con las pistas en el día actual" esto es requisito
+        FechaReserva = DateTimeOffset.Now.Date, 
+        PistasReservadas = new List<PistaReservadaForCreateItemDTO>()
+        //Con esta lista vacía (TILDE SIN INTELIGENCIA ARTIFICIAL) garantizamos que nunca sea null trash hcaer .add(), .any() o por cada reserva, etc etc etc.
+    };
+
+    //Onchange?.Invoke() dispara aviso a todos los subscriptores si hay alguno.
+    // Meter un .? evita NullRefferenceException si onchange resulta ser null
+    private void NotifyStateChanged() => OnChange?.Invoke(); 
+
+    public bool AddPistaToReserva(PistaParaReservarDTO pista)
+    {
+        if (Reserva.PistasReservadas.Any(p => p.IdPista == pista.IdPista))
+            return false; //Recorro duplicados, evito pistas con mísmo id.
+            //Falso si ya estoy adentro, nada si no es el caso,
+
+        Reserva.PistasReservadas.Add(new PistaReservadaForCreateItemDTO
+        {
+            IdPista = pista.IdPista,
+            NombrePista = pista.NombrePista,
+            TipoDeporte = pista.NombreDeporte,
+            NPersonas = pista.NPersonas,
+            Precio = pista.Precio
+            //OBSERVACIONES NO SE ASIGNA, POR LO QUE SE DEJA NULL
+        }); //Pistas reservadas guarda del tipo "PistaReservadaForCreateItemDTO", es decir, la reserva de la gran reserva final
+        
+
+        ActualizarPrecioTotal(); //recalculamos precio total
+        NotifyStateChanged(); //Avisamos a los componentes subscritos
+        return true;
+    }
+
 }// De la clase

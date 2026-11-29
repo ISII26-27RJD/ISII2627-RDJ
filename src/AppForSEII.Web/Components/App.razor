@@ -29,4 +29,6 @@
 
     private IComponentRenderMode? PageRenderMode =>
         HttpContext.AcceptsInteractiveRouting() ? InteractiveServer : null;
+    //En nuestro caso, en vez de preguntar a la cadena /Account manualmente, preguntamos a HttpContext si 
+    //esta petición acepta enrutamiento interactivo
 }

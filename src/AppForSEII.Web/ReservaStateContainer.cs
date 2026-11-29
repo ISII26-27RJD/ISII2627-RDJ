@@ -19,7 +19,7 @@ public class ReservaStateContainer
         //"muestra una lista con las pistas en el día actual" esto es requisito
         FechaReserva = DateTimeOffset.Now.Date, 
         PistasReservadas = new List<PistaReservadaForCreateItemDTO>()
-        //Con esta lista vacía (TILDE SIN INTELIGENCIA ARTIFICIAL) garantizamos que nunca sea null trash hcaer .add(), .any() o por cada reserva, etc etc etc.
+        //Con esta lista vacía garantizamos que nunca sea null trash hcaer .add(), .any() o por cada reserva, etc etc etc.
     };
 
     //Onchange?.Invoke() dispara aviso a todos los subscriptores si hay alguno.
@@ -83,6 +83,15 @@ public class ReservaStateContainer
 
         //La idea detras de que esto es la encapsulación y la consistencia.
         //Si lo llaman Add, Remove o Clear, el precio total nunca queda desincronizado, ni es necesario repetir formulas en varias páginas Razor
+    }
+
+    public void ReservaProcessed()
+    {
+        Reserva = CrearReservaVacia();
+        NotifyStateChanged();
+
+        //Me aseguro que cuando el POST acabe, sustituimos nuestra Reserva por una vacía.
+        //Si el usuario vuelve a entrar para otra reserva, no volverá a ver las pistas de la sesión anterior
     }
 
 }// De la clase

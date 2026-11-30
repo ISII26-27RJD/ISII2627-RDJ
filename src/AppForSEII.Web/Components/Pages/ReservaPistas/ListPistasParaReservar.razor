@@ -14,7 +14,7 @@
 <PageTitle>Reservar pista</PageTitle>
 
 <div class="container-fluid">
-    <h3>Reservar pista</h3>
+    <h3>Reservar pistas</h3>
 
     @* En el caso de una fecha erroneo o fallo de la API*@
     @if (!string.IsNullOrEmpty(errors))
@@ -87,30 +87,31 @@
                             <th>Precio / día</th>
                             <th>Seleccionar</th>
                         </tr>
-
-                        <tbody>
-                            @foreach (var pista in Pistas)
-                            {
-                                <tr id="PistaData_@pista.NombrePista"> @*Cada fila y boton tienen identificador propio*@
-                                    <td>@pista.NombrePista</td>
-                                    <td>@pista.NPersonas</td> 
-                                    <td>@pista.NombreDeporte</td>
-                                    <td>@pista.Precio.ToString("0.00") €</td>
-                                    <td>
-                                        <button type="button"
-                                                class="btn btn-outline-secondary btn-sm"
-                                                id="pistaToReserve_@pista.NombrePista"
-                                                @onclick="() => AddPista(pista)">
-                                            Añadir
-                                        </button>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                        @*el marcado <th> se repetira por cada nuevo SELECT que devuelva la API*@
-                        @*Todo esto ocurre gracias al for each que dejamos escrito*@
-                        @*Además, al añadir una pista necesitamos saber cual, por lo que un método lambda se encargade eso*@
                     </thead>
+                    
+                    <tbody>
+                        @foreach (var pista in Pistas)
+                        {
+                            <tr id="PistaData_@pista.NombrePista"> @*Cada fila y boton tienen identificador propio*@
+                                <td>@pista.NombrePista</td>
+                                <td>@pista.NPersonas</td> 
+                                <td>@pista.NombreDeporte</td>
+                                <td>@pista.Precio.ToString("0.00") €</td>
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-sm"
+                                            id="pistaToReserve_@pista.NombrePista"
+                                            @onclick="() => AddPista(pista)">
+                                        Añadir
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    @*el marcado <th> se repetira por cada nuevo SELECT que devuelva la API*@
+                    @*Todo esto ocurre gracias al for each que dejamos escrito*@
+                    @*Además, al añadir una pista necesitamos saber cual, por lo que un método lambda se encargade eso*@
+                    
                 </table>
             }@*Del else*@
         </div>

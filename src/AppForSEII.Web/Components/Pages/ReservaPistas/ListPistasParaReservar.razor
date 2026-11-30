@@ -37,6 +37,7 @@
                        id="inputDeporte"
                        @bind="nombreDeporte"
                        placeholder="Ej: Pádel, Tenis..." />
+                       @* Es texto libre porque la API no tiene endpoint para listar deportes *@
             </div>
         </div>
 
@@ -55,11 +56,23 @@
             <button type="button"
                     class="btn btn-primary"
                     id="searchPistas"
-                    @onclick="SearchPistas">
+                    @onclick="SearchPistas"> 
                 Buscar pistas para reservar
             </button>
         </div>
+        @*Onclick llama a un método. De momento saldrán errores porque no he realizado el método.*@
 
     <div/>
+
+    @if (Pistas == null)
+    {
+        <p><em>Cargando pistas disponibles...</em></p>
+    }
+    else if (!Pistas.Any())
+    {
+        <div class="alert alert-warning" role="alert" id="NoPistasWarning">
+            No hay pistas disponibles para la fecha y filtros seleccionados.
+        </div>
+    }
 
 </div>

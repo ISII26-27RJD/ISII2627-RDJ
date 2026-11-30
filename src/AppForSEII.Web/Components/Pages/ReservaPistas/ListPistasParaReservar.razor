@@ -158,3 +158,12 @@
     </div>
 
 </div>
+
+@code {
+    private ReservaForCreateDTO reserva => reservaState.Reserva; //Atajo para la reserva comparida
+    private ICollection<PistaParaReservarDTO>? Pistas { get; set; }
+
+    private string? nombreDeporte;
+    private DateTime? fechaReserva;
+    private string errors = "";
+}

@@ -119,7 +119,11 @@
             <div class="card" id="ReservaCart">
                 <div class="card-body">
                     <h5 class="card-title">Carro de reserva</h5>
-                    
+                        @if (!reserva.PistasReservadas.Any())
+                        {
+                            <p class="text-muted">No has seleccionado ninguna pista.</p>
+                        }
+                        
                 </div>
             </div>
         </div>

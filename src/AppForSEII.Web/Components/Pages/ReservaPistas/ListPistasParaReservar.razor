@@ -62,7 +62,7 @@
         </div>
         @*Onclick llama a un método. De momento saldrán errores porque no he realizado el método.*@
 
-    <div/>
+    </div>
 
     <div class="row">
         <div class="col-md-8">
@@ -233,5 +233,25 @@
         //En resumen, llamo a la API y actualizo stateContainer.
         //Si falla, o espero un fallo en los filtros de busqueda, o espero cualquier fallo de la API
         //UN ejemplo de un fallo de la API es arrancar la web sin la API
+    }//Del SearchPistas
+
+    private void AddPista(PistaParaReservarDTO pista)
+    {
+        reservaState.AddPistaToReserva(pista);
     }
+
+    private void RemovePista(int idPista)
+    {
+        reservaState.RemovePistaFromReserva(idPista);
+    }
+
+    private void HacerReserva()
+    {
+        navigation.NavigateTo("/rentals/createpistasreserva");
+        //Darle a este boton nos redirige a la página para una nueva reserva.
+    }
+
+    //Por cierto, cada evento de un user dispara la actualización de dicho componente.
+    //Añadir y quitar pistas los tenemos dentro de esta propia lista, por lo que se repintarán en cuenta acaben los métodos del contenedor.
+    //Es por esto que NO USAMOS @ONCHANGE, solo necesario si otro componente tiene que enterarse de los cambios de este carro. 
 }

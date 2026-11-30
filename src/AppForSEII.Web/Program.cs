@@ -84,7 +84,7 @@ string? URI2API = builder.Configuration.GetValue(typeof(string), "AppForSEIIAPIC
 //the environment variable URI2API is defined in appsettings.json
 builder.Services.AddScoped<AppForSEIIAPIClient>(sp =>new AppForSEIIAPIClient(URI2API, new HttpClient()));
 //Con el cliente registrado como "scooped", algo que obliga a crear una instacia por sesión de usuaria
-//builder.Services.AddScoped<ReservaStateContainer>(); //DESCOMENTAR CUANDO TENGAMOS EL CONTAINER HECHO
+builder.Services.AddScoped<ReservaStateContainer>();
 //OJO: cada instancia recibe una URL base y un nuevo HttpClient() para peticiones HTTP para AppForSEII.API
 
 //FIN DE LA PRIMERA MITAD DE PROGRAM.CS

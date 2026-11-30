@@ -166,4 +166,11 @@
     private string? nombreDeporte;
     private DateTime? fechaReserva;
     private string errors = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        fechaReserva = reserva.FechaReserva?.Date ?? DateTime.Today;
+        await SearchPistas();
+        //La carga inicial, solo se ejecuta una vez y se usa como lugar para cargar datos.
+    }
 }

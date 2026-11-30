@@ -167,10 +167,35 @@
     private DateTime? fechaReserva;
     private string errors = "";
 
+    //La carga inicial, solo se ejecuta una vez y se usa como lugar para cargar datos.
     protected override async Task OnInitializedAsync()
     {
+        //No fuerzo la fecha de hoy, primero leo el StateContainer. 
+        //Si es la primera vez que veo StateContainer, entonces si es la fecha de hoy
         fechaReserva = reserva.FechaReserva?.Date ?? DateTime.Today;
         await SearchPistas();
-        //La carga inicial, solo se ejecuta una vez y se usa como lugar para cargar datos.
+    }
+
+    //Comentario más tarde
+    private async Task SearchPistas()
+    {
+        errors = ""; //Inicialmente reseteamos los errores
+
+        var fechaConsulta = fechaReserva?.Date ?? DateTime.Today;
+        fechaReserva = fechaConsulta; //Normalizamos la fecha, en caso de que se borre el <input type="date">
+
+        if (fechaConsulta < DateTime.Today)
+        {
+            errors = "La fecha de reserva no puede ser anterior al día de hoy.";
+            Pistas = new List<PistaParaReservarDTO>();
+            return;
+        }
+
+        string? filtroDeporte = string.IsNullOrWhiteSpace(nombreDeporte)
+            ? null
+            : nombreDeporte.Trim(); //Si tiene texto, quito espacios sobrantes con Trim
+        //Por cierto, esto es una limpieza de filtros
+
+        
     }
 }

@@ -74,5 +74,44 @@
             No hay pistas disponibles para la fecha y filtros seleccionados.
         </div>
     }
+    else
+    {
+        <table class = "table table-striped table-hover" id="TablaOfPistas">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Aforo</th>
+                    <th>Tipo de deporte</th>
+                    <th>Precio / día</th>
+                    <th>Seleccionar</th>
+                </tr>
+
+                <tbody>
+                    @foreach (var pista in Pistas)
+                    {
+                        <tr id="PistaData_@pista.NombrePista"> @*Cada fila y boton tienen identificador propio*@
+                            <td>@pista.NombrePista</td>
+                            <td>@pista.NPersonas</td> 
+                            <td>@pista.NombreDeporte</td>
+                            <td>@pista.Precio.ToString("0.00") €</td>
+                            <td>
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm"
+                                        id="pistaToReserve_@pista.NombrePista"
+                                        @onclick="() => AddPista(pista)">
+                                    Añadir
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                @*el marcado <th> se repetira por cada nuevo SELECT que devuelva la API*@
+                @*Todo esto ocurre gracias al for each que dejamos escrito*@
+                @*Además, al añadir una pista necesitamos saber cual, por lo que un método lambda se encargade eso*@
+
+                
+            </thead>
+        </table>
+    }
 
 </div>

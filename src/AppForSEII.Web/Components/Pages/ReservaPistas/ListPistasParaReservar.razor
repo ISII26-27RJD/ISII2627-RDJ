@@ -196,6 +196,42 @@
             : nombreDeporte.Trim(); //Si tiene texto, quito espacios sobrantes con Trim
         //Por cierto, esto es una limpieza de filtros
 
-        
+        try
+        {
+            Pistas = await apiservice.GetPistasParaReservarAsync(
+                filtroDeporte,
+                new DateTimeOffset(fechaConsulta));
+
+            reservaState.SetFechaReserva(new DateTimeOffset(fechaConsulta));
+            //GetPistasParaReservarAsync demanda DateTimeOffset
+        }
+        catch (ApiException<ValidationProblemDetails> ex)
+        {
+            logger.LogError(ex, "Error de validación al buscar pistas.");
+
+            if (ex.Result?.Errors != null && ex.Result.Errors.Any())
+            {
+                //PARA UN FUTURO, recuerda que sin la interrogación en Result, SI FUERA NULL, nos salta error, y eso se vuelve false.
+                errors = string.Join(
+                    " ",
+                    ex.Result.Errors.Values.SelectMany(v => v)
+                );
+            }
+            else
+            {
+                errors = "Los filtros de búsqueda no son válidos.";
+            }
+            //Todo esto puede reducirse a una línea, aunque por motivos de lectura he decidido dividirlo en if-else
+            Pistas = new List<PistaParaReservarDTO>();
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "Error de API al buscar pistas.");
+            errors = "Error al conectar con el sistema para obtener las pistas disponibles.";
+            Pistas = new List<PistaParaReservarDTO>();
+        }
+        //En resumen, llamo a la API y actualizo stateContainer.
+        //Si falla, o espero un fallo en los filtros de busqueda, o espero cualquier fallo de la API
+        //UN ejemplo de un fallo de la API es arrancar la web sin la API
     }
 }

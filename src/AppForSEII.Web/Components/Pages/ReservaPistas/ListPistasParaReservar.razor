@@ -15,7 +15,7 @@
 
 <div class="container-fluid">
     <h3>Reservar pista</h3>
-    
+
     @* En el caso de una fecha erroneo o fallo de la API*@
     @if (!string.IsNullOrEmpty(errors))
     {
@@ -27,5 +27,39 @@
             </div>
         </div>
     }
+
+    <div class="row mb-3 g-2 align-items-end">
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text">Deporte</span>
+                <input type="text"
+                       class="form-control"
+                       id="inputDeporte"
+                       @bind="nombreDeporte"
+                       placeholder="Ej: Pádel, Tenis..." />
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text">Fecha</span>
+                <input type="date"
+                       class="form-control"
+                       id="inputFecha"
+                       @bind="fechaReserva" /> 
+                       @*Bind conecta el imput con tu variable C# en ambas direcciones, es decir, codigo cambia fecha? Pues imput muestra esa fecha*@
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <button type="button"
+                    class="btn btn-primary"
+                    id="searchPistas"
+                    @onclick="SearchPistas">
+                Buscar pistas para reservar
+            </button>
+        </div>
+
+    <div/>
 
 </div>

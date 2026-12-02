@@ -55,9 +55,11 @@ namespace AppForSEII.API.Controllers
                 (string.IsNullOrEmpty(nombreDeporte) || p.TipoDeporte.Nombre == nombreDeporte) 
                 &&
                 //Segundo filtro: validar stock. Vamos a ver cuantas reservas tiene una pista en concreto, en un día especifico, y verificamos si esto es menor que la realidad.
-                (p.PistasReservadas
+                ((p.PistasReservadas
                     .Where(pr => pr.Reserva.FechaReserva.Date == fechaFiltro.Date)
-                    .Sum(pr => (int?)pr.Cantidad) ?? 0) < p.Stock
+                    .Sum(pr => (int?)pr.Cantidad) ?? 0) < p.Stock)
+                //&&
+                //(nPersonas == null || p.NPersonas >= nPersonas) // Test de la rama
             )//Del where
             .OrderBy(p => p.NombrePista) //Ordenamos alfabeticamente por nombres
             //Aplanamos entidades

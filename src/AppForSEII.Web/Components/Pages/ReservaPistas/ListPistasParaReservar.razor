@@ -1,0 +1,258 @@
+@page "/rentals/listpistasparareservar" 
+@*Por una URL, Y TIENE QUE COINCIDIR CON LA ESCRITA EN NAVMENU*@
+
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@* Descomenta el Authorize cuando tengamos listo el login *@
+@* @attribute [Authorize] *@
+
+@inject AppForSEIIAPIClient apiservice
+@inject ReservaStateContainer reservaState
+@inject NavigationManager navigation
+@inject ILogger<ListPistasParaReservar> logger
+
+<PageTitle>Reservar pista</PageTitle>
+
+<div class="container-fluid">
+    <h3>Reservar pistas</h3>
+
+    @* En el caso de una fecha erroneo o fallo de la API*@
+    @if (!string.IsNullOrEmpty(errors))
+    {
+        <div class="row">
+            <div class="col">
+                <div class="alert alert-danger" role="alert" id="ErrorsShown">
+                    @errors
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row mb-3 g-2 align-items-end">
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text">Deporte</span>
+                <input type="text"
+                       class="form-control"
+                       id="inputDeporte"
+                       @bind="nombreDeporte"
+                       placeholder="Ej: Pádel, Tenis..." />
+                       @* Es texto libre porque la API no tiene endpoint para listar deportes *@
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text">Fecha</span>
+                <input type="date"
+                       class="form-control"
+                       id="inputFecha"
+                       @bind="fechaReserva" /> 
+                       @*Bind conecta el imput con tu variable C# en ambas direcciones, es decir, codigo cambia fecha? Pues imput muestra esa fecha*@
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <button type="button"
+                    class="btn btn-primary"
+                    id="searchPistas"
+                    @onclick="SearchPistas"> 
+                Buscar pistas para reservar
+            </button>
+        </div>
+        @*Onclick llama a un método. De momento saldrán errores porque no he realizado el método.*@
+
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            @if (Pistas == null)
+            {
+                <p><em>Cargando pistas disponibles...</em></p>
+            }
+            else if (!Pistas.Any())
+            {
+                <div class="alert alert-warning" role="alert" id="NoPistasWarning">
+                    No hay pistas disponibles para la fecha y filtros seleccionados.
+                </div>
+            }
+            else
+            {
+                <table class = "table table-striped table-hover" id="TablaOfPistas">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Aforo</th>
+                            <th>Tipo de deporte</th>
+                            <th>Precio / día</th>
+                            <th>Seleccionar</th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+                        @foreach (var pista in Pistas)
+                        {
+                            <tr id="PistaData_@pista.NombrePista"> @*Cada fila y boton tienen identificador propio*@
+                                <td>@pista.NombrePista</td>
+                                <td>@pista.NPersonas</td> 
+                                <td>@pista.NombreDeporte</td>
+                                <td>@pista.Precio.ToString("0.00") €</td>
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-sm"
+                                            id="pistaToReserve_@pista.NombrePista"
+                                            @onclick="() => AddPista(pista)">
+                                        Añadir
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    @*el marcado <th> se repetira por cada nuevo SELECT que devuelva la API*@
+                    @*Todo esto ocurre gracias al for each que dejamos escrito*@
+                    @*Además, al añadir una pista necesitamos saber cual, por lo que un método lambda se encargade eso*@
+                    
+                </table>
+            }@*Del else*@
+        </div>
+
+        <div class="col-md-4">
+            <div class="card" id="ReservaCart">
+                <div class="card-body">
+                    <h5 class="card-title">Carro de reserva</h5>
+                        @if (!reserva.PistasReservadas.Any())
+                        {
+                            <p class="text-muted">No has seleccionado ninguna pista.</p>
+                        }
+                        else
+                        {
+                            @foreach (var item in reserva.PistasReservadas)
+                            {
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>@item.NombrePista (@item.Precio.ToString("0.00") €)</span>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            id="removePista_@item.NombrePista"
+                                            @onclick="() => RemovePista(item.IdPista)">
+                                        Quitar
+                                    </button>
+                                </div>
+                            }
+                        }
+
+                        <hr />
+                        <p id="TotalPrice">
+                            <strong>Precio total:</strong> @reserva.PrecioTotal.ToString("0.00") €
+                        </p>
+
+                        <button type="button"
+                                class="btn btn-primary w-100"
+                                id="reservePistasButton"
+                                disabled="@(!reserva.PistasReservadas.Any())"
+                                @onclick="HacerReserva">
+                            Hacer reserva
+                        </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+    private ReservaForCreateDTO reserva => reservaState.Reserva; //Atajo para la reserva comparida
+    private ICollection<PistaParaReservarDTO>? Pistas { get; set; }
+
+    private string? nombreDeporte;
+    private DateTime? fechaReserva;
+    private string errors = "";
+
+    //La carga inicial, solo se ejecuta una vez y se usa como lugar para cargar datos.
+    protected override async Task OnInitializedAsync()
+    {
+        //No fuerzo la fecha de hoy, primero leo el StateContainer. 
+        //Si es la primera vez que veo StateContainer, entonces si es la fecha de hoy
+        fechaReserva = reserva.FechaReserva?.Date ?? DateTime.Today;
+        await SearchPistas();
+    }
+
+    //Comentario más tarde
+    private async Task SearchPistas()
+    {
+        errors = ""; //Inicialmente reseteamos los errores
+
+        var fechaConsulta = fechaReserva?.Date ?? DateTime.Today;
+        fechaReserva = fechaConsulta; //Normalizamos la fecha, en caso de que se borre el <input type="date">
+
+        if (fechaConsulta < DateTime.Today)
+        {
+            errors = "La fecha de reserva no puede ser anterior al día de hoy.";
+            Pistas = new List<PistaParaReservarDTO>();
+            return;
+        }
+
+        string? filtroDeporte = string.IsNullOrWhiteSpace(nombreDeporte)
+            ? null
+            : nombreDeporte.Trim(); //Si tiene texto, quito espacios sobrantes con Trim
+        //Por cierto, esto es una limpieza de filtros
+
+        try
+        {
+            Pistas = await apiservice.GetPistasParaReservarAsync(
+                filtroDeporte,
+                new DateTimeOffset(fechaConsulta));
+
+            reservaState.SetFechaReserva(new DateTimeOffset(fechaConsulta));
+            //GetPistasParaReservarAsync demanda DateTimeOffset
+        }
+        catch (ApiException<ValidationProblemDetails> ex)
+        {
+            logger.LogError(ex, "Error de validación al buscar pistas.");
+
+            if (ex.Result?.Errors != null && ex.Result.Errors.Any())
+            {
+                //PARA UN FUTURO, recuerda que sin la interrogación en Result, SI FUERA NULL, nos salta error, y eso se vuelve false.
+                errors = string.Join(
+                    " ",
+                    ex.Result.Errors.Values.SelectMany(v => v)
+                );
+            }
+            else
+            {
+                errors = "Los filtros de búsqueda no son válidos.";
+            }
+            //Todo esto puede reducirse a una línea, aunque por motivos de lectura he decidido dividirlo en if-else
+            Pistas = new List<PistaParaReservarDTO>();
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "Error de API al buscar pistas.");
+            errors = "Error al conectar con el sistema para obtener las pistas disponibles.";
+            Pistas = new List<PistaParaReservarDTO>();
+        }
+        //En resumen, llamo a la API y actualizo stateContainer.
+        //Si falla, o espero un fallo en los filtros de busqueda, o espero cualquier fallo de la API
+        //UN ejemplo de un fallo de la API es arrancar la web sin la API
+    }//Del SearchPistas
+
+    private void AddPista(PistaParaReservarDTO pista)
+    {
+        reservaState.AddPistaToReserva(pista);
+    }
+
+    private void RemovePista(int idPista)
+    {
+        reservaState.RemovePistaFromReserva(idPista);
+    }
+
+    private void HacerReserva()
+    {
+        navigation.NavigateTo("/rentals/createpistasreserva");
+        //Darle a este boton nos redirige a la página para una nueva reserva.
+    }
+
+    //Por cierto, cada evento de un user dispara la actualización de dicho componente.
+    //Añadir y quitar pistas los tenemos dentro de esta propia lista, por lo que se repintarán en cuenta acaben los métodos del contenedor.
+    //Es por esto que NO USAMOS @ONCHANGE, solo necesario si otro componente tiene que enterarse de los cambios de este carro. 
+}

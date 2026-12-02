@@ -66,7 +66,7 @@ namespace AppForSEII.UT.PistasController_test
             DateTime fechaPasada = DateTime.Today.AddDays(-1);
 
             // Act
-            var result = await controller.GetPistasParaReservar(null, fechaPasada);
+            var result = await controller.GetPistasParaReservar(null, fechaPasada); //Añade null donde no necesites
 
             // Assert
             var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);

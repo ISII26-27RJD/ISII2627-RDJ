@@ -48,5 +48,23 @@ else
             error = "No se ha indicado un identificador de reserva válido.";
             return;
         } //Esto es más en caso de que no se use ?ReservaID=... por accidente
+
+        try
+        {
+            //Intentamos invocar una llamada a los detalles de la API
+            reserva = await apiservice.GetReservaDetailsAsync(ReservaID);
+        }
+        catch (ApiException<ProblemDetails> ex)
+        {
+            logger.LogError(ex, "Reserva {ReservaId} no encontrada.", ReservaID);
+            reserva = null;
+            error = $"No existe ninguna reserva con id={ReservaID}.";
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "Error de API al obtener la reserva {ReservaId}.", ReservaID);
+            reserva = null;
+            error = "Error al conectar con el sistema para obtener los detalles de la reserva.";
+        }
     }
 }

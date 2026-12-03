@@ -28,7 +28,7 @@ else if (reserva == null)
 @*NOTA, probar con /rentals/detailpistasreserva?ReservaID=1 o ID = 9999*@
 else
 {
-    @*<p>Reserva cargada con ID: @reserva.Id</p>*@
+    @*<p>Reserva cargada con ID: @reserva.Id</p>. Por cierto, tiene un identificador HTML*@
     <table class="table table-borderless table-sm" id="ReservaClienteDatos">
         <tr>
             <th>Nombre</th>
@@ -77,7 +77,7 @@ else
         <tbody>
             @foreach (PistaReservadaForCreateItemDTO item in reserva.PistasReservadas)
             {
-                <tr id="ReservaItem_@item.NombrePista">
+                <tr id="ReservaItem_@item.NombrePista"> @*No tengo id fijo porque no tiene sentido 3 pistas con el mismo id*@
                     <td>@item.NombrePista</td>
                     <td>@item.TipoDeporte</td>
                     <td>@item.NPersonas</td>

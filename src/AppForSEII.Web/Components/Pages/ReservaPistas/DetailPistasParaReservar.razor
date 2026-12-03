@@ -1,0 +1,11 @@
+@page "/rentals/detailpistasreserva"
+
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@*Quita esto cuando activemos login y comprobación de usuario*@
+@*@attribute [Authorize] *@
+
+@inject AppForSEIIAPIClient apiservice
+@inject ILogger<DetailPistasReserva> logger
+
+<PageTitle>Detalle de reserva</PageTitle>

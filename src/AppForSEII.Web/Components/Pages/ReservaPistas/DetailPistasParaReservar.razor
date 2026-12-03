@@ -6,7 +6,7 @@
 @*@attribute [Authorize] *@
 
 @inject AppForSEIIAPIClient apiservice
-@inject ILogger<DetailPistasReserva> logger
+@inject ILogger<DetailPistasParaReservar> logger
 
 <PageTitle>Detalle de reserva</PageTitle>
 
@@ -27,7 +27,38 @@ else if (reserva == null)
 @*Muéstrala cuando los obtengamos.*@
 else
 {
-    <p>Reserva cargada con ID: @reserva.Id</p>
+    @*<p>Reserva cargada con ID: @reserva.Id</p>*@
+    <table class="table table-borderless table-sm" id="ReservaClienteDatos">
+        <tr>
+            <th>Nombre</th>
+            <td id="ClienteNombre">@reserva.ClienteNombre</td>
+        </tr>
+        <tr>
+            <th>Apellidos</th>
+            <td id="ClienteApellidos">@reserva.ClienteApellidos</td>
+        </tr>
+        <tr>
+            <th>DNI</th>
+            <td id="ClienteDNI">@reserva.ClienteDNI</td>
+        </tr>
+        <tr>
+            <th>Correo electrónico</th>
+            <td id="ClienteEmail">@reserva.ClienteEmail</td>
+        </tr>
+        <tr>
+            <th>Teléfono</th>
+            <td id="ClienteTelefono">@reserva.ClienteTelefono</td>
+        </tr>
+        <tr>
+            <th>Fecha de reserva</th>
+            <td id="FechaReserva">@(reserva.FechaReserva?.ToString("dd/MM/yyyy HH:mm:ss") ?? "-")</td>
+        </tr>
+        <tr>
+            <th>Método de pago</th>
+            <td id="MetodoPago">@reserva.PaymentMethod</td>
+        </tr>
+    </table> @*Tabla compacta como en SELECT para listar en filas clave-valor de los datos de la reserva*@
+    
 }
 
 @code{

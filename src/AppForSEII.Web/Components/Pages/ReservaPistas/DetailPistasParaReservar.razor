@@ -29,3 +29,12 @@ else
 {
     <p>Reserva cargada con ID: @reserva.Id</p>
 }
+
+@code{
+    [Parameter] //Esto me dice que puedo recibir un valor fuera del componente (desde POST)
+    [SupplyParameterFromQuery] //Dile a Blazor que saque este valor de la query string de la URL (?ReservaID=1)
+    public int ReservaID { get; set; }
+
+    private ReservaDetailsDTO? reserva;
+    private string error = "";
+}

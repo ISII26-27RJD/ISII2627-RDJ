@@ -53,6 +53,7 @@ else
         <tr>
             <th>Fecha de reserva</th>
             <td id="FechaReserva">@(reserva.FechaReserva?.ToString("dd/MM/yyyy HH:mm:ss") ?? "-")</td>
+            @*La fecha de reserva puede ser null, además, ponemos "??" por si fuera null y no quiebre la pantalla*@
         </tr>
         <tr>
             <th>Método de pago</th>
@@ -72,8 +73,26 @@ else
             </tr>
         </thead>
 
+        @*Para cada pista reservada, pon su info correspondiente*@
+        <tbody>
+            @foreach (PistaReservadaForCreateItemDTO item in reserva.PistasReservadas)
+            {
+                <tr id="ReservaItem_@item.NombrePista">
+                    <td>@item.NombrePista</td>
+                </tr>
+            }
+        </tbody>
+
+        <tfoot>
+            <tr>
+                <th scope="row" colspan="3" class="text-end">Precio total</th>
+                <td id="TotalPrice">@reserva.PrecioTotal.ToString("0.00") €</td>
+            </tr>
+        </tfoot>
+
     </table>
-}
+
+}@*Del else*@
 
 @code{
     [Parameter] //Esto me dice que puedo recibir un valor fuera del componente (desde POST)

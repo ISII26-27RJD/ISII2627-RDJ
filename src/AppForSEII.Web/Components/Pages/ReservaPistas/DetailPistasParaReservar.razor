@@ -25,6 +25,7 @@ else if (reserva == null)
     <p><em>Cargando detalles de la reserva...</em></p>
 }
 @*Muéstrala cuando los obtengamos.*@
+@*NOTA, probar con /rentals/detailpistasreserva?ReservaID=1 o ID = 9999*@
 else
 {
     @*<p>Reserva cargada con ID: @reserva.Id</p>*@
@@ -58,7 +59,20 @@ else
             <td id="MetodoPago">@reserva.PaymentMethod</td>
         </tr>
     </table> @*Tabla compacta como en SELECT para listar en filas clave-valor de los datos de la reserva*@
-    
+
+    <h4>Pistas reservadas</h4>
+
+    <table class="table" id="PistasReservadas">
+        <thead>
+            <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Tipo de deporte</th>
+                <th scope="col">Nº de personas</th>
+                <th scope="col">Observaciones</th>
+            </tr>
+        </thead>
+
+    </table>
 }
 
 @code{

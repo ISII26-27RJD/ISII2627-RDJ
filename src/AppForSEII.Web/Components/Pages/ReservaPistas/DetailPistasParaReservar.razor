@@ -9,3 +9,23 @@
 @inject ILogger<DetailPistasReserva> logger
 
 <PageTitle>Detalle de reserva</PageTitle>
+
+<h3>Detalle de la reserva</h3>
+
+@*Filtro por si no exíste los detalles o cualquier otro error, por ejemplo, un id inexistente*@
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger" role="alert" id="ErrorsShown">
+        @error
+    </div>
+}
+@*En caso de que aún no tengamos los detalles de la reserva porque se espera a la API...*@
+else if (reserva == null)
+{
+    <p><em>Cargando detalles de la reserva...</em></p>
+}
+@*Muéstrala cuando los obtengamos.*@
+else
+{
+    <p>Reserva cargada con ID: @reserva.Id</p>
+}

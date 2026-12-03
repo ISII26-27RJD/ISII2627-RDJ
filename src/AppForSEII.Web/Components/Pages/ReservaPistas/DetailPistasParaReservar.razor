@@ -37,4 +37,16 @@ else
 
     private ReservaDetailsDTO? reserva;
     private string error = "";
+
+    protected override async Task OnInitializedAsync(){
+        //Necesitamos ver si estamos autentificados.
+        // Por motivos de prueba, esta verificación permanecerá comentada hasta nuevo aviso.
+
+        //Filtro para evitar llamadas inútiles a la API
+        if (ReservaID <= 0)
+        {
+            error = "No se ha indicado un identificador de reserva válido.";
+            return;
+        } //Esto es más en caso de que no se use ?ReservaID=... por accidente
+    }
 }

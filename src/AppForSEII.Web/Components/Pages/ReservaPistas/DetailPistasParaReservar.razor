@@ -79,6 +79,9 @@ else
             {
                 <tr id="ReservaItem_@item.NombrePista">
                     <td>@item.NombrePista</td>
+                    <td>@item.TipoDeporte</td>
+                    <td>@item.NPersonas</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.Observaciones) ? "-" : item.Observaciones)</td>
                 </tr>
             }
         </tbody>

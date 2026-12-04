@@ -1,0 +1,137 @@
+@page "/rentals/detailpistasreserva"
+
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@*Quita esto cuando activemos login y comprobación de usuario*@
+@*@attribute [Authorize] *@
+
+@inject AppForSEIIAPIClient apiservice
+@inject ILogger<DetailPistasParaReservar> logger
+
+<PageTitle>Detalle de reserva</PageTitle>
+
+<h3>Detalle de la reserva</h3>
+
+@*Filtro por si no exíste los detalles o cualquier otro error, por ejemplo, un id inexistente*@
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger" role="alert" id="ErrorsShown">
+        @error
+    </div>
+}
+@*En caso de que aún no tengamos los detalles de la reserva porque se espera a la API...*@
+else if (reserva == null)
+{
+    <p><em>Cargando detalles de la reserva...</em></p>
+}
+@*Muéstrala cuando los obtengamos.*@
+@*NOTA, probar con /rentals/detailpistasreserva?ReservaID=1 o ID = 9999*@
+else
+{
+    @*<p>Reserva cargada con ID: @reserva.Id</p>. Por cierto, tiene un identificador HTML*@
+    <table class="table table-borderless table-sm" id="ReservaClienteDatos">
+        <tr>
+            <th>Nombre</th>
+            <td id="ClienteNombre">@reserva.ClienteNombre</td>
+        </tr>
+        <tr>
+            <th>Apellidos</th>
+            <td id="ClienteApellidos">@reserva.ClienteApellidos</td>
+        </tr>
+        <tr>
+            <th>DNI</th>
+            <td id="ClienteDNI">@reserva.ClienteDNI</td>
+        </tr>
+        <tr>
+            <th>Correo electrónico</th>
+            <td id="ClienteEmail">@reserva.ClienteEmail</td>
+        </tr>
+        <tr>
+            <th>Teléfono</th>
+            <td id="ClienteTelefono">@reserva.ClienteTelefono</td>
+        </tr>
+        <tr>
+            <th>Fecha de reserva</th>
+            <td id="FechaReserva">@(reserva.FechaReserva?.ToString("dd/MM/yyyy HH:mm:ss") ?? "-")</td>
+            @*La fecha de reserva puede ser null, además, ponemos "??" por si fuera null y no quiebre la pantalla*@
+        </tr>
+        <tr>
+            <th>Método de pago</th>
+            <td id="MetodoPago">@reserva.PaymentMethod</td>
+        </tr>
+    </table> @*Tabla compacta como en SELECT para listar en filas clave-valor de los datos de la reserva*@
+
+    <h4>Pistas reservadas</h4>
+
+    <table class="table" id="PistasReservadas">
+        <thead>
+            <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Tipo de deporte</th>
+                <th scope="col">Nº de personas</th>
+                <th scope="col">Observaciones</th>
+            </tr>
+        </thead>
+
+        @*Para cada pista reservada, pon su info correspondiente*@
+        <tbody>
+            @foreach (PistaReservadaForCreateItemDTO item in reserva.PistasReservadas)
+            {
+                <tr id="ReservaItem_@item.NombrePista"> @*No tengo id fijo porque no tiene sentido 3 pistas con el mismo id*@
+                    <td>@item.NombrePista</td>
+                    <td>@item.TipoDeporte</td>
+                    <td>@item.NPersonas</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.Observaciones) ? "-" : item.Observaciones)</td>
+                </tr>
+            }
+        </tbody>
+
+        <tfoot>
+            <tr>
+                <th scope="row" colspan="3" class="text-end">Precio total</th>
+                <td id="TotalPrice">@reserva.PrecioTotal.ToString("0.00") €</td>
+            </tr>
+        </tfoot>
+
+    </table>
+
+}@*Del else*@
+
+@code{
+    [Parameter] //Esto me dice que puedo recibir un valor fuera del componente (desde POST)
+    [SupplyParameterFromQuery] //Dile a Blazor que saque este valor de la query string de la URL (?ReservaID=1)
+    public int ReservaID { get; set; }
+
+    private ReservaDetailsDTO? reserva;
+    private string error = "";
+
+    protected override async Task OnInitializedAsync(){
+        //Necesitamos ver si estamos autentificados.
+        // Por motivos de prueba, esta verificación permanecerá comentada hasta nuevo aviso.
+
+        //Filtro para evitar llamadas inútiles a la API
+        if (ReservaID <= 0)
+        {
+            error = "No se ha indicado un identificador de reserva válido.";
+            return;
+        } //Esto es más en caso de que no se use ?ReservaID=... por accidente
+
+        try
+        {
+            //Intentamos invocar una llamada a los detalles de la API
+            reserva = await apiservice.GetReservaDetailsAsync(ReservaID);
+        }
+        catch (ApiException<ProblemDetails> ex)
+        {
+            logger.LogError(ex, "Reserva {ReservaId} no encontrada.", ReservaID);
+            reserva = null;
+            error = $"No existe ninguna reserva con id={ReservaID}.";
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "Error de API al obtener la reserva {ReservaId}.", ReservaID);
+            reserva = null;
+            error = "Error al conectar con el sistema para obtener los detalles de la reserva.";
+        }
+    }
+}

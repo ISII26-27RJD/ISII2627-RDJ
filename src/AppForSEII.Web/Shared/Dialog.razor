@@ -44,3 +44,37 @@
         </div>
     </div>
 </div>
+
+@code {
+    //Parametro usado para mostrar título en el dialogo modl
+    [Parameter] public string Caption { get; set; } = "";
+    //PARAMETER marca una propiedad pública para que el componente padre pueda pasar valores como si fueran atributos HTML
+
+    //Parámetro usado para informar al user sobre un mensaje
+    [Parameter] public string Message { get; set; } = "";
+    [Parameter] public EventCallback<bool> OnClose { get; set; }
+
+    //Parámetro usado para ayudar en el control de qué tipo de botones mostrar
+    [Parameter] public Category Type { get; set; }
+
+    //Devolvemos falso si el usuario decide cancelar la operación
+    private Task Cancel()
+    {
+        return OnClose.InvokeAsync(false);
+    } 
+
+    //Devolveré verdadero si un usuario confirma la operación
+    private Task Ok()
+    {
+        return OnClose.InvokeAsync(true);
+    }
+
+    public enum Category
+    {
+        Okay,
+        SaveNot,
+        DeleteNot
+    }
+
+    //RECORDAR QUE LOS DATOS DESCIENDEN A TRAVES DE PARAMETROS; LOS EVENTOS SUBEN CON CALLBACKS
+}

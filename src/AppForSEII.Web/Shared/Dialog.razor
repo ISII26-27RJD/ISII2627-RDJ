@@ -1,0 +1,19 @@
+@*modal, modal-dialog, modal-content, modal-header, modal-body y modal-footer es estructura estandar de la ventana de Bootstrap*@
+<div class="modal fade show" id="DialogOKSaveDelete" style="display:block; background-color: rgba(10,10,10,.8);" aria-modal="true" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@Caption</h4> @*Esta cabezera imprime lo que su padre le haya dicho*@
+                <button type="button" class="close" @onclick="@Cancel">
+                    &times; @*Entidad HTML para dibujar la "x" que pueda cerrar dialogo, y dispare "Cancel"*@
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>@Message</p> @*Texto que reciba del padre*@
+            </div>
+            <div class="modal-footer">
+                @*Aquí se encuentra la selección dinámica de botones*@
+            </div>
+        </div>
+    </div>
+</div>

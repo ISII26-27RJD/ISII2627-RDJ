@@ -9,10 +9,37 @@
                 </button>
             </div>
             <div class="modal-body">
-                <p>@Message</p> @*Texto que reciba del padre*@
+                <p>@Message</p> @*Texto que reciba del padre (PAGINA QUE ABRE LA VENTANA)*@
             </div>
             <div class="modal-footer">
                 @*Aquí se encuentra la selección dinámica de botones*@
+                @*Esto haze que Dialog.razor nos sirva para tres casos: avisar (Okey), confirmar guardado (SaveNot, usado en CREATE), o confirmar borrado (DeleteNot)*@
+                @*Todas las confirmaciones llaman a @Ok y comparten ' id="Button_DialogOK" '*@
+                @*Ocurre algo similar para cancelar*@
+                @switch (Type)
+                {
+                    case Category.Okay:
+                        <button type="button" class="btn btn-primary" @onclick="@Ok" id="Button_DialogOK">
+                            OK
+                        </button>
+                        break;
+                    case Category.SaveNot:
+                        <button type="button" class="btn btn-primary" @onclick="@Ok" id="Button_DialogOK">
+                            Save
+                        </button>
+                        <button type="button" class="btn btn-warning" @onclick="@Cancel" id="Button_DialogCancel">
+                            Don't Save
+                        </button>
+                        break;
+                    case Category.DeleteNot:
+                        <button type="button" class="btn btn-danger" @onclick="@Ok" id="Button_DialogOK">
+                            Delete
+                        </button>
+                        <button type="button" class="btn btn-warning" @onclick="@Cancel" id="Button_DialogCancel">
+                            Don't Delete
+                        </button>
+                        break;
+                }
             </div>
         </div>
     </div>

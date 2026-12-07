@@ -239,4 +239,46 @@ else
         reservaState.RemovePistaFromReserva(idPista);
     }
 
+    //Este código se ejecutará cuando se cierre diálogo de confirmación.
+    private async Task OnDialogClose(bool isOk)
+    {
+        DialogIsOpen = false;
+
+        // isOk confirma si user hizo reserva
+        if (!isOk || !reserva.PistasReservadas.Any())
+            return;
+
+        messageError = "";
+
+        try
+        {
+            //LLamamos de manera asincrona a la API, si hay existo la marca como procesada, y navega a página de detalles.
+            ReservaDetailsDTO createdReserva = await apiservice.CreatePistaReservaAsync(reserva);
+            reservaState.ReservaProcessed();
+            navigation.NavigateTo($"/rentals/detailpistasreserva?ReservaID={createdReserva.Id}");
+        }
+        catch (ApiException<ValidationProblemDetails> ex)
+        {
+            //Esto es de errores de validación de la reserva, o mensaje genérico si no tenemos detalles
+            logger.LogError(ex, "Error de validación al crear la reserva.");
+            messageError = ex.Result?.Errors != null && ex.Result.Errors.Any()
+                ? string.Join(" ", ex.Result.Errors.Values.SelectMany(v => v))
+                : "Los datos introducidos no son válidos. Revisa el formulario.";
+        }
+        catch (ApiException<string> ex)
+        {
+            //Errores de la API, o genérico para conflictos
+            logger.LogError(ex, "Conflicto al guardar la reserva en la base de datos.");
+            messageError = string.IsNullOrWhiteSpace(ex.Result)
+                ? "No se pudo guardar la reserva por un conflicto en el servidor."
+                : ex.Result;
+        }
+        catch (ApiException ex)
+        {
+            //Otros errores
+            logger.LogError(ex, "Error de API al crear la reserva.");
+            messageError = "Error al procesar la reserva. Inténtalo de nuevo más tarde.";
+        }
+    }
+
 }@*Del code*@

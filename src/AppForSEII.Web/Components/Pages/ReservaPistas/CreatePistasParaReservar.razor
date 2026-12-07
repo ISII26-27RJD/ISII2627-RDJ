@@ -1,4 +1,5 @@
-@page "/rentals/createpistasreserva"
+@page "/rentals/createpistasreserva" 
+@*COINCIDE CON LA RUTA QUE TIENE EL BOTON "HACER RESERVA" en SELECT*@
 
 @using AppForSEII.Web.API
 @using AppForSEII.Web.Components.Layout.Shared
@@ -10,3 +11,25 @@
 @inject ReservaStateContainer reservaState
 @inject NavigationManager navigation
 @inject ILogger<CreatePistasParaReservar> logger
+
+<PageTitle>Hacer reserva</PageTitle>
+
+<h3>Resumen y datos de la reserva</h3>
+
+@*Vinculamos formulario directamente al objeto ReservaForCreateDTO (que vive en el StateContainer)*@
+<EditForm Model="reserva" OnValidSubmit="OpenDialog"> 
+    <DataAnnotationsValidator /> @*Activar validación de formulario usanod anotaciones de reserva ([Required])*@
+    <ValidationSummary class="row alert alert-danger" id="ValidationError" />
+    @*Esto muestra en una lista los errores de validación que se hayan encontrado. Si hay errores, aparecen aquí*@
+    @*No permite que OpenDialog se ejecute hasta que el formulario sea válido*@
+
+    @if (!string.IsNullOrEmpty(messageError))
+    {
+        <div class="row alert alert-danger" role="alert" id="MessageError">
+            @messageError
+        </div>
+    }@*Esto informa sobre errores de la API, o errores de negocio*@
+    @*No confundir con errores que pueden saltar al tratar de validar las anotaciones de la reserva*@
+
+    
+</EditForm>

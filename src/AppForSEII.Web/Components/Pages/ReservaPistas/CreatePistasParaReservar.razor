@@ -140,6 +140,7 @@ else
 {
     <div class="mh-100 table-responsive">
         <table class="table table-condensed table-hover" id="TableOfReservaItems">
+
             <thead>
                 <tr>
                     <th>Nombre</th>
@@ -150,7 +151,9 @@ else
                     <th>Acciones</th>
                 </tr>
             </thead>
+
             <tbody>
+
                 @foreach (var item in reserva.PistasReservadas)
                 {
                     <tr id="PistaData_@item.NombrePista">
@@ -175,7 +178,18 @@ else
                         </td>
                     </tr>
                 }
+
             </tbody>
+
         </table>
     </div>
+
+    @if (DialogIsOpen) @*Tras pulsar el boton de finalizar y pasar la validación...*@
+    {
+        <Dialog Caption="Confirmar reserva"
+                Message="¿Deseas finalizar la reserva de las pistas seleccionadas?"
+                OnClose="@OnDialogClose"         
+                Type="Dialog.Category.SaveNot">
+        </Dialog>
+    }
 }

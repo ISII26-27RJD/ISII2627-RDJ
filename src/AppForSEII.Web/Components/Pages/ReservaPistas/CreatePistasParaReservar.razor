@@ -106,6 +106,7 @@
                     disabled="@(!reserva.PistasReservadas.Any())">
                 Finalizar
             </button>
+            @*Ojo, si quito todas las pistas de la reserva, no estoy borrando el boton, solo lo dejo visible pero inservible*@
         </div> 
 
     </div>
@@ -167,6 +168,10 @@ else
                                    @bind="item.Observaciones"
                                    id="@($"observaciones_{item.IdPista}")"
                                    placeholder="Opcional" />
+                            @*El campo de observaciones está enlazado con @bind a un objeto del STATECONTAINER*@
+                            @*Al estar registrado como AddScoped, esto sobrevive durante toda la sesión del user
+                               aún si cambias de página. A no ser que se cambie de fecha, o quites la pista,
+                               estas observaciones seguiran aquí.*@
                         </td>
                         <td>
                             <button type="button"
@@ -193,3 +198,12 @@ else
         </Dialog>
     }
 }
+
+@code{
+    private ReservaForCreateDTO reserva => reservaState.Reserva;
+
+    private bool DialogIsOpen;
+    private string messageError = "";
+
+    
+}@*Del code*@

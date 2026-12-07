@@ -205,5 +205,29 @@ else
     private bool DialogIsOpen;
     private string messageError = "";
 
+    private void OpenDialog()
+    {
+        //Vamos a ver si la reserva esta lista para confirmar
+        messageError = "";
+        //Para ello, borra todo mensaje de error anterior
+
+        if (!reserva.PistasReservadas.Any())
+        {
+            messageError = "Debes seleccionar al menos una pista antes de finalizar la reserva.";
+            return;
+        }
+
+        // Como DatosPago tiene AllowEmptyStrings = true,
+        // comprobamos aquí que no venga vacío o solo con espacios
+        // (esto lo indica el flujo alternativo 5)
+        if (string.IsNullOrWhiteSpace(reserva.DatosPago))
+        {
+            messageError = "Debes introducir los datos del pago para finalizar la reserva.";
+            return;
+        }
+
+        DialogIsOpen = true;
+    }
+
     
 }@*Del code*@

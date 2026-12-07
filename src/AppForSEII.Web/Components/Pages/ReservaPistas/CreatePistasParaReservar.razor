@@ -136,3 +136,46 @@
         No hay pistas seleccionadas en el carrito. Pulsa "Modificar pistas" para añadir al menos una.
     </div>
 }
+else
+{
+    <div class="mh-100 table-responsive">
+        <table class="table table-condensed table-hover" id="TableOfReservaItems">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Tipo de deporte</th>
+                    <th>Nº de personas</th>
+                    <th>Precio</th>
+                    <th>Observaciones (opcional)</th> @*Podemos añadir notas sobre las pistas si lo deseamos*@
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in reserva.PistasReservadas)
+                {
+                    <tr id="PistaData_@item.NombrePista">
+                        <td>@item.NombrePista</td>
+                        <td>@item.TipoDeporte</td>
+                        <td>@item.NPersonas</td>
+                        <td>@item.Precio.ToString("0.00") €</td>
+                        <td>
+                            <input type="text"
+                                   class="form-control"
+                                   @bind="item.Observaciones"
+                                   id="@($"observaciones_{item.IdPista}")"
+                                   placeholder="Opcional" />
+                        </td>
+                        <td>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger"
+                                    id="removePista_@item.NombrePista"
+                                    @onclick="() => RemovePista(item.IdPista)">
+                                Quitar
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

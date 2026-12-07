@@ -31,5 +31,21 @@
     }@*Esto informa sobre errores de la API, o errores de negocio*@
     @*No confundir con errores que pueden saltar al tratar de validar las anotaciones de la reserva*@
 
+    <h5>Datos del cliente</h5>
+    <div class="row g-2">
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="reserva.ClienteNombre" class="form-control" id="ClienteNombre" />
+                <label for="ClienteNombre">Nombre</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="reserva.ClienteApellidos" class="form-control" id="ClienteApellidos" />
+                <label for="ClienteApellidos">Apellidos</label>
+            </div>
+        </div>
+    </div>
+
     
 </EditForm>

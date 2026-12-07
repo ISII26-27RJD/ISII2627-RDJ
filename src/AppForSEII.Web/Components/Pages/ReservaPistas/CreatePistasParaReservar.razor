@@ -233,7 +233,10 @@ else
     {
         navigation.NavigateTo("/rentals/listpistasparareservar");
     }//Si quieres modificar pistas, tira para la pantalla de selección.
-    
 
+    private void RemovePista(int idPista)
+    {
+        reservaState.RemovePistaFromReserva(idPista);
+    }
 
 }@*Del code*@

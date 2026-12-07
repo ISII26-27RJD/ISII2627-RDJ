@@ -1,0 +1,12 @@
+@page "/rentals/createpistasreserva"
+
+@using AppForSEII.Web.API
+@using AppForSEII.Web.Components.Layout.Shared
+@using Microsoft.AspNetCore.Authorization
+@* Descomentar cuando activemos el login de Cliente *@
+@* @attribute [Authorize] *@
+
+@inject AppForSEIIAPIClient apiservice
+@inject ReservaStateContainer reservaState
+@inject NavigationManager navigation
+@inject ILogger<CreatePistasParaReservar> logger

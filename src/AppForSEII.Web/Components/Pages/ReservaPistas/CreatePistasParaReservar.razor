@@ -47,5 +47,26 @@
         </div>
     </div>
 
-    
+    <div class="row g-2">
+        <div class="col-md-4">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="reserva.ClienteDNI" class="form-control" id="ClienteDNI" />
+                <label for="ClienteDNI">DNI</label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="reserva.ClienteEmail" class="form-control" id="ClienteEmail" />
+                <label for="ClienteEmail">Correo electrónico</label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="reserva.ClienteTelefono" class="form-control" id="ClienteTelefono" />
+                <label for="ClienteTelefono">Teléfono</label>
+            </div>
+        </div>
+    </div>
+
+
 </EditForm>

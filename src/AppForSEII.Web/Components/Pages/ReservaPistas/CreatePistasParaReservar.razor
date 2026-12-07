@@ -70,7 +70,7 @@
 
     <h5>Datos del pago</h5>
     <div class="row g-2 align-items-center">
-        
+
         <div class="col-md-4">
             <div class="form-floating mb-3">
                 <InputSelect class="form-select" @bind-Value="reserva.PaymentMethod" id="PaymentMethod">
@@ -81,6 +81,13 @@
                     <option value="@MetodoPago.Metálico">Metálico</option>
                 </InputSelect>
                 <label for="PaymentMethod">Método de pago</label>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="reserva.DatosPago" class="form-control" id="DatosPago" />
+                <label for="DatosPago">Datos del pago (nº tarjeta, teléfono Bizum, etc.)</label>
             </div>
         </div>
 

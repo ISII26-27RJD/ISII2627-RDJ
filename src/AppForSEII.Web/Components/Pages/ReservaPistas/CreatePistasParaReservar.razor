@@ -33,39 +33,46 @@
 
     <h5>Datos del cliente</h5>
     <div class="row g-2">
+
         <div class="col-md-6">
             <div class="form-floating mb-3">
                 <InputText @bind-Value="reserva.ClienteNombre" class="form-control" id="ClienteNombre" />
                 <label for="ClienteNombre">Nombre</label>
             </div>
         </div>
+
         <div class="col-md-6">
             <div class="form-floating mb-3">
                 <InputText @bind-Value="reserva.ClienteApellidos" class="form-control" id="ClienteApellidos" />
                 <label for="ClienteApellidos">Apellidos</label>
             </div>
         </div>
+
     </div>
 
     <div class="row g-2">
+
         <div class="col-md-4">
             <div class="form-floating mb-3">
                 <InputText @bind-Value="reserva.ClienteDNI" class="form-control" id="ClienteDNI" />
                 <label for="ClienteDNI">DNI</label>
             </div>
         </div>
+
         <div class="col-md-4">
             <div class="form-floating mb-3">
                 <InputText @bind-Value="reserva.ClienteEmail" class="form-control" id="ClienteEmail" />
                 <label for="ClienteEmail">Correo electrónico</label>
             </div>
         </div>
+
         <div class="col-md-4">
             <div class="form-floating mb-3">
                 <InputText @bind-Value="reserva.ClienteTelefono" class="form-control" id="ClienteTelefono" />
                 <label for="ClienteTelefono">Teléfono</label>
             </div>
         </div>
+
     </div>
 
     <h5>Datos del pago</h5>
@@ -79,6 +86,7 @@
                     <option value="@MetodoPago.Tarjeta">Tarjeta de crédito/débito</option>
                     <option value="@MetodoPago.Transferencia">Transferencia</option>
                     <option value="@MetodoPago.Metálico">Metálico</option>
+                    @*Ojo, no ponemos value="Tarjeta de crédito/débito", porque Blazor trataría de transformar una frase a un valor de enumeracion, lo cuál fallaría.*@
                 </InputSelect>
                 <label for="PaymentMethod">Método de pago</label>
             </div>
@@ -93,7 +101,7 @@
 
         <div class="col-md-3 mb-3">
             <button class="btn btn-primary w-100"
-                    type="submit"
+                    type="submit" @*Si pones @OnClick="OpenDialog", te saltas la comprobación y la ventana de confirmar siempre se abre, aún si hay errores.*@
                     id="Submit"
                     disabled="@(!reserva.PistasReservadas.Any())">
                 Finalizar
@@ -102,5 +110,29 @@
 
     </div>
 
-
 </EditForm>
+
+<p></p>
+
+<h4>Resumen de pistas seleccionadas</h4>
+
+<p>
+    <strong>Fecha de reserva:</strong> @(reserva.FechaReserva?.ToString("dd/MM/yyyy") ?? "-")
+</p>
+
+<p>
+    <strong>Precio total:</strong> <span id="TotalPrice">@reserva.PrecioTotal.ToString("0.00") €</span>
+    <button type="button"
+            class="btn btn-outline-primary ms-2"
+            @onclick="ModifyPistas"
+            id="ModifyPistas">
+        Modificar pistas
+    </button>
+</p>
+
+@if (!reserva.PistasReservadas.Any())
+{
+    <div class="alert alert-warning" role="alert" id="EmptyCartWarning">
+        No hay pistas seleccionadas en el carrito. Pulsa "Modificar pistas" para añadir al menos una.
+    </div>
+}

@@ -80,6 +80,7 @@ namespace AppForSEII.UT.PistasController_test
                 MetodoPago.Tarjeta,
                 "1234",
                 new List<PistaReservadaForCreateItemDTO>());
+            dto.ClienteEmail = "peter@uclm.es";
             
             // Act
             var result = await controller.CreatePistaReserva(dto);
@@ -88,6 +89,28 @@ namespace AppForSEII.UT.PistasController_test
             var unauthorizedResult = Assert.IsType<UnauthorizedObjectResult>(result);
             Assert.Equal("Usuario no autenticado.", unauthorizedResult.Value);
         }
+
+        [Fact]
+        [Trait("LevelTesting", "Unit Testing")]
+        public async Task CreatePistaReserva_Unauthorized_AnonymousUser_test()
+        {
+            // Arrange
+            var mock = new Mock<ILogger<PistasController>>();
+            var controller = new PistasController(_context, mock.Object);
+            var dto = new ReservaForCreateDTO(
+                MetodoPago.Tarjeta,
+                "1234",
+                new List<PistaReservadaForCreateItemDTO>());
+            dto.ClienteEmail = ""; //Simulamos una petición SIN uSuArIo.
+
+            // Act
+            var result = await controller.CreatePistaReserva(dto);
+
+            // Assert
+            var unauthorizedResult = Assert.IsType<UnauthorizedObjectResult>(result);
+            Assert.Equal("Usuario no autenticado.", unauthorizedResult.Value);
+        }
+
 
         [Fact]
         [Trait("LevelTesting", "Unit Testing")]
@@ -100,6 +123,7 @@ namespace AppForSEII.UT.PistasController_test
             var itemDto = new PistaReservadaForCreateItemDTO(99, "Inventada"); // Pista 99 no existe
             var list = new List<PistaReservadaForCreateItemDTO> { itemDto };
             var dto = new ReservaForCreateDTO(MetodoPago.Tarjeta, "1234", list);
+            dto.ClienteEmail = "peter@uclm.es";
 
             // Act
             var result = await controller.CreatePistaReserva(dto);
@@ -125,6 +149,7 @@ namespace AppForSEII.UT.PistasController_test
             
             var dto = new ReservaForCreateDTO(MetodoPago.Tarjeta, "1234", list);
             dto.FechaReserva = DateTime.Today; 
+            dto.ClienteEmail = "peter@uclm.es";
 
             // Act
             var result = await controller.CreatePistaReserva(dto);
@@ -149,6 +174,7 @@ namespace AppForSEII.UT.PistasController_test
             
             var postDto = new ReservaForCreateDTO(MetodoPago.Tarjeta, "1234567812345678", list);
             postDto.FechaReserva = DateTime.Today.AddDays(1); 
+            postDto.ClienteEmail = "peter@uclm.es";
 
             // Creamos el ticket esperado para comparar con el Assert.Equal
             var expectedItem = new PistaReservadaForCreateItemDTO(1, "Reservar mañana", "Pista Central Pádel", "Pádel", 4, 12m);

@@ -105,33 +105,56 @@ else
     private ReservaDetailsDTO? reserva;
     private string error = "";
 
-    protected override async Task OnInitializedAsync(){
-        //Necesitamos ver si estamos autentificados.
-        // Por motivos de prueba, esta verificación permanecerá comentada hasta nuevo aviso.
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
 
-        //Filtro para evitar llamadas inútiles a la API
-        if (ReservaID <= 0)
+    //Nuestro objetivo es asegurarse que la reserva es propiedad exclusiva del usuario conectado
+    protected override async Task OnInitializedAsync()
+    {
+        string userName = "";
+
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+
+            if (user?.Identity is not null && user.Identity.IsAuthenticated)
+            {
+                userName = user.Identity.Name ?? "";
+            }
+        } //obtenemos el usuario logueado exactamente como en POST
+        //No gestionamos roles porque no tenemos nada metido en nuestra configuración de AppForSEII.Web
+
+
+        if (ReservaID <= 0) //Si no es valido, o trata de entrar sin "?ReservaID=" ...
         {
             error = "No se ha indicado un identificador de reserva válido.";
             return;
-        } //Esto es más en caso de que no se use ?ReservaID=... por accidente
+        }
 
         try
         {
-            //Intentamos invocar una llamada a los detalles de la API
             reserva = await apiservice.GetReservaDetailsAsync(ReservaID);
         }
         catch (ApiException<ProblemDetails> ex)
         {
             logger.LogError(ex, "Reserva {ReservaId} no encontrada.", ReservaID);
             reserva = null;
-            error = $"No existe ninguna reserva con id={ReservaID}.";
         }
         catch (ApiException ex)
         {
             logger.LogError(ex, "Error de API al obtener la reserva {ReservaId}.", ReservaID);
             reserva = null;
             error = "Error al conectar con el sistema para obtener los detalles de la reserva.";
+            return;
         }
+
+        //Comparamos al dueño real en la base de datos, con username (quien tiene ahora sesión abierta). Ignoramos mayúsculas / minúsculas.
+        if (reserva == null || !string.Equals(reserva.ClienteEmail, userName, StringComparison.OrdinalIgnoreCase))
+        {
+            reserva = null;
+            error = $"No estás autorizado para ver esta reserva o no existe ninguna reserva con id={ReservaID}.";
+        }
+        //Por cierto, sin el authorize, sí que funciona ?ReservaID=1, ?ReservaID=2, etc. Este filtro también sirve para evitar que algún curioso compruebe qué IDs existen.
     }
 }

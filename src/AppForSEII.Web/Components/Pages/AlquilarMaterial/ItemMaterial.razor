@@ -1,0 +1,33 @@
+﻿@using AppForSEII.Web.API
+
+<div class="card" style="width: 18 rem;" >
+
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between">
+            
+            <div>
+
+                <p class="card-title" id="MaterialesSelecccionado_@Item.Nombre">@Item.Nombre (@Item.Precio €) Cantidad (@Item.Cantidad)</p>
+
+            </div>
+
+            <div class="p-2">
+
+                <button class="btnbtn-close" aria-label="Close" id="removeMaterial_@Item.Nombre" @onclick="@(() => OnRemovedItem.InvokeAsync(Item))"></button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+@code{
+
+    [Parameter] public ItemsMaterialDTO Item { get; set; }
+
+    [Parameter] public EventCallback<ItemsMaterialDTO> OnRemovedItem { get; set; }
+}

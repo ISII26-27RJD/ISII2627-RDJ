@@ -1,4 +1,4 @@
-﻿using AppForSEII.Web.API;
+using AppForSEII.Web.API;
 
 namespace AppForSEII.Web
 {
@@ -33,7 +33,7 @@ namespace AppForSEII.Web
                 {
                     Nombre = material.Nombre,
                     Precio = material.Precio,
-                    Cantidad = material.Cantidad,
+                    Cantidad = cantidad,
                     TipoMaterial = material.TipoMaterial,
                     TipoDeporte = material.TipoDeporte
                 });
@@ -51,7 +51,6 @@ namespace AppForSEII.Web
 
         public void CompraBonosProcesada()
         {
-            //we have finished the rental process so we create a new object without data
             alquiler = new AlquilerMaterialPOSTDTO()
             {
                 MaterialesAlquilados = new List<ItemsMaterialDTO>()

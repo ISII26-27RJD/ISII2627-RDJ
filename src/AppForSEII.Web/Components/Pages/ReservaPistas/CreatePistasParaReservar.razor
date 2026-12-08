@@ -5,7 +5,7 @@
 @using AppForSEII.Web.Components.Layout.Shared
 @using Microsoft.AspNetCore.Authorization
 @* Descomentar cuando activemos el login de Cliente *@
-@* @attribute [Authorize] *@
+@attribute [Authorize]
 
 @inject AppForSEIIAPIClient apiservice
 @inject ReservaStateContainer reservaState
@@ -36,14 +36,14 @@
 
         <div class="col-md-6">
             <div class="form-floating mb-3">
-                <InputText @bind-Value="reserva.ClienteNombre" class="form-control" id="ClienteNombre" />
+                <input type="text" class="form-control" id="ClienteNombre" value="@reserva.ClienteNombre" readonly disabled />
                 <label for="ClienteNombre">Nombre</label>
             </div>
         </div>
 
         <div class="col-md-6">
             <div class="form-floating mb-3">
-                <InputText @bind-Value="reserva.ClienteApellidos" class="form-control" id="ClienteApellidos" />
+                <input type="text" class="form-control" id="ClienteApellidos" value="@reserva.ClienteApellidos" readonly disabled />
                 <label for="ClienteApellidos">Apellidos</label>
             </div>
         </div>
@@ -54,21 +54,23 @@
 
         <div class="col-md-4">
             <div class="form-floating mb-3">
-                <InputText @bind-Value="reserva.ClienteDNI" class="form-control" id="ClienteDNI" />
+                <input type="text" class="form-control" id="ClienteDNI" value="@reserva.ClienteDNI" readonly disabled />
                 <label for="ClienteDNI">DNI</label>
             </div>
         </div>
 
         <div class="col-md-4">
             <div class="form-floating mb-3">
-                <InputText @bind-Value="reserva.ClienteEmail" class="form-control" id="ClienteEmail" />
+                <input type="text" class="form-control" id="ClienteEmail" value="@reserva.ClienteEmail" readonly disabled />
                 <label for="ClienteEmail">Correo electrónico</label>
             </div>
         </div>
 
         <div class="col-md-4">
             <div class="form-floating mb-3">
-                <InputText @bind-Value="reserva.ClienteTelefono" class="form-control" id="ClienteTelefono" />
+                <input type="text" class="form-control" id="ClienteTelefono"
+                       value="@(string.IsNullOrWhiteSpace(reserva.ClienteTelefono) ? "-" : reserva.ClienteTelefono)"
+                       readonly disabled />
                 <label for="ClienteTelefono">Teléfono</label>
             </div>
         </div>
@@ -206,6 +208,13 @@ else
     private bool DialogIsOpen;
     private string messageError = "";
 
+    //Verlo como el caos contrario de Parameter
+    // si dato global (yo logueandome ahora mismo) se proporciona en raíz aplicación (<CascadingAuthenticationState>)
+    // y página desciende, puede recibirse automáticamente
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+    //Tarea asíncrona, no user directo. 
+
     private void OpenDialog()
     {
         //Vamos a ver si la reserva esta lista para confirmar
@@ -229,6 +238,48 @@ else
 
         DialogIsOpen = true;
     }//De openDialog
+
+    //Este método es para identificar al usuario conectado, y preguntar al perfil los cinco datos en solo lectura
+    //Antes de que presionemos "Finalizar"
+    protected override async Task OnInitializedAsync()
+    {
+        string userName = "";
+
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+
+            if (user?.Identity is not null && user.Identity.IsAuthenticated)
+            {
+                userName = user.Identity.Name ?? "";
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(userName))
+        {
+            messageError = "No se ha podido identificar al usuario autenticado.";
+            return;
+        }
+
+        reserva.ClienteEmail = userName; //vamos a fijar el correo en el StateContainer
+
+        try
+        {
+            var perfil = await apiservice.GetClientePerfilAsync(userName);
+            // Comprueba en AppForSEIIAPIClient.cs si NSwag generó perfil.Dni o perfil.DNI
+            reserva.ClienteDNI = perfil.Dni;
+            reserva.ClienteNombre = perfil.Nombre;
+            reserva.ClienteApellidos = perfil.Apellidos;
+            reserva.ClienteEmail = perfil.Email;
+            reserva.ClienteTelefono = perfil.Telefono;
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "Error al cargar el perfil del cliente {Email}.", userName);
+            messageError = "No se pudieron cargar los datos de tu perfil de cliente.";
+        }
+    }
 
     private void ModifyPistas()
     {

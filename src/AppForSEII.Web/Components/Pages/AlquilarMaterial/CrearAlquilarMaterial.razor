@@ -1,0 +1,267 @@
+@page "/AlquilerMaterial/CrearAlquilerMaterial"
+@using AppForSEII.Web.API
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authorization
+@using System.Text.Json
+@using AppForSEII.Web.Components.Shared
+
+@inject AppForSEII.Web.API.AppForSEIIAPIClient apiservice
+@inject AlquilarMaterialStateContainer stateContainer
+@inject NavigationManager Navigation
+
+<h3>Compra</h3>
+<EditForm Model="alquiler" OnValidSubmit="OpenDialog">
+
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="row g-2">
+        <div class="col-md">
+            <div class="form-floating mb-3">
+
+                <input type="text" class="form-control" @bind="alquiler.NombreUsuario" id="NombreCliente">
+                <label for="Nomre">Nombre</label>
+
+            </div>
+        </div>
+
+        <div class="col-md">
+            <div class="form-floating mb-3">
+
+                <input type="text" class="form-control" @bind="alquiler.ApellidosUsuario" id="Apellido">
+                <label for="Apellido">Apellidos</label>
+
+            </div>
+        </div>
+
+        <div class="row g-2">
+
+            <div class="col-md">
+                <div class="form-floating mb-3">
+
+                    <input type="text" class="form-control" @bind="alquiler.Dni" id="DNI">
+                    <label for="DNI">DNI</label>
+
+                </div>
+            </div>
+
+
+            <div class="col-md">
+                <div class="form-floating mb-3">
+
+                    <input type="text" class="form-control" @bind="alquiler.NumeroTelefono" id="Telefono">
+                    <label for="Telefono">Teléfono</label>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="form-floating mb-3">
+
+                <input type="date" min="today" class="form-control" @bind="alquiler.FechaAlquiler" id="Fecha">
+                <label for="Fecha">Fecha</label>
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <div class="form-floating">
+
+                    <InputSelect class="form-select" @bind-Value="alquiler.MetodoPago" id="MetodoPago">
+
+                        <option value="@Alquiler_MetodoPagoTipos.Efectivo" default> Efectivo</option>
+                        <option value="@Alquiler_MetodoPagoTipos.Bizum"> Bizum</option>
+                        <option value="@Alquiler_MetodoPagoTipos.Tarjeta"> Tarjeta</option>
+                        <option value="@Alquiler_MetodoPagoTipos.Transferencia"> Transferencia</option>
+
+            </InputSelect>
+                </div>
+            </div>
+
+            <div class="col-md">
+                <div class="form-floating">
+
+                    <button class="btn btn-primary" type="submit" id="submit">
+                        Alquilar material
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</EditForm>
+<p></p>
+
+<h4>Deatalles compra</h4>
+<p>
+    <b>Precio total:</b>@stateContainer.TotalPrice €
+    <button class="btn btn-outline-primary" type"submit" @onclick="ModificarAlquiler" id="ModificarAlquiler">
+
+        Modificar alquiler
+
+    </button>
+</p>
+
+    <div class="mh-100 table table-responsive">
+        <table class="table table-condensed table-hover" id="TablaCompraBonos">
+            <thead>
+                <tr>
+
+                    <th>Material</th>
+                    <th>Tipo material</th>
+                    <th>Tipo deporte</th>
+                    <th>Precio</th>
+                    <th>Cantidad</th>
+
+                </tr>
+            </thead>
+            <tbody>
+
+            @foreach (var material in alquiler.MaterialesAlquilados)
+            {
+
+                <tr id="DatosMaterial_@material.Nombre">
+
+                    <td>@material.Nombre</td>
+                    <td>@material.TipoMaterial</td>
+                    <td>@material.TipoDeporte</td>
+                    <td>@material.Precio</td>
+                    <td>@material.Cantidad</td>
+
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+@if (DialogIsOpen)
+{
+    <Dialog Caption="Alquiler Material"
+    Message="¿Quiere proseguir con el alquiler?"
+    OnClose="@OnDialogClose"
+    Type="Dialog.Category.SaveNot">
+    </Dialog>
+}
+
+@if (DialogOKIsOpen)
+{
+    <Dialog Caption="Error"
+    Message="@DialogOKMessage"
+    OnClose="@OnDialogOKClose"
+    Type="Dialog.Category.Okay">
+    </Dialog>
+}
+
+
+@code{
+
+    private AlquilerMaterialPOSTDTO alquiler => stateContainer.alquiler;
+
+    private bool DialogIsOpen;
+    private bool OkCancel = false;
+    private bool DialogOKIsOpen;
+
+    private string DialogOKMessage;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    private void OpenDialog()
+    {
+        DialogIsOpen = true;
+    }
+
+    private void OpenDialogOK(string message)
+    {
+        DialogOKIsOpen = true;
+        DialogOKMessage = message;
+    }
+
+    private void ModificarAlquiler()
+    {
+        Navigation.NavigateTo("/AlquilarMaterial/SelectMaterial");
+    }
+
+    private async Task OnDialogOKClose()
+    {
+        DialogOKIsOpen = false;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if(authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+
+            if(user is not null)
+            {
+                if(user.Identity is not null && user.Identity.IsAuthenticated)
+                {
+                    alquiler.NombreUsuario = user.Identity.Name;
+                }
+            }
+        }
+    }
+
+    private async Task OnDialogClose(bool isOk)
+    {
+        if (alquiler.MaterialesAlquilados.Count() > 0)
+        {
+            try
+            {
+
+                AppForSEII.Web.API.AlquilerMaterialPOSTDTO compraBonoDTO = new API.AlquilerMaterialPOSTDTO()
+                    {
+
+                        Dni = alquiler.Dni,
+                        NombreUsuario = alquiler.NombreUsuario,
+                        ApellidosUsuario = alquiler.ApellidosUsuario,
+                        NumeroTelefono = alquiler.NumeroTelefono,
+                        MetodoPago = alquiler.MetodoPago,
+                        FechaAlquiler = alquiler.FechaAlquiler,
+                        MaterialesAlquilados = alquiler.MaterialesAlquilados.Select(ri => new API.ItemsMaterialDTO()
+                        {
+
+                            MaterialID = ri.MaterialID,
+                            Nombre = ri.Nombre,
+                            Precio = ri.Precio,
+                            Cantidad = ri.Cantidad,
+                            TipoMaterial = ri.TipoMaterial,
+                            TipoDeporte = ri.TipoDeporte
+
+                        }).ToList(),
+
+                    };
+
+                var alquilado = await apiservice.PostAlquilerMaterialAsync(compraBonoDTO);
+                stateContainer.CompraBonosProcesada();
+                Navigation.NavigateTo($"/alquilerMaterial/detailsAlquilerMaterial/?CompraID={alquilado.Id}");
+
+            }
+            catch (AppForSEII.Web.API.ApiException<AppForSEII.Web.API.ValidationProblemDetails> apiexceptionvalidation)
+            {
+                string message = "Error al procesar la compra";
+                if (apiexceptionvalidation.Result.Errors.Values != null)
+                {
+                    message = "";
+                    foreach (var errors in apiexceptionvalidation.Result.Errors.Values)
+                    {
+                        message = string.Join("(*) ", message, string.Join(" (*)", errors));
+                    }
+                }
+                OpenDialogOK(message);
+            }
+
+            catch (AppForSEII.Web.API.ApiException apiexception)
+            {
+                string message = "Error al procesar la compra";
+                OpenDialogOK(message);
+                
+            }
+        }
+    }
+
+}

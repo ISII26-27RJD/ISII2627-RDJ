@@ -100,8 +100,9 @@
         </div>
 
         <div class="col-md-3 mb-3">
+            @*Usamos submit para que EditForm valide antes de llamar a OpenDialog; no usar @onclick aquí.*@
             <button class="btn btn-primary w-100"
-                    type="submit" @*Si pones @OnClick="OpenDialog", te saltas la comprobación y la ventana de confirmar siempre se abre, aún si hay errores.*@
+                    type="submit"
                     id="Submit"
                     disabled="@(!reserva.PistasReservadas.Any())">
                 Finalizar

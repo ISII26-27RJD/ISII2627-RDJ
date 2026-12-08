@@ -149,10 +149,16 @@ namespace AppForSEII.API.Controllers
                 return BadRequest(new ValidationProblemDetails(ModelState));
             }
 
-            // Simulación de usuario autenticado.
-            // Buscamos a Peter para simular que es él quien hace la petición POST
+            //Dejamos de simular usuario.
+            //
+            if (string.IsNullOrWhiteSpace(reservaForCreate.ClienteEmail))
+            {
+                return Unauthorized("Usuario no autenticado.");
+            }
+
             var currentUser = await _context.Users.OfType<ApplicationUser>()
-                .FirstOrDefaultAsync(u => u.UserName == "peter@uclm.es");
+            .FirstOrDefaultAsync(u => u.UserName == reservaForCreate.ClienteEmail
+                                    || u.Email == reservaForCreate.ClienteEmail);
 
             if (currentUser == null)
             {
@@ -257,6 +263,38 @@ namespace AppForSEII.API.Controllers
             return CreatedAtAction("GetReservaDetails", new { id = nuevaReserva.Id }, reservaDetails);
             
         }//Del método POST
+
+        [HttpGet]
+        [Route("[action]")]
+        [ProducesResponseType(typeof(ClientePerfilDTO), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
+        [ProducesResponseType((int)HttpStatusCode.NotFound)]
+        public async Task<ActionResult> GetClientePerfil(string? email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                ModelState.AddModelError("email", "El correo electronico del cliente es obligatorio.");
+                return BadRequest(new ValidationProblemDetails(ModelState));
+            }
+
+            var perfil = await _context.Users.OfType<ApplicationUser>()
+                .Where(u => u.UserName == email || u.Email == email)
+                .Select(u => new ClientePerfilDTO(
+                    u.DNI,
+                    u.Name,
+                    u.Surname,
+                    u.Email ?? string.Empty,
+                    u.PhoneNumber ?? string.Empty
+                ))
+                .FirstOrDefaultAsync();
+
+            if (perfil == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(perfil);
+        }//De método de obtener el perfil del cliente
 
     }//De la clase controlador
 

@@ -1,0 +1,336 @@
+@page "/rentals/createpistasreserva" 
+@*COINCIDE CON LA RUTA QUE TIENE EL BOTON "HACER RESERVA" en SELECT*@
+
+@using AppForSEII.Web.API
+@using AppForSEII.Web.Components.Layout.Shared
+@using Microsoft.AspNetCore.Authorization
+@* Descomentar cuando activemos el login de Cliente *@
+@attribute [Authorize]
+
+@inject AppForSEIIAPIClient apiservice
+@inject ReservaStateContainer reservaState
+@inject NavigationManager navigation
+@inject ILogger<CreatePistasParaReservar> logger
+
+<PageTitle>Hacer reserva</PageTitle>
+
+<h3>Resumen y datos de la reserva</h3>
+
+@*Vinculamos formulario directamente al objeto ReservaForCreateDTO (que vive en el StateContainer)*@
+<EditForm Model="reserva" OnValidSubmit="OpenDialog"> 
+    <DataAnnotationsValidator /> @*Activar validación de formulario usanod anotaciones de reserva ([Required])*@
+    <ValidationSummary class="row alert alert-danger" id="ValidationError" />
+    @*Esto muestra en una lista los errores de validación que se hayan encontrado. Si hay errores, aparecen aquí*@
+    @*No permite que OpenDialog se ejecute hasta que el formulario sea válido*@
+
+    @if (!string.IsNullOrEmpty(messageError))
+    {
+        <div class="row alert alert-danger" role="alert" id="MessageError">
+            @messageError
+        </div>
+    }@*Esto informa sobre errores de la API, o errores de negocio*@
+    @*No confundir con errores que pueden saltar al tratar de validar las anotaciones de la reserva*@
+
+    <h5>Datos del cliente</h5>
+    <div class="row g-2">
+
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="ClienteNombre" value="@reserva.ClienteNombre" readonly disabled />
+                <label for="ClienteNombre">Nombre</label>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="ClienteApellidos" value="@reserva.ClienteApellidos" readonly disabled />
+                <label for="ClienteApellidos">Apellidos</label>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-2">
+
+        <div class="col-md-4">
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="ClienteDNI" value="@reserva.ClienteDNI" readonly disabled />
+                <label for="ClienteDNI">DNI</label>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="ClienteEmail" value="@reserva.ClienteEmail" readonly disabled />
+                <label for="ClienteEmail">Correo electrónico</label>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="ClienteTelefono"
+                       value="@(string.IsNullOrWhiteSpace(reserva.ClienteTelefono) ? "-" : reserva.ClienteTelefono)"
+                       readonly disabled />
+                <label for="ClienteTelefono">Teléfono</label>
+            </div>
+        </div>
+
+    </div>
+
+    <h5>Datos del pago</h5>
+    <div class="row g-2 align-items-center">
+
+        <div class="col-md-4">
+            <div class="form-floating mb-3">
+                <InputSelect class="form-select" @bind-Value="reserva.PaymentMethod" id="PaymentMethod">
+                    <option value="@MetodoPago.Bizum">Bizum</option>
+                    <option value="@MetodoPago.Efectivo">Efectivo</option>
+                    <option value="@MetodoPago.Tarjeta">Tarjeta de crédito/débito</option>
+                    <option value="@MetodoPago.Transferencia">Transferencia</option>
+                    <option value="@MetodoPago.Metálico">Metálico</option>
+                    @*Ojo, no ponemos value="Tarjeta de crédito/débito", porque Blazor trataría de transformar una frase a un valor de enumeracion, lo cuál fallaría.*@
+                </InputSelect>
+                <label for="PaymentMethod">Método de pago</label>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="reserva.DatosPago" class="form-control" id="DatosPago" />
+                <label for="DatosPago">Datos del pago (nº tarjeta, teléfono Bizum, etc.)</label>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            @*Usamos submit para que EditForm valide antes de llamar a OpenDialog; no usar @onclick aquí.*@
+            <button class="btn btn-primary w-100"
+                    type="submit"
+                    id="Submit"
+                    disabled="@(!reserva.PistasReservadas.Any())">
+                Finalizar
+            </button>
+            @*Ojo, si quito todas las pistas de la reserva, no estoy borrando el boton, solo lo dejo visible pero inservible*@
+        </div> 
+
+    </div>
+
+</EditForm>
+
+<p></p>
+
+<h4>Resumen de pistas seleccionadas</h4>
+
+<p>
+    <strong>Fecha de reserva:</strong> @(reserva.FechaReserva?.ToString("dd/MM/yyyy") ?? "-")
+</p>
+
+<p>
+    <strong>Precio total:</strong> <span id="TotalPrice">@reserva.PrecioTotal.ToString("0.00") €</span>
+    <button type="button"
+            class="btn btn-outline-primary ms-2"
+            @onclick="ModifyPistas"
+            id="ModifyPistas">
+        Modificar pistas
+    </button>
+</p>
+
+@if (!reserva.PistasReservadas.Any())
+{
+    <div class="alert alert-warning" role="alert" id="EmptyCartWarning">
+        No hay pistas seleccionadas en el carrito. Pulsa "Modificar pistas" para añadir al menos una.
+    </div>
+}
+else
+{
+    <div class="mh-100 table-responsive">
+        <table class="table table-condensed table-hover" id="TableOfReservaItems">
+
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Tipo de deporte</th>
+                    <th>Nº de personas</th>
+                    <th>Precio</th>
+                    <th>Observaciones (opcional)</th> @*Podemos añadir notas sobre las pistas si lo deseamos*@
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in reserva.PistasReservadas)
+                {
+                    <tr id="PistaData_@item.NombrePista">
+                        <td>@item.NombrePista</td>
+                        <td>@item.TipoDeporte</td>
+                        <td>@item.NPersonas</td>
+                        <td>@item.Precio.ToString("0.00") €</td>
+                        <td>
+                            <input type="text"
+                                   class="form-control"
+                                   @bind="item.Observaciones"
+                                   id="@($"observaciones_{item.IdPista}")"
+                                   placeholder="Opcional" />
+                            @*El campo de observaciones está enlazado con @bind a un objeto del STATECONTAINER*@
+                            @*Al estar registrado como AddScoped, esto sobrevive durante toda la sesión del user
+                               aún si cambias de página. A no ser que se cambie de fecha, o quites la pista,
+                               estas observaciones seguiran aquí.*@
+                        </td>
+                        <td>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger"
+                                    id="removePista_@item.NombrePista"
+                                    @onclick="() => RemovePista(item.IdPista)">
+                                Quitar
+                            </button>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+    </div>
+
+    @if (DialogIsOpen) @*Tras pulsar el boton de finalizar y pasar la validación...*@
+    {
+        <Dialog Caption="Confirmar reserva"
+                Message="¿Deseas finalizar la reserva de las pistas seleccionadas?"
+                OnClose="@OnDialogClose"         
+                Type="Dialog.Category.SaveNot">
+        </Dialog>
+    }
+}
+
+@code{
+    private ReservaForCreateDTO reserva => reservaState.Reserva;
+
+    private bool DialogIsOpen;
+    private string messageError = "";
+
+    //Verlo como el caos contrario de Parameter
+    // si dato global (yo logueandome ahora mismo) se proporciona en raíz aplicación (<CascadingAuthenticationState>)
+    // y página desciende, puede recibirse automáticamente
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+    //Tarea asíncrona, no user directo. 
+
+    private void OpenDialog()
+    {
+        //Vamos a ver si la reserva esta lista para confirmar
+        messageError = "";
+        //Para ello, borra todo mensaje de error anterior
+
+        if (!reserva.PistasReservadas.Any())
+        {
+            messageError = "Debes seleccionar al menos una pista antes de finalizar la reserva.";
+            return;
+        }
+
+        // Como DatosPago tiene AllowEmptyStrings = true,
+        // comprobamos aquí que no venga vacío o solo con espacios
+        // (esto lo indica el flujo alternativo 5)
+        if (string.IsNullOrWhiteSpace(reserva.DatosPago))
+        {
+            messageError = "Debes introducir los datos del pago para finalizar la reserva.";
+            return;
+        }
+
+        DialogIsOpen = true;
+    }//De openDialog
+
+    //Este método es para identificar al usuario conectado, y preguntar al perfil los cinco datos en solo lectura
+    //Antes de que presionemos "Finalizar"
+    protected override async Task OnInitializedAsync()
+    {
+        string userName = "";
+
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+
+            if (user?.Identity is not null && user.Identity.IsAuthenticated)
+            {
+                userName = user.Identity.Name ?? "";
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(userName))
+        {
+            messageError = "No se ha podido identificar al usuario autenticado.";
+            return;
+        }
+
+        reserva.ClienteEmail = userName; //vamos a fijar el correo en el StateContainer
+
+        try
+        {
+            var perfil = await apiservice.GetClientePerfilAsync(userName);
+            // Comprueba en AppForSEIIAPIClient.cs si NSwag generó perfil.Dni o perfil.DNI
+            reserva.ClienteDNI = perfil.Dni;
+            reserva.ClienteNombre = perfil.Nombre;
+            reserva.ClienteApellidos = perfil.Apellidos;
+            reserva.ClienteEmail = perfil.Email;
+            reserva.ClienteTelefono = perfil.Telefono;
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "Error al cargar el perfil del cliente {Email}.", userName);
+            messageError = "No se pudieron cargar los datos de tu perfil de cliente.";
+        }
+    }
+
+    private void ModifyPistas()
+    {
+        navigation.NavigateTo("/rentals/listpistasparareservar");
+    }//Si quieres modificar pistas, tira para la pantalla de selección.
+
+    private void RemovePista(int idPista)
+    {
+        reservaState.RemovePistaFromReserva(idPista);
+    }
+
+    //Este código se ejecutará cuando se cierre diálogo de confirmación.
+    private async Task OnDialogClose(bool isOk)
+    {
+        DialogIsOpen = false;
+
+        // isOk confirma si user hizo reserva
+        if (!isOk || !reserva.PistasReservadas.Any())
+            return;
+
+        messageError = "";
+
+        try
+        {
+            //LLamamos de manera asincrona a la API, si hay existo la marca como procesada, y navega a página de detalles.
+            ReservaDetailsDTO createdReserva = await apiservice.CreatePistaReservaAsync(reserva);
+            reservaState.ReservaProcessed();
+            navigation.NavigateTo($"/rentals/detailpistasreserva?ReservaID={createdReserva.Id}");
+        }
+        catch (ApiException<ValidationProblemDetails> ex)
+        {
+            //Esto es de errores de validación de la reserva, o mensaje genérico si no tenemos detalles
+            logger.LogError(ex, "Error de validación al crear la reserva.");
+            messageError = ex.Result?.Errors != null && ex.Result.Errors.Any()
+                ? string.Join(" ", ex.Result.Errors.Values.SelectMany(v => v))
+                : "Los datos introducidos no son válidos. Revisa el formulario.";
+        }
+        catch (ApiException<string> ex)
+        {
+            //Errores de la API, o genérico para conflictos
+            logger.LogError(ex, "Conflicto al guardar la reserva en la base de datos.");
+            messageError = string.IsNullOrWhiteSpace(ex.Result)
+                ? "No se pudo guardar la reserva por un conflicto en el servidor."
+                : ex.Result;
+        }
+        catch (ApiException ex)
+        {
+            //Otros errores
+            logger.LogError(ex, "Error de API al crear la reserva.");
+            messageError = "Error al procesar la reserva. Inténtalo de nuevo más tarde.";
+        }
+    }
+
+}@*Del code*@

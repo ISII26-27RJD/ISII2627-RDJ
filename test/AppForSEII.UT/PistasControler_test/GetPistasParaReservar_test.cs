@@ -124,5 +124,18 @@ namespace AppForSEII.UT.PistasController_test
             Assert.Equal(expected, actualList); 
         }//Del ok
 
+        //POR QUE AÑADO UN DTO PARA EL PERFIL DEL CLIENTE y SU METODO DENTRO DEL CONTROLADOR???
+
+        //Dentro del tercer sprint, comprobé que mi pagina de POST, al resolver usuario, necesito que se muestren los datos del usuario (nombre, DNI, etc) antes de "Finzalizar"
+        //El problema es que en Web, ApplicationUser hereda de IdentityUser sin propiedades adicionales, y solo conocemos un usuario autntificado.
+        //Por otro lado, los datos completos del cliente residen en la API.
+
+        //Para no dejar cinco celdas vacías y editables en la página de POST, y no dejar los datos completos ignorados, 
+        // añadimos GetClientePerfil para que Blazor pueda consultar los datos del user conectado a través del cliente HTTP.
+        //Esto deja que Web y Api convivan por separado sin modificaciones mayores a casos de us externos a "Reservar Pistas"
+        
+        //OJO, no añado lo que necesito al ApplicationUser de la web porque esto es un archivo compratido por todo el grupo, y no aparece modificado en el proyecto base de los profesores.
+        //Para no arriesgar errores innecesareos, decido mantenerlo como está.
+
     }//De la clase
 }//De namespace

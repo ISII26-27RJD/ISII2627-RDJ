@@ -36,12 +36,12 @@ namespace AppForSEII.Web.API
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<AlquilerMaterialDETAILSDTO> DetailsAlquilerMaterialAsync(int? id, System.Threading.CancellationToken cancellationToken);
 
-        /// <returns>OK</returns>
+        /// <returns>Created</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<AlquilerMaterialDETAILSDTO> PostAlquilerMaterialAsync(AlquilerMaterialPOSTDTO body);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-        /// <returns>OK</returns>
+        /// <returns>Created</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<AlquilerMaterialDETAILSDTO> PostAlquilerMaterialAsync(AlquilerMaterialPOSTDTO body, System.Threading.CancellationToken cancellationToken);
 
@@ -306,7 +306,7 @@ namespace AppForSEII.Web.API
             }
         }
 
-        /// <returns>OK</returns>
+        /// <returns>Created</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
         public virtual System.Threading.Tasks.Task<AlquilerMaterialDETAILSDTO> PostAlquilerMaterialAsync(AlquilerMaterialPOSTDTO body)
         {
@@ -314,7 +314,7 @@ namespace AppForSEII.Web.API
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-        /// <returns>OK</returns>
+        /// <returns>Created</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
         public virtual async System.Threading.Tasks.Task<AlquilerMaterialDETAILSDTO> PostAlquilerMaterialAsync(AlquilerMaterialPOSTDTO body, System.Threading.CancellationToken cancellationToken)
         {
@@ -359,7 +359,7 @@ namespace AppForSEII.Web.API
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 201)
                         {
                             var objectResponse_ = await ReadObjectResponseAsync<AlquilerMaterialDETAILSDTO>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
@@ -1897,10 +1897,6 @@ namespace AppForSEII.Web.API
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MaterialAlquilarDTO
     {
-
-        [Newtonsoft.Json.JsonProperty("cantidad", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        [System.ComponentModel.DataAnnotations.Range(0, 200)]
-        public int Cantidad { get; set; }
 
         [Newtonsoft.Json.JsonProperty("nombre", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 3)]

@@ -4,10 +4,10 @@
 @using Microsoft.AspNetCore.Authorization
 @using System.Text.Json
 @using AppForSEII.Web.Components.Layout.Shared
-
 @inject AppForSEII.Web.API.AppForSEIIAPIClient apiservice
 @inject AlquilarMaterialStateContainer stateContainer
 @inject NavigationManager Navigation
+@inject ILogger<CrearAlquilarMaterial> logger
 
 <h3>Compra</h3>
 <EditForm Model="alquiler" OnValidSubmit="OpenDialog">
@@ -97,7 +97,7 @@
 <h4>Deatalles compra</h4>
 <p>
     <b>Precio total:</b>@stateContainer.TotalPrice €
-    <button class="btn btn-outline-primary" type"submit" @onclick="ModificarAlquiler" id="ModificarAlquiler">
+    <button class="btn btn-outline-primary" type="button" @onclick="ModificarAlquiler" id="ModificarAlquiler">
 
         Modificar alquiler
 
@@ -145,48 +145,20 @@
     </Dialog>
 }
 
-@if (DialogOKIsOpen)
-{
-    <Dialog Caption="Error"
-    Message="@DialogOKMessage"
-    OnClose="@OnDialogOKClose"
-    Type="Dialog.Category.Okay">
-    </Dialog>
-}
-
 
 @code{
 
     private AlquilerMaterialPOSTDTO alquiler => stateContainer.alquiler;
-
     private bool DialogIsOpen;
-    private bool OkCancel = false;
-    private bool DialogOKIsOpen;
-
-    private string DialogOKMessage;
-
-    [CascadingParameter]
-    private Task<AuthenticationState>? authenticationState { get; set; }
-
+    string message="";
     private void OpenDialog()
     {
         DialogIsOpen = true;
     }
 
-    private void OpenDialogOK(string message)
-    {
-        DialogOKIsOpen = true;
-        DialogOKMessage = message;
-    }
-
     private void ModificarAlquiler()
     {
         Navigation.NavigateTo("/AlquilarMaterial/SelectMaterial");
-    }
-
-    private async Task OnDialogOKClose()
-    {
-        DialogOKIsOpen = false;
     }
 
     protected override async Task OnInitializedAsync()
@@ -208,60 +180,55 @@
 
     private async Task OnDialogClose(bool isOk)
     {
-        if (alquiler.MaterialesAlquilados.Count() > 0)
+        DialogIsOpen = false;
+        if (isOk)
         {
-            try
+            // Process the data introduced by the user if they are valid
+            if (alquiler.MaterialesAlquilados.Count() > 0)
             {
+                try {
 
-                AppForSEII.Web.API.AlquilerMaterialPOSTDTO alquilerDTO = new API.AlquilerMaterialPOSTDTO()
+                    AlquilerMaterialDETAILSDTO? alquilado = await apiservice.PostAlquilerMaterialAsync(alquiler);
+                    if (alquilado == null || alquilado.Id <= 0)
                     {
-
-                        Dni = alquiler.Dni,
-                        NombreUsuario = alquiler.NombreUsuario,
-                        ApellidosUsuario = alquiler.ApellidosUsuario,
-                        NumeroTelefono = alquiler.NumeroTelefono,
-                        MetodoPago = alquiler.MetodoPago,
-                        FechaAlquiler = alquiler.FechaAlquiler,
-                        MaterialesAlquilados = alquiler.MaterialesAlquilados.Select(ri => new API.ItemsMaterialDTO()
-                        {
-
-                            MaterialID = ri.MaterialID,
-                            Nombre = ri.Nombre,
-                            Precio = ri.Precio,
-                            Cantidad = ri.Cantidad,
-                            TipoMaterial = ri.TipoMaterial,
-                            TipoDeporte = ri.TipoDeporte
-
-                        }).ToList(),
-
-                    };
-
-                var alquilado = await apiservice.PostAlquilerMaterialAsync(alquilerDTO);
-                stateContainer.AlquilerProcesado();
-                Navigation.NavigateTo($"/AlquilerMaterial/DetailsAlquiler/?CompraID={alquilado.Id}");
-
-            }
-            catch (AppForSEII.Web.API.ApiException<AppForSEII.Web.API.ValidationProblemDetails> apiexceptionvalidation)
-            {
-                string message = "Error al procesar la compra";
-                if (apiexceptionvalidation.Result.Errors.Values != null)
-                {
-                    message = "";
-                    foreach (var errors in apiexceptionvalidation.Result.Errors.Values)
-                    {
-                        message = string.Join("(*) ", message, string.Join(" (*)", errors));
+                        message = "El alquiler se ha realizado, pero no se ha podido obtener su identificador.";
+                        return;
                     }
-                }
-                OpenDialogOK(message);
-            }
 
-            catch (AppForSEII.Web.API.ApiException apiexception)
-            {
-                string message = "Error al procesar la compra";
-                OpenDialogOK(message);
-                
+                    logger.LogInformation("Alquiler creado correctamente. ID: {Id}", alquilado.Id);
+
+                    stateContainer.AlquilerProcesado();
+
+                    Navigation.NavigateTo($"/AlquilerMaterial/DetailsAlquiler?AlquilerID={alquilado.Id}");
+                    
+                }
+                catch (AppForSEII.Web.API.ApiException<AppForSEII.Web.API.ValidationProblemDetails> apiexceptionvalidation)
+                {
+                    //we need to inform user that there was a 400 error
+                    message = "Error while processing your request, please try again later!";
+
+                    if (apiexceptionvalidation.Result.Errors.Values != null)
+                    {
+                        message = "";
+                        foreach (ICollection<string> errors in apiexceptionvalidation.Result.Errors.Values)
+                            //https://learn.microsoft.com/en-us/dotnet/api/system.string.join?view=net-7.0
+                            message = string.Join(separator: "(*) ", message, string.Join(separator: " (*) ", errors));
+                    }
+
+                }
+                catch (AppForSEII.Web.API.ApiException apiexception)
+                {
+                    //we need to inform user that there was some other error while processing the request
+                     message = "Error while processing your request, please try again later!";
+                     logger.LogError(message: $"Error! There was an error while connecting to the CreateRentalAsync service. Error code: {apiexception.StatusCode} Message: {apiexception.Message}");  
+
+                }
             }
         }
     }
+
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
 
 }

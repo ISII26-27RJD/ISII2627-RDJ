@@ -105,7 +105,7 @@
 </p>
 
     <div class="mh-100 table table-responsive">
-        <table class="table table-condensed table-hover" id="TablaCompraBonos">
+        <table class="table table-condensed table-hover" id="TablaAlquilerMaterial">
             <thead>
                 <tr>
 
@@ -213,7 +213,7 @@
             try
             {
 
-                AppForSEII.Web.API.AlquilerMaterialPOSTDTO compraBonoDTO = new API.AlquilerMaterialPOSTDTO()
+                AppForSEII.Web.API.AlquilerMaterialPOSTDTO alquilerDTO = new API.AlquilerMaterialPOSTDTO()
                     {
 
                         Dni = alquiler.Dni,
@@ -236,9 +236,9 @@
 
                     };
 
-                var alquilado = await apiservice.PostAlquilerMaterialAsync(compraBonoDTO);
-                stateContainer.CompraBonosProcesada();
-                Navigation.NavigateTo($"/alquilerMaterial/detailsAlquilerMaterial/?CompraID={alquilado.Id}");
+                var alquilado = await apiservice.PostAlquilerMaterialAsync(alquilerDTO);
+                stateContainer.AlquilerProcesado();
+                Navigation.NavigateTo($"/AlquilerMaterial/DetailsAlquiler/?CompraID={alquilado.Id}");
 
             }
             catch (AppForSEII.Web.API.ApiException<AppForSEII.Web.API.ValidationProblemDetails> apiexceptionvalidation)

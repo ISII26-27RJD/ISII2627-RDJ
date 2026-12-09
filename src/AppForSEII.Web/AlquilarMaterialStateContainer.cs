@@ -44,12 +44,12 @@ namespace AppForSEII.Web
             alquiler.MaterialesAlquilados.Remove(item);
         }
 
-        public void LimpiarCompraBonos()
+        public void LimpiarAlquiler()
         {
             alquiler.MaterialesAlquilados.Clear();
         }
 
-        public void CompraBonosProcesada()
+        public void AlquilerProcesado()
         {
             alquiler = new AlquilerMaterialPOSTDTO()
             {

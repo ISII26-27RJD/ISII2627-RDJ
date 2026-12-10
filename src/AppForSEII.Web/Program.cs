@@ -90,7 +90,10 @@ builder.Services.AddScoped<ReservaStateContainer>(); //NO SE TE OLVIDE DESCOMENT
 //FIN DE LA PRIMERA MITAD DE PROGRAM.CS
 
 builder.Services.AddScoped<AlquilarMaterialStateContainer>();
+// registro del carrito de inscripcion para cada sesion del usuario
+builder.Services.AddScoped<InscripcionCompeticionStateContainer>();
 builder.Services.AddScoped<InscripcionClaseDeportivaStateContainer>();
+builder.Services.AddScoped<InscripcionCompeticionStateContainer>();
 
 var app = builder.Build();
 

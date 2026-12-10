@@ -31,6 +31,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AppForSEII.API\AppForSEII.API.csproj" />
+    <ProjectReference Include="..\..\src\AppForSEII.Web\AppForSEII.Web.csproj" />
   </ItemGroup>
 
 </Project>

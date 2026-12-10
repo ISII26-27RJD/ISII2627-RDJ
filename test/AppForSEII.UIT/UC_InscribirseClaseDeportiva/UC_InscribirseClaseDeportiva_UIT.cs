@@ -44,8 +44,10 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Login();
             Initial_step_opening_the_web_page();
             var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
-            espera.Until(d => d.FindElements(By.LinkText("Inscribirse a clase")).Any());
-            _driver.FindElement(By.LinkText("Inscribirse a clase")).Click();
+            //busco el enlace del menu por su ruta, asi da igual el texto que tenga
+            var enlaceMenu = By.CssSelector("a[href='/inscribirseclasedeportiva/selectclasesdeportivas']");
+            espera.Until(d => d.FindElements(enlaceMenu).Any(e => e.Displayed));
+            _driver.FindElement(enlaceMenu).Click();
             selectPO.EsperarPagina();
         }
 

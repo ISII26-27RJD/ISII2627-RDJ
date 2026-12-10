@@ -27,35 +27,42 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 
         public void EsperarPagina()
         {
-            WaitForBeingVisible(_botonGuardar);
+            Reintentar.Hacer(() => WaitForBeingVisible(_botonGuardar));
             //espero a que carge el perfil del usuario (hasta que el dni tenga algo)
             var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
+            espera.IgnoreExceptionTypes(typeof(StaleElementReferenceException), typeof(NoSuchElementException));
             espera.Until(d => !string.IsNullOrWhiteSpace(d.FindElement(_dni).GetAttribute("value")));
             Thread.Sleep(1500);
         }
 
         //los datos del usuario se sacan del value de los input que estan desactivados
-        public string Nombre() => _driver.FindElement(_nombre).GetAttribute("value") ?? "";
-        public string Apellidos() => _driver.FindElement(_apellidos).GetAttribute("value") ?? "";
-        public string Dni() => _driver.FindElement(_dni).GetAttribute("value") ?? "";
-        public string Email() => _driver.FindElement(_email).GetAttribute("value") ?? "";
+        public string Nombre() => Reintentar.Hacer(() => _driver.FindElement(_nombre).GetAttribute("value") ?? "");
+        public string Apellidos() => Reintentar.Hacer(() => _driver.FindElement(_apellidos).GetAttribute("value") ?? "");
+        public string Dni() => Reintentar.Hacer(() => _driver.FindElement(_dni).GetAttribute("value") ?? "");
+        public string Email() => Reintentar.Hacer(() => _driver.FindElement(_email).GetAttribute("value") ?? "");
 
         //si el perfil no trae telefono el campo se puede escribir, si lo trae no hace falta
         public void RellenarTelefonoSiHaceFalta(string telefono)
         {
-            var campo = _driver.FindElement(_telefono);
-            if (campo.Enabled && string.IsNullOrWhiteSpace(campo.GetAttribute("value")))
+            Reintentar.Hacer(() =>
             {
-                campo.SendKeys(telefono);
-            }
+                var campo = _driver.FindElement(_telefono);
+                if (campo.Enabled && string.IsNullOrWhiteSpace(campo.GetAttribute("value")))
+                {
+                    campo.SendKeys(telefono);
+                }
+            });
         }
 
         public void RellenarPago(string metodoPago, string datosPago)
         {
-            new SelectElement(_driver.FindElement(_metodoPago)).SelectByValue(metodoPago);
-            var campo = _driver.FindElement(_datosPago);
-            campo.Clear();
-            campo.SendKeys(datosPago);
+            Reintentar.Hacer(() => new SelectElement(_driver.FindElement(_metodoPago)).SelectByValue(metodoPago));
+            Reintentar.Hacer(() =>
+            {
+                var campo = _driver.FindElement(_datosPago);
+                campo.Clear();
+                campo.SendKeys(datosPago);
+            });
         }
 
         //busca la fila de la clase en la tabla del resumen
@@ -70,62 +77,74 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 
         public void EscribirObservaciones(string descripcion, string observaciones)
         {
-            var campo = FilaDeClase(descripcion).FindElement(By.TagName("input"));
-            campo.Clear();
-            campo.SendKeys(observaciones);
-            //salgo del campo para que blazor lo guarde
-            campo.SendKeys(Keys.Tab);
+            Reintentar.Hacer(() =>
+            {
+                var campo = FilaDeClase(descripcion).FindElement(By.TagName("input"));
+                campo.Clear();
+                campo.SendKeys(observaciones);
+                //salgo del campo para que blazor lo guarde
+                campo.SendKeys(Keys.Tab);
+            });
             Thread.Sleep(500);
         }
 
         public string Observaciones(string descripcion)
         {
-            return FilaDeClase(descripcion).FindElement(By.TagName("input")).GetAttribute("value") ?? "";
+            return Reintentar.Hacer(() => FilaDeClase(descripcion).FindElement(By.TagName("input")).GetAttribute("value") ?? "");
         }
 
         public void QuitarClase(string descripcion)
         {
-            FilaDeClase(descripcion).FindElement(By.TagName("button")).Click();
+            Reintentar.Hacer(() => FilaDeClase(descripcion).FindElement(By.TagName("button")).Click());
             Thread.Sleep(500);
         }
 
         public bool ComprobarTablaClases(List<string[]> filasEsperadas)
         {
-            return CheckBodyTable(filasEsperadas, _tablaClases);
+            return Reintentar.Hacer(() => CheckBodyTable(filasEsperadas, _tablaClases));
         }
 
-        public string PrecioTotal() => _driver.FindElement(_precioTotal).Text;
+        public string PrecioTotal() => Reintentar.Hacer(() => _driver.FindElement(_precioTotal).Text);
 
         public void PulsarGuardar()
         {
-            _driver.FindElement(_botonGuardar).Click();
+            Reintentar.Hacer(() => _driver.FindElement(_botonGuardar).Click());
         }
 
         public void PulsarModificarClases()
         {
-            _driver.FindElement(_botonModificar).Click();
+            Reintentar.Hacer(() => _driver.FindElement(_botonModificar).Click());
         }
 
         //cuando falta algo puede salir el error del formulario o el nuestro, vale cualquiera de los dos
         public bool SaleErrorDeDatos()
         {
             Thread.Sleep(1000);
-            var errores = _driver.FindElements(_erroresFormulario).Concat(_driver.FindElements(_mensajeError));
-            return errores.Any(e => e.Displayed && !string.IsNullOrWhiteSpace(e.Text));
+            return Reintentar.Hacer(() =>
+            {
+                var errores = _driver.FindElements(_erroresFormulario).Concat(_driver.FindElements(_mensajeError));
+                return errores.Any(e => e.Displayed && !string.IsNullOrWhiteSpace(e.Text));
+            });
         }
 
         public bool SaleDialogo()
         {
-            WaitForBeingVisible(_dialogo);
-            return _driver.FindElement(_dialogo).Displayed;
+            return Reintentar.Hacer(() =>
+            {
+                WaitForBeingVisible(_dialogo);
+                return _driver.FindElement(_dialogo).Displayed;
+            });
         }
 
-        public void ConfirmarDialogo() => PressOkModalDialog();
+        public void ConfirmarDialogo() => Reintentar.Hacer(() => PressOkModalDialog());
 
         public void CancelarDialogo()
         {
-            WaitForBeingVisible(_botonNoGuardar);
-            _driver.FindElement(_botonNoGuardar).Click();
+            Reintentar.Hacer(() =>
+            {
+                WaitForBeingVisible(_botonNoGuardar);
+                _driver.FindElement(_botonNoGuardar).Click();
+            });
             Thread.Sleep(500);
         }
 

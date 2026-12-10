@@ -30,6 +30,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         {
             _driver.Navigate().GoToUrl(_URI + "Account/Login");
             var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
+            espera.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
             espera.Until(d => d.FindElements(By.Id("Input.Email")).Any());
             _driver.FindElement(By.Id("Input.Email")).SendKeys(emailCliente);
             _driver.FindElement(By.Id("Input.Password")).SendKeys(passwordCliente);
@@ -46,8 +47,9 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
             //busco el enlace del menu por su ruta, asi da igual el texto que tenga
             var enlaceMenu = By.CssSelector("a[href='/inscribirseclasedeportiva/selectclasesdeportivas']");
+            espera.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
             espera.Until(d => d.FindElements(enlaceMenu).Any(e => e.Displayed));
-            _driver.FindElement(enlaceMenu).Click();
+            Reintentar.Hacer(() => _driver.FindElement(enlaceMenu).Click());
             selectPO.EsperarPagina();
         }
 
@@ -300,7 +302,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
                 new string[] { clasePadel, "Pádel" }
             };
             Assert.True(detailPO.ComprobarTablaClases(filasEsperadas));
-            Assert.Contains("primera vez que juego", _driver.FindElement(By.Id("TablaClasesInscritas")).Text);
+            Assert.Contains("primera vez que juego", Reintentar.Hacer(() => _driver.FindElement(By.Id("TablaClasesInscritas")).Text));
         }
 
         [Fact]

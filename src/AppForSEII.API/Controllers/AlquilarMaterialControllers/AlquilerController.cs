@@ -49,7 +49,7 @@ namespace AppForSEII.API.Controllers.AlquilarMaterialControllers
 
         [HttpPost]
         [Route("[action]")]
-        [ProducesResponseType(typeof(AlquilerMaterialDETAILSDTO), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(AlquilerMaterialDETAILSDTO), (int)HttpStatusCode.Created)]
         [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(string), (int)HttpStatusCode.Conflict)]
         public async Task<ActionResult> PostAlquilerMaterial(AlquilerMaterialPOSTDTO alquilerCr)

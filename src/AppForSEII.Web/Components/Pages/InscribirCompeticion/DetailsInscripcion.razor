@@ -1,0 +1,178 @@
+@page "/inscribircompeticion/details"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+@inject AppForSEIIAPIClient ApiService
+@inject ILogger<DetailsInscripcion> Logger
+
+<PageTitle>Detalles de la inscripción</PageTitle>
+
+<div class="container">
+    <h3>Detalles de la inscripción</h3>
+
+    @if (isLoading)
+    {
+        <p id="InscripcionDetailsLoading"><em>Cargando los detalles de la inscripción...</em></p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger" role="alert" id="InscripcionDetailsError">
+            @errorMessage
+        </div>
+    }
+    else if (inscription is not null)
+    {
+        <div class="alert alert-success" role="status" id="InscripcionConfirmada">
+            La inscripción se ha realizado correctamente.
+        </div>
+
+        <h4>Datos de la inscripción</h4>
+        <table class="table table-borderless table-sm" id="DatosInscripcion">
+            <tbody>
+                <tr>
+                    <th scope="row">Número de inscripción</th>
+                    <td id="InscripcionId">@inscription.Id</td>
+                </tr>
+                <tr>
+                    <th scope="row">Fecha de inscripción</th>
+                    <td id="FechaInscripcion">@inscription.FechaInscripcion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+                <tr>
+                    <th scope="row">Nombre</th>
+                    <td id="NombreUsuario">@inscription.NombreUsuario</td>
+                </tr>
+                <tr>
+                    <th scope="row">Apellidos</th>
+                    <td id="ApellidosUsuario">@inscription.ApellidosUsuario</td>
+                </tr>
+                <tr>
+                    <th scope="row">DNI</th>
+                    <td id="Dni">@inscription.Dni</td>
+                </tr>
+                <tr>
+                    <th scope="row">Teléfono</th>
+                    <td id="Telefono">@inscription.Telefono</td>
+                </tr>
+                <tr>
+                    <th scope="row">Método de pago</th>
+                    <td id="MetodoPago">@inscription.MetodoPago</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>Competiciones inscritas</h4>
+        @if (inscription.CompeticionesInscritas is null || inscription.CompeticionesInscritas.Count == 0)
+        {
+            <p class="text-muted">La inscripción no contiene competiciones.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-striped" id="TablaCompeticionesInscritas">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Tipo de deporte</th>
+                            <th>Fecha</th>
+                            <th>Lugar</th>
+                            <th>Precio</th>
+                            <th>Problemas físicos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var competition in inscription.CompeticionesInscritas)
+                        {
+                            <tr id="InscripcionItem_@competition.CompeticionId">
+                                <td>@competition.Nombre</td>
+                                <td>@competition.TipoDeporte</td>
+                                <td>@competition.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@competition.Lugar</td>
+                                <td>@competition.Precio.ToString("0.00") €</td>
+                                <td>@(string.IsNullOrWhiteSpace(competition.Observaciones) ? "-" : competition.Observaciones)</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row" colspan="4" class="text-end">Precio total</th>
+                            <td id="PrecioTotal">@inscription.PrecioTotal.ToString("0.00") €</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "id")]
+    public int? InscripcionId { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+
+    private CompeticionInscripcionDetailDTO? inscription;
+    private string? errorMessage;
+    private bool isLoading;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        inscription = null;
+        errorMessage = null;
+
+        if (InscripcionId is null or <= 0)
+        {
+            errorMessage = "No se ha indicado un identificador de inscripción válido.";
+            return;
+        }
+
+        if (AuthenticationStateTask is null)
+        {
+            errorMessage = "No se ha podido comprobar la sesión del usuario.";
+            return;
+        }
+
+        var authenticationState = await AuthenticationStateTask;
+        var currentUserName = authenticationState.User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(currentUserName))
+        {
+            errorMessage = "Debes iniciar sesión para consultar esta inscripción.";
+            return;
+        }
+
+        isLoading = true;
+        try
+        {
+            var result = await ApiService.GetCompeticionInscripcionAsync(InscripcionId.Value);
+
+            if (!string.Equals(result.NombreUsuario, currentUserName, StringComparison.OrdinalIgnoreCase))
+            {
+                errorMessage = "No tienes permiso para consultar esta inscripción o no existe.";
+                return;
+            }
+
+            inscription = result;
+        }
+        catch (ApiException ex) when (ex.StatusCode == 404)
+        {
+            Logger.LogInformation(ex, "No existe la inscripción {InscripcionId}.", InscripcionId);
+            errorMessage = "No se ha encontrado la inscripción solicitada.";
+        }
+        catch (ApiException ex)
+        {
+            Logger.LogError(ex, "Error de API al cargar la inscripción {InscripcionId}.", InscripcionId);
+            errorMessage = "No se pudieron cargar los detalles de la inscripción.";
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogError(ex, "No se pudo conectar con la API de inscripciones.");
+            errorMessage = "No se pudo conectar con el servicio de inscripciones.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

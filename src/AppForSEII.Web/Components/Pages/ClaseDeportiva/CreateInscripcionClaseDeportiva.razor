@@ -1,0 +1,306 @@
+@page "/inscribirseclasedeportiva/createinscripcion"
+@* tiene que ser la misma ruta que pone el boton Inscribirse de la pagina del select *@
+
+@using AppForSEII.Web.API
+@using AppForSEII.Web.Components.Layout.Shared
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+@inject AppForSEIIAPIClient apiservice
+@inject InscripcionClaseDeportivaStateContainer inscripcionState
+@inject NavigationManager navigation
+@inject ILogger<CreateInscripcionClaseDeportiva> logger
+
+<PageTitle>Inscribirse a clases</PageTitle>
+
+<h3>Resumen de la inscripcion</h3>
+
+@* el formulario va directamente sobre la inscripcion que esta guardada en el state container *@
+<EditForm Model="inscripcion" OnValidSubmit="AbrirDialogo">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="row alert alert-danger" id="ValidationError" />
+
+    @* aqui salen los errores que no son del formulario, por ejemplo si falla la API *@
+    @if (!string.IsNullOrEmpty(mensajeError))
+    {
+        <div class="row alert alert-danger" role="alert" id="MessageError">
+            @mensajeError
+        </div>
+    }
+
+    <h5>Tus datos</h5>
+    @* estos datos salen del perfil del usuario y no se pueden cambiar *@
+    <div class="row g-2">
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="Nombre" value="@inscripcion.NombreUsuario" readonly disabled />
+                <label for="Nombre">Nombre</label>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="Apellidos" value="@inscripcion.ApellidosUsuario" readonly disabled />
+                <label for="Apellidos">Apellidos</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-2">
+        <div class="col-md-4">
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="Dni" value="@inscripcion.Dni" readonly disabled />
+                <label for="Dni">DNI</label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="Email" value="@email" readonly disabled />
+                <label for="Email">Correo electronico</label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-floating mb-3">
+                @* si el perfil ya tiene telefono no se toca, si no lo tiene le dejo escribirlo porque la API lo pide si o si *@
+                @if (telefonoDelPerfil)
+                {
+                    <input type="text" class="form-control" id="Telefono" value="@inscripcion.Telefono" readonly disabled />
+                }
+                else
+                {
+                    <InputText @bind-Value="inscripcion.Telefono" class="form-control" id="Telefono" />
+                }
+                <label for="Telefono">Telefono</label>
+            </div>
+        </div>
+    </div>
+
+    <h5>Datos del pago</h5>
+    <div class="row g-2 align-items-center">
+        <div class="col-md-4">
+            <div class="form-floating mb-3">
+                <InputSelect class="form-select" @bind-Value="inscripcion.MetodoPago" id="MetodoPago">
+                    <option value="@MetodoPagoTypes.Bizum">Bizum</option>
+                    <option value="@MetodoPagoTypes.Efectivo">Efectivo</option>
+                    <option value="@MetodoPagoTypes.Tarjeta">Tarjeta de crédito/débito</option>
+                    <option value="@MetodoPagoTypes.Transferencia">Transferencia</option>
+                    <option value="@MetodoPagoTypes.Metálico">Metálico</option>
+                </InputSelect>
+                <label for="MetodoPago">Metodo de pago</label>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="inscripcion.DatosPago" class="form-control" id="DatosPago" />
+                <label for="DatosPago">Datos del pago (nº tarjeta, telefono del bizum...)</label>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            @* es tipo submit para que primero se compruebe el formulario y luego ya se abra el dialogo *@
+            <button class="btn btn-primary w-100" type="submit" id="Submit"
+                    disabled="@(!inscripcion.ClasesInscritas.Any())">
+                Guardar
+            </button>
+        </div>
+    </div>
+</EditForm>
+
+<h4>Clases seleccionadas</h4>
+
+<p>
+    <strong>Precio total:</strong> <span id="TotalPrice">@inscripcionState.PrecioTotal.ToString("0.00") €</span>
+    @* para volver al select sin perder nada de lo que ha puesto *@
+    <button type="button" class="btn btn-outline-primary ms-2" id="ModificarClases" @onclick="ModificarClases">
+        Modificar clases
+    </button>
+</p>
+
+@if (!inscripcion.ClasesInscritas.Any())
+{
+    <div class="alert alert-warning" role="alert" id="EmptyCartWarning">
+        No tienes ninguna clase seleccionada. Dale a "Modificar clases" para elejir alguna.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover" id="TablaClasesInscritas">
+            <thead>
+                <tr>
+                    <th>Clase</th>
+                    <th>Deporte</th>
+                    <th>Nivel</th>
+                    <th>Fecha</th>
+                    <th>Monitor</th>
+                    <th>Lugar</th>
+                    <th>Plazas</th>
+                    <th>Precio</th>
+                    <th>Observaciones (opcional)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in inscripcion.ClasesInscritas.ToList())
+                {
+                    var clase = inscripcionState.ClasesSeleccionadas.FirstOrDefault(c => c.Id == item.ClaseDeportivaId);
+                    <tr id="ClaseData_@item.ClaseDeportivaId">
+                        <td>@clase?.Descripcion</td>
+                        <td>@clase?.TipoDeporte</td>
+                        <td>@clase?.Nivel</td>
+                        <td>@clase?.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@clase?.Monitor</td>
+                        <td>@(string.IsNullOrEmpty(clase?.Lugar) ? "-" : clase.Lugar)</td>
+                        <td>@item.PlazasReservadas</td>
+                        <td>@(((clase?.PrecioUnitario ?? 0) * item.PlazasReservadas).ToString("0.00")) €</td>
+                        <td>
+                            @* lo que escriba aqui se guarda en el state container asi que no se pierde si se va al select y vuelve *@
+                            <input type="text" class="form-control" id="observaciones_@item.ClaseDeportivaId"
+                                   @bind="item.Observaciones" placeholder="Opcional" />
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    id="removeClase_@item.ClaseDeportivaId"
+                                    @onclick="() => QuitarClase(item)">
+                                Quitar
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (dialogoAbierto)
+    {
+        <Dialog Caption="Confirmar inscripcion"
+                Message="¿Quieres guardar la inscripcion a las clases seleccionadas?"
+                OnClose="@CerrarDialogo"
+                Type="Dialog.Category.SaveNot">
+        </Dialog>
+    }
+}
+
+@code {
+    //para no escribir inscripcionState.Inscripcion todo el rato
+    private ClaseDeportivaInscripcionForCreateDTO inscripcion => inscripcionState.Inscripcion;
+
+    private string email = "";
+    private bool telefonoDelPerfil;
+    private bool dialogoAbierto;
+    private string mensajeError = "";
+
+    //de aqui sacamos quien es el usuario que esta conectado
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    //al entrar en la pagina cojo los datos del perfil del usuario para rellenar los suyos
+    protected override async Task OnInitializedAsync()
+    {
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            if (authState.User.Identity is not null && authState.User.Identity.IsAuthenticated)
+            {
+                email = authState.User.Identity.Name ?? "";
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            mensajeError = "No se ha podido saber que usuario esta conectado.";
+            return;
+        }
+
+        try
+        {
+            var perfil = await apiservice.GetClientePerfilAsync(email);
+            inscripcion.NombreUsuario = perfil.Nombre;
+            inscripcion.ApellidosUsuario = perfil.Apellidos;
+            inscripcion.Dni = perfil.Dni;
+            email = string.IsNullOrWhiteSpace(perfil.Email) ? email : perfil.Email;
+
+            //si el perfil tiene telefono lo pongo, si no se queda lo que ya hubiera escrito el usuario
+            if (!string.IsNullOrWhiteSpace(perfil.Telefono))
+            {
+                inscripcion.Telefono = perfil.Telefono;
+                telefonoDelPerfil = true;
+            }
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "Error al cargar el perfil de {Email}", email);
+            mensajeError = "No se han podido cargar los datos de tu perfil.";
+        }
+    }
+
+    //antes de guardar miro que este todo bien y si lo esta abro el dialogo de confirmar
+    private void AbrirDialogo()
+    {
+        mensajeError = "";
+
+        if (!inscripcion.ClasesInscritas.Any())
+        {
+            mensajeError = "Tienes que elejir al menos una clase.";
+            return;
+        }
+
+        //aunque el formulario lo compruebe, si solo pone espacios lo da por bueno, asi que lo miro yo
+        if (string.IsNullOrWhiteSpace(inscripcion.DatosPago))
+        {
+            mensajeError = "Tienes que poner los datos del pago.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(inscripcion.Telefono))
+        {
+            mensajeError = "Tienes que poner un telefono.";
+            return;
+        }
+
+        dialogoAbierto = true;
+    }
+
+    //vuelve al select, como todo esta en el state container no se pierde nada
+    private void ModificarClases()
+    {
+        navigation.NavigateTo("/inscribirseclasedeportiva/selectclasesdeportivas");
+    }
+
+    private void QuitarClase(ClassInscriptionCreateItemDTO item)
+    {
+        inscripcionState.RemoveClaseInscritaToInscripcion(item);
+    }
+
+    //esto se ejecuta cuando cierra el dialogo, si le ha dado a que si se manda a la API
+    private async Task CerrarDialogo(bool isOk)
+    {
+        dialogoAbierto = false;
+
+        if (!isOk || !inscripcion.ClasesInscritas.Any())
+            return;
+
+        mensajeError = "";
+
+        try
+        {
+            var inscripcionCreada = await apiservice.CreateInscripcionClaseDeportivaAsync(inscripcion);
+            //ya esta guardada, vacio todo y le mando a ver el resumen
+            inscripcionState.InscripcionProcessed();
+            navigation.NavigateTo($"/inscribirseclasedeportiva/detailinscripcion?InscripcionId={inscripcionCreada.Id}");
+        }
+        catch (ApiException<ValidationProblemDetails> ex)
+        {
+            //la API dice que algo esta mal (usuario que no existe, clase sin plazas...)
+            logger.LogError(ex, "Error de validacion al crear la inscripcion");
+            mensajeError = ex.Result?.Errors != null && ex.Result.Errors.Any()
+                ? string.Join(" ", ex.Result.Errors.Values.SelectMany(v => v))
+                : "Hay algun dato que no esta bien, revisalo.";
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "Error de la API al crear la inscripcion");
+            mensajeError = "No se ha podido guardar la inscripcion, intentalo otra vez mas tarde.";
+        }
+    }
+}

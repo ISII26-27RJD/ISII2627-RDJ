@@ -1,0 +1,289 @@
+@page "/inscribirseclasedeportiva/selectclasesdeportivas"
+@* esta ruta tiene que ser igual que la del NavMenu *@
+@* precondicion: tiene que estar conectado como cliente, por eso el Authorize *@
+
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+@inject AppForSEIIAPIClient apiservice
+@inject InscripcionClaseDeportivaStateContainer inscripcionState
+@inject NavigationManager navigation
+@inject ILogger<SelectClasesDeportivas> logger
+
+<PageTitle>Inscribirse a clase deportiva</PageTitle>
+
+<div class="container-fluid">
+    <h3>Inscribirse a clases deportivas</h3>
+
+    @* si hay algun error lo enseño aqui arriba en rojo *@
+    @if (!string.IsNullOrEmpty(errors))
+    {
+        <div class="row">
+            <div class="col">
+                <div class="alert alert-danger" role="alert" id="ErrorsShown">
+                    @errors
+                </div>
+            </div>
+        </div>
+    }
+
+    @* los filtros para buscar las clases *@
+    <div class="row mb-3 g-2 align-items-end">
+        <div class="col-md-3">
+            <div class="input-group">
+                <span class="input-group-text">Monitor</span>
+                <input type="text" class="form-control" id="inputMonitor"
+                       @bind="filtroMonitor" placeholder="Ej: Carlos Ruiz" />
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="input-group">
+                <span class="input-group-text">Deporte</span>
+                <input type="text" class="form-control" id="inputTipoDeporte"
+                       @bind="filtroTipoDeporte" placeholder="Ej: Pádel, Tenis..." />
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="input-group">
+                <span class="input-group-text">Desde</span>
+                <input type="date" class="form-control" id="inputFromDate" @bind="fromDate" />
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="input-group">
+                <span class="input-group-text">Hasta</span>
+                <input type="date" class="form-control" id="inputToDate" @bind="toDate" />
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <button type="button" class="btn btn-primary w-100" id="searchClases"
+                    @onclick="BuscarClases">
+                Buscar clases
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        @* la tabla con las clases que devuelve la API *@
+        <div class="col-md-8">
+            @if (Clases == null)
+            {
+                <p><em>Cargando clases...</em></p>
+            }
+            else if (!Clases.Any())
+            {
+                <div class="alert alert-warning" role="alert" id="NoClasesWarning">
+                    No hay clases deportivas disponibles con esos filtros.
+                </div>
+            }
+            else
+            {
+                <table class="table table-striped table-hover" id="TablaOfClases">
+                    <thead>
+                        <tr>
+                            <th>Clase</th>
+                            <th>Deporte</th>
+                            <th>Monitor</th>
+                            <th>Nivel</th>
+                            <th>Fecha</th>
+                            <th>Lugar</th>
+                            <th>Plazas libres</th>
+                            <th>Precio</th>
+                            <th>Plazas</th>
+                            <th>Seleccionar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var clase in Clases)
+                        {
+                            <tr id="ClaseData_@clase.Id">
+                                <td>@clase.Descripcion</td>
+                                <td>@clase.TipoDeporte</td>
+                                <td>@clase.Monitor</td>
+                                <td>@clase.Nivel</td>
+                                <td>@clase.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@(string.IsNullOrEmpty(clase.Lugar) ? "-" : clase.Lugar)</td>
+                                <td>@clase.PlazasDisponibles</td>
+                                <td>@clase.PrecioUnitario.ToString("0.00") €</td>
+                                <td>
+                                    @* aqui elije cuantas plazas quiere, el y como mucho 2 acompañantes *@
+                                    <select class="form-select form-select-sm" id="plazas_@clase.Id"
+                                            value="@PlazasDe(clase.Id)"
+                                            @onchange="e => plazasElegidas[clase.Id] = int.Parse(e.Value!.ToString()!)">
+                                        @for (int i = 1; i <= Math.Min(InscripcionClaseDeportivaStateContainer.MaxPlazas, clase.PlazasDisponibles); i++)
+                                        {
+                                            <option value="@i">@i</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    @* si ya la ha cojido el boton sale desactivado *@
+                                    <button type="button" class="btn btn-outline-secondary btn-sm"
+                                            id="claseToInscribir_@clase.Id"
+                                            disabled="@inscripcion.ClasesInscritas.Any(ci => ci.ClaseDeportivaId == clase.Id)"
+                                            @onclick="() => AñadirClase(clase)">
+                                        Añadir
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        @* el carrito con las clases que ha elejido *@
+        <div class="col-md-4">
+            <div class="card" id="InscripcionCart">
+                <div class="card-body">
+                    <h5 class="card-title">Clases seleccionadas</h5>
+
+                    @if (!inscripcion.ClasesInscritas.Any())
+                    {
+                        <p class="text-muted">Todavia no has elegido ninguna clase.</p>
+                    }
+                    else
+                    {
+                        @foreach (var item in inscripcion.ClasesInscritas.ToList())
+                        {
+                            var clase = inscripcionState.ClasesSeleccionadas.FirstOrDefault(c => c.Id == item.ClaseDeportivaId);
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span>@clase?.Descripcion - @item.PlazasReservadas plaza(s) (@(((clase?.PrecioUnitario ?? 0) * item.PlazasReservadas).ToString("0.00")) €)</span>
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        id="removeClase_@item.ClaseDeportivaId"
+                                        @onclick="() => QuitarClase(item)">
+                                    Quitar
+                                </button>
+                            </div>
+                        }
+
+                        <button type="button" class="btn btn-sm btn-outline-secondary mb-2" id="clearCart"
+                                @onclick="VaciarCarrito">
+                            Quitar todas
+                        </button>
+                    }
+
+                    <hr />
+                    <p id="TotalPrice">
+                        <strong>Precio total:</strong> @inscripcionState.PrecioTotal.ToString("0.00") €
+                    </p>
+
+                    @* si no hay ninguna clase no deja darle *@
+                    <button type="button" class="btn btn-primary w-100" id="inscribirseButton"
+                            disabled="@(!inscripcion.ClasesInscritas.Any())"
+                            @onclick="Inscribirse">
+                        Inscribirse
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    //para no tener que escribir inscripcionState.Inscripcion todo el rato
+    private ClaseDeportivaInscripcionForCreateDTO inscripcion => inscripcionState.Inscripcion;
+
+    //las clases que nos da la API
+    private ICollection<ClaseDeportivaParaInscribirseDTO>? Clases { get; set; }
+
+    //lo que escribe el usuario en los filtros
+    private string? filtroMonitor;
+
+    //aqui guardo las plazas que ha elejido en cada fila antes de darle a añadir
+    private Dictionary<int, int> plazasElegidas = new Dictionary<int, int>();
+    private string? filtroTipoDeporte;
+    private DateTime? fromDate;
+    private DateTime? toDate;
+
+    private string errors = "";
+
+    //nada mas entrar en la pagina busco todas las clases sin filtros
+    protected override async Task OnInitializedAsync()
+    {
+        await BuscarClases();
+    }
+
+    private async Task BuscarClases()
+    {
+        errors = "";
+
+        //si la fecha desde es mas tarde que la fecha hasta no tiene sentido buscar
+        if (fromDate != null && toDate != null && fromDate > toDate)
+        {
+            errors = "La fecha desde no puede ser despues de la fecha hasta.";
+            Clases = new List<ClaseDeportivaParaInscribirseDTO>();
+            return;
+        }
+
+        //si el filtro esta vacio le paso null para que la API no filtre por eso
+        string? deporte = string.IsNullOrWhiteSpace(filtroTipoDeporte) ? null : filtroTipoDeporte.Trim();
+
+        try
+        {
+            var resultado = await apiservice.GetClasesDeportivasParaInscribirseAsync(
+                null,
+                deporte,
+                fromDate == null ? null : new DateTimeOffset(fromDate.Value),
+                toDate == null ? null : new DateTimeOffset(toDate.Value));
+
+            //la API no tiene filtro de monitor asi que lo filtro yo aqui
+            if (!string.IsNullOrWhiteSpace(filtroMonitor))
+            {
+                resultado = resultado
+                    .Where(c => c.Monitor != null && c.Monitor.Contains(filtroMonitor.Trim(), StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            Clases = resultado;
+        }
+        catch (ApiException<ValidationProblemDetails> ex)
+        {
+            //la API dice que algun filtro esta mal
+            logger.LogError(ex, "Error en los filtros al buscar clases");
+            errors = ex.Result?.Errors != null && ex.Result.Errors.Any()
+                ? string.Join(" ", ex.Result.Errors.Values.SelectMany(v => v))
+                : "Los filtros no son validos.";
+            Clases = new List<ClaseDeportivaParaInscribirseDTO>();
+        }
+        catch (ApiException ex)
+        {
+            //esto pasa por ejemplo si la API no esta arrancada
+            logger.LogError(ex, "Error de la API al buscar clases");
+            errors = "No se ha podido conectar con el sistema para ver las clases.";
+            Clases = new List<ClaseDeportivaParaInscribirseDTO>();
+        }
+    }
+
+    //si no ha tocado el desplegable es 1 plaza
+    private int PlazasDe(int claseId)
+    {
+        return plazasElegidas.TryGetValue(claseId, out var plazas) ? plazas : 1;
+    }
+
+    private void AñadirClase(ClaseDeportivaParaInscribirseDTO clase)
+    {
+        inscripcionState.AddClaseToInscripcion(clase, PlazasDe(clase.Id));
+    }
+
+    private void QuitarClase(ClassInscriptionCreateItemDTO item)
+    {
+        inscripcionState.RemoveClaseInscritaToInscripcion(item);
+    }
+
+    private void VaciarCarrito()
+    {
+        inscripcionState.ClearInscripcionCart();
+    }
+
+    //cuando le da a inscribirse lo mando a la pagina donde se rellenan los datos (la del post)
+    private void Inscribirse()
+    {
+        navigation.NavigateTo("/inscribirseclasedeportiva/createinscripcion");
+    }
+}

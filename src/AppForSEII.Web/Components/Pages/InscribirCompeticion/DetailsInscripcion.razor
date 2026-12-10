@@ -145,9 +145,11 @@
         isLoading = true;
         try
         {
+            var profile = await ApiService.GetClientePerfilAsync(currentUserName);
             var result = await ApiService.GetCompeticionInscripcionAsync(InscripcionId.Value);
 
-            if (!string.Equals(result.NombreUsuario, currentUserName, StringComparison.OrdinalIgnoreCase))
+            if (string.IsNullOrWhiteSpace(profile.Dni)
+                || !string.Equals(result.Dni?.Trim(), profile.Dni.Trim(), StringComparison.OrdinalIgnoreCase))
             {
                 errorMessage = "No tienes permiso para consultar esta inscripción o no existe.";
                 return;
@@ -157,8 +159,8 @@
         }
         catch (ApiException ex) when (ex.StatusCode == 404)
         {
-            Logger.LogInformation(ex, "No existe la inscripción {InscripcionId}.", InscripcionId);
-            errorMessage = "No se ha encontrado la inscripción solicitada.";
+            Logger.LogInformation(ex, "No se encontró la inscripción o el perfil del usuario para {InscripcionId}.", InscripcionId);
+            errorMessage = "No se ha encontrado la inscripción solicitada o no se pudo verificar tu perfil.";
         }
         catch (ApiException ex)
         {

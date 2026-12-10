@@ -1,62 +1,5 @@
 using AppForSEII.Web.API;
 
-namespace AppForSEII.Web
-{
-    public class InscripcionCompeticionStateContainer
-    {
-        public CompeticionInscripcionForCreateDTO Inscripcion { get; private set; } =
-            new CompeticionInscripcionForCreateDTO
-            {
-                CompeticionesInscritas = new List<CompeticionInscritaCreateItemDTO>()
-            };
-
-        public List<CompeticionParaInscribirseDTO> CompeticionesSeleccionadas { get; private set; } =
-            new List<CompeticionParaInscribirseDTO>();
-
-        public double PrecioTotal =>
-            CompeticionesSeleccionadas.Sum(c =>
-                Inscripcion.CompeticionesInscritas.Any(ci => ci.CompeticionId == c.Id) ? c.Price : 0);
-
-        public event Action? OnChange;
-
-        public void AddCompeticion(CompeticionParaInscribirseDTO competicion)
-        {
-            if (Inscripcion.CompeticionesInscritas.Any(ci => ci.CompeticionId == competicion.Id))
-                return;
-
-            Inscripcion.CompeticionesInscritas.Add(new CompeticionInscritaCreateItemDTO
-            {
-                CompeticionId = competicion.Id
-            });
-            CompeticionesSeleccionadas.Add(competicion);
-            NotifyStateChanged();
-        }
-
-        public void RemoveCompeticion(CompeticionInscritaCreateItemDTO item)
-        {
-            Inscripcion.CompeticionesInscritas.Remove(item);
-            CompeticionesSeleccionadas.RemoveAll(c => c.Id == item.CompeticionId);
-            NotifyStateChanged();
-        }
-
-        public void ClearCart()
-        {
-            Inscripcion.CompeticionesInscritas.Clear();
-            CompeticionesSeleccionadas.Clear();
-            NotifyStateChanged();
-        }
-
-        public void InscripcionProcessed()
-        {
-            Inscripcion = new CompeticionInscripcionForCreateDTO
-            {
-                CompeticionesInscritas = new List<CompeticionInscritaCreateItemDTO>()
-            };
-            CompeticionesSeleccionadas.Clear();
-            NotifyStateChanged();
-        }
-
-        private void NotifyStateChanged() => OnChange?.Invoke();
 namespace AppForSEII.Web;
 
 public class InscripcionCompeticionStateContainer
@@ -69,8 +12,12 @@ public class InscripcionCompeticionStateContainer
 
     public IReadOnlyList<CompeticionParaInscribirseDTO> SelectedCompetitions => _selectedCompetitions;
 
+    public List<CompeticionParaInscribirseDTO> CompeticionesSeleccionadas => _selectedCompetitions;
+
     // el precio se calcula a partir de las competiciones seleccionadas
     public decimal TotalPrice => _selectedCompetitions.Sum(competition => Convert.ToDecimal(competition.Price));
+
+    public double PrecioTotal => _selectedCompetitions.Sum(competition => competition.Price);
 
     public event Action? OnChange;
 
@@ -136,4 +83,17 @@ public class InscripcionCompeticionStateContainer
         Inscripcion = CreateEmptyInscription();
         NotifyStateChanged();
     }
+
+    public void AddCompeticion(CompeticionParaInscribirseDTO competicion) => AddCompetition(competicion);
+
+    public void RemoveCompeticion(CompeticionInscritaCreateItemDTO item) => RemoveCompetition(item.CompeticionId);
+
+    public void ClearCart()
+    {
+        _selectedCompetitions.Clear();
+        Inscripcion.CompeticionesInscritas.Clear();
+        NotifyStateChanged();
+    }
+
+    public void InscripcionProcessed() => InscriptionProcessed();
 }

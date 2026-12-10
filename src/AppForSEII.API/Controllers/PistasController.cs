@@ -264,8 +264,7 @@ namespace AppForSEII.API.Controllers
             
         }//Del método POST
 
-        [HttpGet]
-        [Route("[action]")]
+        [HttpGet("[action]")]
         [ProducesResponseType(typeof(ClientePerfilDTO), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
         [ProducesResponseType((int)HttpStatusCode.NotFound)]
@@ -277,7 +276,7 @@ namespace AppForSEII.API.Controllers
                 return BadRequest(new ValidationProblemDetails(ModelState));
             }
 
-            var perfil = await _context.Users.OfType<ApplicationUser>()
+            var perfil = await _context.ApplicationUsers
                 .Where(u => u.UserName == email || u.Email == email)
                 .Select(u => new ClientePerfilDTO(
                     u.DNI,

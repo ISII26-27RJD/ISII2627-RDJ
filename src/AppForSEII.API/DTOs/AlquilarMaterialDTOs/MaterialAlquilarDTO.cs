@@ -19,9 +19,6 @@ namespace AppForSEII.API.DTOs.AlquilarMaterialDTOs
 
         public int id;
 
-        [Range(0,200,ErrorMessage ="Minimo 0, Maximum 200")]
-        public int Cantidad{get; set;}
-
         [StringLength(50, ErrorMessage = "nombre entre 3 y 50 caracteres",MinimumLength=3)]
         public string Nombre{get; set;}
 
@@ -43,7 +40,6 @@ namespace AppForSEII.API.DTOs.AlquilarMaterialDTOs
         {
             return obj is MaterialAlquilarDTO dTO &&
             id == dTO.id &&
-            Cantidad == dTO.Cantidad &&
             Nombre == dTO.Nombre &&
             Precio == dTO.Precio &&
             TipoMaterial == dTO.TipoMaterial &&
@@ -52,7 +48,7 @@ namespace AppForSEII.API.DTOs.AlquilarMaterialDTOs
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(id, Nombre, Cantidad, Precio, TipoMaterial, TipoDeporte);
+            return HashCode.Combine(id, Nombre, Precio, TipoMaterial, TipoDeporte);
         }
 
     }

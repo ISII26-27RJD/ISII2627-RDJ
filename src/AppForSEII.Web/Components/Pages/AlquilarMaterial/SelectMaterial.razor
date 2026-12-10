@@ -1,0 +1,204 @@
+@page "/AlquilarMaterial/SelectMaterial"
+
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@using AppForSEII.Web.Components.Layout.Shared
+
+@inject ILogger<SelectMaterial> logger
+@inject AppForSEII.Web.API.AppForSEIIAPIClient apiservice
+@inject AlquilarMaterialStateContainer stateContainer
+@inject NavigationManager navigation
+
+@*@attribute [Authorize]*@
+
+
+<h3>Select Material Para Alquilar</h3>
+<div class="container-fluid">
+    
+    <div class="row">
+
+        <div class="d-flex justify-content-between">
+
+            <div><b>Materiales:</b> @alquiler.MaterialesAlquilados.Count</div>
+            <button class="btn btn-primary" id="BotonComprar" @onclick="@AlquilerMaterial" disabled="@BotonAlquilarDisabled">Alquiler Material</button>
+
+        </div>
+
+        <div class="row">
+
+            <button class="btn btn-outline-primary" id="MostrarCompracart" @onclick="@ToggleCompracart">Carro: @stateContainer.TotalPrice €</button>
+
+        </div>
+
+        <div class="row" hidden="@hiddenCompraCart">
+
+            @foreach (ItemsMaterialDTO item in alquiler.MaterialesAlquilados)
+            {
+                <ItemMaterial Item="@item" OnRemovedItem="@(() => RemoveItemMaterial(item))"></ItemMaterial>
+            }
+
+        </div>
+
+    </div>
+
+
+    <div class="row">
+
+        <p></p>
+        <h5>Filter Materiales</h5>
+
+        <div class="imput-group">
+
+            <div class="input-group-prepend">
+
+                <span class="input-group-text">Precio</span>
+
+            </div>
+
+            <input type="text" class="form-control" @bind="filtroPrecio" id="filtroPrecio">
+
+            <div class="input-group-prepend">
+
+                <span class="input-group-text">Tipo material</span>
+
+            </div>
+
+            <input type="text" class="form-control" @bind="filtroTipo" id="filtroTipo">
+
+            <div>
+                <button class="btn btn-outline-primary" id="BuscarMateriales" @onclick="@searchMateriales">Busacar materiales</button>
+            </div>
+
+        </div>
+        
+    </div>
+
+    <div class="d-flex justify-content-between">
+
+        <div class="container-fluid">
+
+            @if (Material.Count == 0)
+            {
+                <p>No hay Materiales</p>
+            }
+            else
+            {
+                <div class="mh-100 table-responsive">
+
+                    <table class="table table-condensed table-hover" id="TablaMateriales">
+
+                        <thead>
+
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Precio</th>
+                                <th>Tipo Material</th>
+                                <th>Tipo Deporte</th>
+                                <th>Comprar</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (MaterialAlquilarDTO material in Material)
+                            {
+                                <tr id="DatosMaterial_@material.Nombre">
+
+                                    <td>@material.Nombre</td>
+                                    <td>@material.Precio</td>
+                                    <td>@material.TipoMaterial</td>
+                                    <td>@material.TipoDeporte</td>
+                                    <td>
+
+                                        <input type="number" min="0" id="cantidadComprar_@material.Nombre" @bind = "cantidad[material.Nombre]"/>
+                                        <button class="btn btn-outline-secondary" id="materialaComprar_@material.Nombre" @onclick="@(()=>AddMaterial(material, cantidad[material.Nombre]))">Add</button>
+
+                                    </td>
+
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+
+    </div>
+</div>
+
+
+@code{
+
+    private Dictionary<string, int> cantidad = new();
+
+    private string error;
+    private double? filtroPrecio = null;
+    private string filtroTipo;
+
+    private bool BotonAlquilarDisabled { get { return alquiler.MaterialesAlquilados.Count == 0; } }
+    private bool hiddenCompraCart = true;
+
+    private AlquilerMaterialPOSTDTO alquiler => stateContainer.alquiler;
+    private ICollection<MaterialAlquilarDTO> Material { get; set; } = new List<MaterialAlquilarDTO>();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        searchMateriales();
+    }
+
+    protected async void searchMateriales(){
+
+        try{
+
+            Material = await apiservice.GetMaterialAlquilarAsync(filtroPrecio, filtroTipo);
+        }
+
+        catch(ApiException ex)
+        {
+
+            Material = new List<MaterialAlquilarDTO>();
+            logger.LogError("Error al conectar con GetMateriales");
+        }
+        foreach (var material in Material)
+        {
+            if(!cantidad.ContainsKey(material.Nombre))
+            {
+                cantidad[material.Nombre] = 0;
+            }
+        }
+        StateHasChanged();
+    }
+
+    private void AlquilerMaterial()
+    {
+        navigation.NavigateTo("/AlquilerMaterial/CrearAlquilerMaterial");
+    }
+
+    private void ToggleCompracart()
+    {
+        hiddenCompraCart = !hiddenCompraCart;
+    }
+
+    private void AddMaterial(MaterialAlquilarDTO material, int cantidad)
+    {
+        if (cantidad >= 1)
+        {
+            stateContainer.AddAlquilerMaterial(material, cantidad);
+            StateHasChanged();
+        }
+       
+    }
+
+    private void RemoveItemMaterial(ItemsMaterialDTO item)
+    {
+        stateContainer.RemoveItemMaterial(item);
+        if (alquiler.MaterialesAlquilados.Count == 0) hiddenCompraCart = true;
+        
+    }
+}

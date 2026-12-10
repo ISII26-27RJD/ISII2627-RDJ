@@ -91,6 +91,7 @@ builder.Services.AddScoped<ReservaStateContainer>(); //NO SE TE OLVIDE DESCOMENT
 
 builder.Services.AddScoped<AlquilarMaterialStateContainer>();
 builder.Services.AddScoped<InscripcionClaseDeportivaStateContainer>();
+builder.Services.AddScoped<InscripcionCompeticionStateContainer>();
 
 var app = builder.Build();
 

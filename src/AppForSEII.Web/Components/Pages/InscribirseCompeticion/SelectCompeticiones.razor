@@ -1,0 +1,157 @@
+@page "/inscribirsecompeticion/selectcompeticiones"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+@inject AppForSEIIAPIClient apiservice
+@inject InscripcionCompeticionStateContainer inscripcionState
+@inject NavigationManager navigation
+@inject ILogger<SelectCompeticiones> logger
+
+<PageTitle>Inscribirse a competición</PageTitle>
+<h3>Inscribirse a competiciones</h3>
+
+@if (!string.IsNullOrEmpty(errors))
+{
+    <div class="alert alert-danger" id="ErrorsShown">@errors</div>
+}
+
+<div class="row mb-3 g-2 align-items-end">
+    <div class="col-md-3">
+        <div class="input-group">
+            <span class="input-group-text">Nombre</span>
+            <input type="text" class="form-control" id="inputNombre" @bind="filtroNombre" />
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="input-group">
+            <span class="input-group-text">Deporte</span>
+            <input type="text" class="form-control" id="inputTipoDeporte" @bind="filtroTipoDeporte" />
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="input-group">
+            <span class="input-group-text">Lugar</span>
+            <input type="text" class="form-control" id="inputLugar" @bind="filtroLugar" />
+        </div>
+    </div>
+    <div class="col-md-3">
+        <button type="button" class="btn btn-primary w-100" id="searchCompeticiones" @onclick="BuscarCompeticiones">Buscar</button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        @if (Competiciones == null)
+        {
+            <p><em>Cargando competiciones...</em></p>
+        }
+        else if (!Competiciones.Any())
+        {
+            <div class="alert alert-warning" id="NoCompeticionesWarning">No hay competiciones disponibles con esos filtros.</div>
+        }
+        else
+        {
+            <table class="table table-striped table-hover" id="TablaOfCompeticiones">
+                <thead>
+                    <tr><th>Nombre</th><th>Deporte</th><th>Fecha</th><th>Lugar</th><th>Precio</th><th>Seleccionar</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var competicion in Competiciones)
+                    {
+                        <tr id="CompeticionData_@competicion.Id">
+                            <td>@competicion.Name</td>
+                            <td>@competicion.SportType</td>
+                            <td>@competicion.Date.ToString("dd/MM/yyyy")</td>
+                            <td>@competicion.Location</td>
+                            <td>@competicion.Price.ToString("0.00") €</td>
+                            <td>
+                                <button type="button" class="btn btn-outline-secondary btn-sm"
+                                        id="competicionToInscribir_@competicion.Id"
+                                        disabled="@inscripcion.CompeticionesInscritas.Any(ci => ci.CompeticionId == competicion.Id)"
+                                        @onclick="() => AñadirCompeticion(competicion)">Añadir</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="col-md-4">
+        <div class="card" id="InscripcionCart">
+            <div class="card-body">
+                <h5>Competiciones seleccionadas</h5>
+                @if (!inscripcion.CompeticionesInscritas.Any())
+                {
+                    <p class="text-muted">Todavía no has elegido ninguna competición.</p>
+                }
+                else
+                {
+                    @foreach (var item in inscripcion.CompeticionesInscritas.ToList())
+                    {
+                        var competicion = inscripcionState.CompeticionesSeleccionadas.FirstOrDefault(c => c.Id == item.CompeticionId);
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>@competicion?.Name (@competicion?.Price.ToString("0.00") €)</span>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    id="removeCompeticion_@item.CompeticionId"
+                                    @onclick="() => QuitarCompeticion(item)">Quitar</button>
+                        </div>
+                    }
+                    <button type="button" class="btn btn-sm btn-outline-secondary mb-2" id="clearCart" @onclick="VaciarCarrito">Quitar todas</button>
+                }
+                <hr />
+                <p id="TotalPrice"><strong>Precio total:</strong> @inscripcionState.PrecioTotal.ToString("0.00") €</p>
+                <button type="button" class="btn btn-primary w-100" id="inscribirseButton"
+                        disabled="@(!inscripcion.CompeticionesInscritas.Any())"
+                        @onclick="Inscribirse">Inscribirse</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private CompeticionInscripcionForCreateDTO inscripcion => inscripcionState.Inscripcion;
+    private ICollection<CompeticionParaInscribirseDTO>? Competiciones { get; set; }
+    private string? filtroNombre;
+    private string? filtroTipoDeporte;
+    private string? filtroLugar;
+    private string errors = "";
+
+    protected override async Task OnInitializedAsync() => await BuscarCompeticiones();
+
+    private async Task BuscarCompeticiones()
+    {
+        errors = "";
+        try
+        {
+            Competiciones = await apiservice.GetCompetitionsForRegistrationAsync(
+                string.IsNullOrWhiteSpace(filtroNombre) ? null : filtroNombre.Trim(),
+                string.IsNullOrWhiteSpace(filtroTipoDeporte) ? null : filtroTipoDeporte.Trim(),
+                string.IsNullOrWhiteSpace(filtroLugar) ? null : filtroLugar.Trim());
+        }
+        catch (ApiException<ValidationProblemDetails> ex)
+        {
+            logger.LogError(ex, "Error al buscar competiciones");
+            errors = "Los filtros no son válidos.";
+            Competiciones = new List<CompeticionParaInscribirseDTO>();
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "Error de la API al buscar competiciones");
+            errors = "No se ha podido conectar con el sistema para ver las competiciones.";
+            Competiciones = new List<CompeticionParaInscribirseDTO>();
+        }
+    }
+
+    private void AñadirCompeticion(CompeticionParaInscribirseDTO competicion) =>
+        inscripcionState.AddCompeticion(competicion);
+
+    private void QuitarCompeticion(CompeticionInscritaCreateItemDTO item) =>
+        inscripcionState.RemoveCompeticion(item);
+
+    private void VaciarCarrito() => inscripcionState.ClearCart();
+
+    private void Inscribirse() =>
+        navigation.NavigateTo("/inscribirsecompeticion/createinscripcion");
+}

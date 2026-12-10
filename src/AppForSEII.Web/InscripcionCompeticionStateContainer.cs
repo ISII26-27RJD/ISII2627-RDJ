@@ -12,8 +12,12 @@ public class InscripcionCompeticionStateContainer
 
     public IReadOnlyList<CompeticionParaInscribirseDTO> SelectedCompetitions => _selectedCompetitions;
 
+    public List<CompeticionParaInscribirseDTO> CompeticionesSeleccionadas => _selectedCompetitions;
+
     // el precio se calcula a partir de las competiciones seleccionadas
     public decimal TotalPrice => _selectedCompetitions.Sum(competition => Convert.ToDecimal(competition.Price));
+
+    public double PrecioTotal => _selectedCompetitions.Sum(competition => competition.Price);
 
     public event Action? OnChange;
 
@@ -79,4 +83,17 @@ public class InscripcionCompeticionStateContainer
         Inscripcion = CreateEmptyInscription();
         NotifyStateChanged();
     }
+
+    public void AddCompeticion(CompeticionParaInscribirseDTO competicion) => AddCompetition(competicion);
+
+    public void RemoveCompeticion(CompeticionInscritaCreateItemDTO item) => RemoveCompetition(item.CompeticionId);
+
+    public void ClearCart()
+    {
+        _selectedCompetitions.Clear();
+        Inscripcion.CompeticionesInscritas.Clear();
+        NotifyStateChanged();
+    }
+
+    public void InscripcionProcessed() => InscriptionProcessed();
 }

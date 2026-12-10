@@ -1,0 +1,112 @@
+@page "/AlquilerMaterial/DetailsAlquiler"
+
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+
+@inject AppForSEIIAPIClient apiservice
+
+@*@attribute [Authorize]*@
+
+<h3>Alquiler</h3>
+
+@if(alquiler == null)
+{
+    
+    <p>@error</p>
+
+}
+else
+{
+    <table class="table table-borderless table-sm">
+        <tr>
+            <th>Usuario</th>
+            <td id="Usuario"> @alquiler.NombreUsuario @alquiler.ApellidosUsuario</td>
+        </tr>
+
+        <tr>
+            <th>Metodo de pago</th>
+            <td id="MetodoPago"> @alquiler.MetodoPago</td>
+        </tr>
+
+        <tr>
+            <th>Fecha alquiler</th>
+            <td id="FechaCompra"> @alquiler.FechaAlquiler</td>
+        </tr>
+    </table>
+
+    <table class="table" id="MaterialesAlquilados">
+        <thead>
+            <tr>
+
+                <th scope="col">Material</th>
+                <th scope="col">Cantidad</th>
+                <th scope="col">Precio</th>
+                <th scope="col">Tipo Material</th>
+                <th scope="col">Tipo Deporte</th>
+                
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (ItemsMaterialDTO item in alquiler.MaterialesAlquilados)
+            {
+                <tr id="ItemAlquiler_@item.Nombre">
+
+                    <td>@item.Nombre</td>
+                    <td>@item.Cantidad</td>
+                    <td>@item.Precio</td>
+                    <td>@item.TipoMaterial</td>
+                    <td>@item.TipoDeporte</td>
+                   
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <th scope="row" colspan="2" class="text-end">Precio total</th>
+            <td id="PrecioTotal">@alquiler.PrecioTotal €</td>
+        </tfoot>
+    </table>
+}
+
+@code{
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public int AlquilerID { get; set; }
+    private AlquilerMaterialDETAILSDTO alquiler;
+    private string error = "";
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        string userName ="";
+
+        if(authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            var user = authState?.User;
+
+            if (user is not null)
+            {
+                if (user.Identity is not null && user.Identity.IsAuthenticated && user.IsInRole("User"))
+                {
+                    userName = user.Identity.Name;
+                }
+            }
+
+            try
+            {
+                alquiler = await apiservice.DetailsAlquilerMaterialAsync(AlquilerID);
+            }
+            catch (ApiException exception)
+            {
+                alquiler = null;
+            }
+
+            if ((alquiler == null) || (alquiler.NombreUsuario != userName))
+            {
+                error = $"Error, no estas autorizado o no existe alquiler con id={AlquilerID}";
+            }
+        }
+    }
+}

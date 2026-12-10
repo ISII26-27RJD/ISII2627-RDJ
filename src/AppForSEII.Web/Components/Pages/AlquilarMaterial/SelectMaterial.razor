@@ -20,13 +20,13 @@
         <div class="d-flex justify-content-between">
 
             <div><b>Materiales:</b> @alquiler.MaterialesAlquilados.Count</div>
-            <button class="btn btn-primary" id="BotonComprar" @onclick="@AlquilerMaterial" disabled="@BotonAlquilarDisabled">Alquiler Material</button>
+            <button class="btn btn-primary" id="BotonAlquilar" @onclick="@AlquilerMaterial" disabled="@BotonAlquilarDisabled">Alquiler Material</button>
 
         </div>
 
         <div class="row">
 
-            <button class="btn btn-outline-primary" id="MostrarCompracart" @onclick="@ToggleCompracart">Carro: @stateContainer.TotalPrice €</button>
+            <button class="btn btn-outline-primary" id="MostrarAlquilarcart" @onclick="@ToggleCompracart">Carro: @stateContainer.TotalPrice €</button>
 
         </div>
 
@@ -94,7 +94,7 @@
                                 <th>Precio</th>
                                 <th>Tipo Material</th>
                                 <th>Tipo Deporte</th>
-                                <th>Comprar</th>
+                                <th>Alquilar</th>
                             </tr>
 
                         </thead>

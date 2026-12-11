@@ -228,5 +228,26 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             Assert.Equal(expectedError, createPistasPO.GetMessageError(), ignoreCase: true);
         }
 
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_14_AF5_ErrorDatosPagoLongitudMaxima()
+        {
+            // Arrange
+            var createPistasPO = new CreatePistasReserva_PO(_driver, _output);
+            string datosPagoDemasiadoLargos = new string('1', 101);
+
+            // Act
+            InitialStepsForReservarPistas_UIT();
+            _listPistasPO.SelectPistas(new List<string> { pista1Nombre });
+            _listPistasPO.PressHacerReserva();
+            createPistasPO.FillInPaymentInfo("Tarjeta de crédito/débito", datosPagoDemasiadoLargos);
+            createPistasPO.PressFinalizar();
+
+            // Assert: comprobamos campo y límite (100) para no depender del idioma del S.O
+            string validationError = createPistasPO.GetValidationError();
+            Assert.Contains("DatosPago", validationError);
+            Assert.Contains("100", validationError);
+        }
+
     }//De la clase
 }//DEl namespace

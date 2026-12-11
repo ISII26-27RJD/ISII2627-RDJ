@@ -23,4 +23,36 @@ namespace AppForSEII.UIT.UC_ReservarPistas
     private IWebElement _inputDeporte() => _driver.FindElement(_inputDeporteBy);
     private IWebElement _searchPistasButton() => _driver.FindElement(_searchPistasBy);
     private IWebElement _reserveButton() => _driver.FindElement(_reserveButtonBy);
+
+    public ListPistasParaReservar_PO(IWebDriver driver, ITestOutputHelper output)
+            : base(driver, output)
+    {
+    }
+
+    // Si fechaReserva es null, mantiene fecha actual cargada por defecto
+    public void FilterPistas(string deporteFilter, DateTime? fechaReserva = null)
+    {
+        WaitForBeingVisible(_inputDeporteBy);
+
+        var deporteInput = _inputDeporte();
+        deporteInput.Clear();
+        if (!string.IsNullOrEmpty(deporteFilter))
+        {
+            deporteInput.SendKeys(deporteFilter);
+        }
+
+        if (fechaReserva.HasValue)
+        {
+            // Usa el helper heredado de PageObject.cs para <input type="date">
+            // Si Google desordena formato, sustituye esto por:
+            // _driver.FindElement(_inputFechaBy).SendKeys(fechaReserva.Value.ToString("ddMMyyyy"));
+            InputDateInDatePicker(_inputFechaBy, fechaReserva.Value);
+        }
+
+        WaitForBeingClickable(_searchPistasBy);
+        _searchPistasButton().Click();
+
+        // Espera a que Blazor complete la llamada asíncrona de API y repinte el DOM
+        System.Threading.Thread.Sleep(2000);
+    }
 }//Del namespace

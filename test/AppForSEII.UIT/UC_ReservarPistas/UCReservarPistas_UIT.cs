@@ -51,5 +51,19 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             _driver.FindElement(By.Id("createpistasreserva")).Click();
         }
 
+        [Fact(Skip = "Ejecutar primero dbo.Pistas.Stock0.sql para dejar todas las pistas sin stock")]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_6_AF0_NoPistasDisponibles()
+        {
+            // Arrange
+            var expectedMessage = "No hay pistas disponibles para la fecha y filtros seleccionados.";
+
+            // Act
+            InitialStepsForReservarPistas_UIT();
+
+            // Assert
+            Assert.True(_listPistasPO.CheckNoPistasAvailable(expectedMessage));
+        }
+
     }//De la clase
 }//DEl namespace

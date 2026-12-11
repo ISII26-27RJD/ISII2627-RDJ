@@ -107,5 +107,12 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             WaitForBeingClickable(_modifyPistasBy);
             _driver.FindElement(_modifyPistasBy).Click();
         }
+
+        // PressOkModalDialog() ya viene heredado de PageObject.cs (pulsa Button_DialogOK) (NO ES NECESARIO AÑADIR EL METODO)
+        public void PressCancelModalDialog()
+        {
+            WaitForBeingClickable(_cancelModalDialogBy);
+            _driver.FindElement(_cancelModalDialogBy).Click();
+        }
     }//De la clase
 }//DEl namespace

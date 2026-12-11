@@ -82,7 +82,7 @@ namespace AppForSEII.UIT.UC_ReservarPistas
                 return driver.Url.Contains("/rentals/listpistasparareservar");
             });
         }
-
+        //Cambia temporalmente [Fact(Skip = "...")] por [Fact] cuando dejes pistas sin stock.
         [Fact(Skip = "Ejecutar primero dbo.Pistas.Stock0.sql para dejar todas las pistas sin stock")]
         [Trait("LevelTesting", "Funcional Testing")]
         public void UC1_6_AF0_NoPistasDisponibles()
@@ -181,6 +181,33 @@ namespace AppForSEII.UIT.UC_ReservarPistas
                 "El botón 'Hacer reserva' debería estar desactivado cuando el carrito está vacío.");
             Assert.True(_listPistasPO.CheckTotalPrice("0,00 €"));
         } 
+
+        //DE POST (Cubre escenarios 11, 13, 14 y 15)
+
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_11_AF3_ModificarCarritoEnPaso5()
+        {
+            // Arrange
+            var createPistasPO = new CreatePistasReserva_PO(_driver, _output);
+            var expectedItems = new List<string[]>
+            {
+                // Orden super importante en TableOfReservaItems: Nombre, Deporte, Nº personas, Precio
+                new string[] { pista2Nombre, pista2Deporte, pista2Aforo, pista2Precio }
+            };
+
+            // Act
+            InitialStepsForReservarPistas_UIT();
+            _listPistasPO.SelectPistas(new List<string> { pista1Nombre, pista2Nombre });
+            _listPistasPO.PressHacerReserva();
+            createPistasPO.RemovePista(pista1Nombre);
+
+            // Assert
+            Assert.True(createPistasPO.CheckListOfReservaItems(expectedItems),
+                "La tabla de CREATE debería mostrar únicamente la pista restante.");
+            Assert.True(createPistasPO.CheckTotalPrice(pista2Precio),
+                "El precio total en CREATE no se ha recalculado tras eliminar la pista.");
+        }
 
     }//De la clase
 }//DEl namespace

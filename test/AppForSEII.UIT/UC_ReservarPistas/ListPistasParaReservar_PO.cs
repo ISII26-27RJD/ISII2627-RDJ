@@ -72,4 +72,10 @@ namespace AppForSEII.UIT.UC_ReservarPistas
         WaitForBeingClickable(removeButtonBy);
         _driver.FindElement(removeButtonBy).Click();
     }
+
+    public void PressHacerReserva()
+    {
+        WaitForBeingClickable(_reserveButtonBy);
+        _reserveButton().Click();
+    }
 }//Del namespace

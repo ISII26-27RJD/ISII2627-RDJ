@@ -95,5 +95,17 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             WaitForBeingClickable(removeBy);
             _driver.FindElement(removeBy).Click();
         }
+
+        public void PressFinalizar()
+        {
+            WaitForBeingClickable(_submitButtonBy);
+            _driver.FindElement(_submitButtonBy).Click();
+        }
+
+        public void PressModifyPistas()
+        {
+            WaitForBeingClickable(_modifyPistasBy);
+            _driver.FindElement(_modifyPistasBy).Click();
+        }
     }//De la clase
 }//DEl namespace

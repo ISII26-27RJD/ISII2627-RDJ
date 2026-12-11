@@ -209,5 +209,24 @@ namespace AppForSEII.UIT.UC_ReservarPistas
                 "El precio total en CREATE no se ha recalculado tras eliminar la pista.");
         }
 
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_13_AF5_ErrorDatosPagoVacio()
+        {
+            // Arrange
+            var createPistasPO = new CreatePistasReserva_PO(_driver, _output);
+            var expectedError = "Debes introducir los datos del pago para finalizar la reserva.";
+
+            // Act
+            InitialStepsForReservarPistas_UIT();
+            _listPistasPO.SelectPistas(new List<string> { pista1Nombre });
+            _listPistasPO.PressHacerReserva();
+            createPistasPO.FillInPaymentInfo("Bizum", "");
+            createPistasPO.PressFinalizar();
+
+            // Assert
+            Assert.Equal(expectedError, createPistasPO.GetMessageError(), ignoreCase: true);
+        }
+
     }//De la clase
 }//DEl namespace

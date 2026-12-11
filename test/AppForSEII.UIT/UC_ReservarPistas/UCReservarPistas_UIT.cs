@@ -28,6 +28,7 @@ namespace AppForSEII.UIT.UC_ReservarPistas
         private const string pista2Precio = "15,50 €";
 
         //SEECION DE SELECT (Escenarios 6, 7, 8, 9, 10 y 12)
+        //Atención, es de especial necesidad el ejecutar los archivos dbo cuando toquen.
 
         public UCReservarPistas_UIT(ITestOutputHelper output) : base(output)
         {
@@ -123,6 +124,21 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             // Assert
             string actualError = _listPistasPO.GetErrorMessage();
             Assert.Equal(expectedError, actualError, ignoreCase: true);
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_12_AF4_BotonHacerReservaDesactivadoSinPistas()
+        {
+            // Act
+            InitialStepsForReservarPistas_UIT();
+            _listPistasPO.SelectPistas(new List<string> { pista1Nombre });
+            _listPistasPO.RemovePistaFromCart(pista1Nombre);
+
+            // Assert
+            Assert.True(_listPistasPO.CheckReserveButtonDisabled(),
+                "El botón 'Hacer reserva' debería estar desactivado cuando el carrito está vacío.");
+            Assert.True(_listPistasPO.CheckTotalPrice("0,00 €"));
         } 
 
     }//De la clase

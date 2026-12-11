@@ -29,6 +29,24 @@ namespace AppForSEII.UIT.UC_ReservarPistas
         private readonly By _messageErrorBy = By.Id("MessageError");
         private readonly By _cancelModalDialogBy = By.Id("Button_DialogCancel");
 
-        
+        public CreatePistasReserva_PO(IWebDriver driver, ITestOutputHelper output)
+            : base(driver, output)
+        {
+        }
+
+        // Comprueba que los 5 datos del perfil se cargan precargados desde GetClientePerfil
+        public bool CheckClientProfile(string nombre, string apellidos, string dni, string email, string telefono)
+        {
+            WaitForBeingVisible(_clienteNombreBy);
+
+            // En etiquetas <input> de HTML, el contenido se lee con GetAttribute("value"), no con .Text
+            bool result = true;
+            result = result && _driver.FindElement(_clienteNombreBy).GetAttribute("value") == nombre;
+            result = result && _driver.FindElement(_clienteApellidosBy).GetAttribute("value") == apellidos;
+            result = result && _driver.FindElement(_clienteDniBy).GetAttribute("value") == dni;
+            result = result && _driver.FindElement(_clienteEmailBy).GetAttribute("value") == email;
+            result = result && _driver.FindElement(_clienteTelefonoBy).GetAttribute("value") == telefono;
+            return result;
+        }
     }//De la clase
 }//DEl namespace

@@ -27,7 +27,7 @@ namespace AppForSEII.UIT.UC_ReservarPistas
         private const string pista2Deporte = "Tenis";
         private const string pista2Precio = "15,50 €";
 
-        //SEECION DE SELECT (Pruebas 6, 7, 8, 9, 10 y 12)
+        //SEECION DE SELECT (Escenarios 6, 7, 8, 9, 10 y 12)
 
         public UCReservarPistas_UIT(ITestOutputHelper output) : base(output)
         {
@@ -63,6 +63,29 @@ namespace AppForSEII.UIT.UC_ReservarPistas
 
             // Assert
             Assert.True(_listPistasPO.CheckNoPistasAvailable(expectedMessage));
+        }
+
+        [Theory]
+        [InlineData(pista1Nombre, pista1Aforo, pista1Deporte, pista1Precio, "Pádel", 0)]
+        [InlineData(pista2Nombre, pista2Aforo, pista2Deporte, pista2Precio, "Tenis", 1)]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_7_9_AF1_FiltrarPorDeporteYFecha(
+            string nombre, string aforo, string deporte, string precio,
+            string filtroDeporte, int diasDesdeHoy)
+        {
+            // Arrange
+            DateTime? fecha = diasDesdeHoy == 0 ? null : DateTime.Today.AddDays(diasDesdeHoy);
+            var expectedPistas = new List<string[]>
+            {
+                new string[] { nombre, aforo, deporte, precio }
+            };
+
+            // Act
+            InitialStepsForReservarPistas_UIT();
+            _listPistasPO.FilterPistas(filtroDeporte, fecha);
+
+            // Assert
+            Assert.True(_listPistasPO.CheckListOfPistas(expectedPistas));
         }
 
     }//De la clase

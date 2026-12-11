@@ -47,6 +47,20 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             return result;
         }
 
-        
+        private bool CheckField(By locator, string expected, string fieldName, bool exactMatch = false)
+        {
+            string actual = _driver.FindElement(locator).Text.Trim();
+            bool ok = exactMatch
+                ? string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase)
+                : actual.Contains(expected, StringComparison.OrdinalIgnoreCase);
+
+            if (!ok)
+            {
+                _output.WriteLine($"Error en DETAILS [{fieldName}]: esperado '{expected}', obtenido '{actual}'");
+            }
+
+            return ok;
+        }
+
     }//De la clase
 }//Del namespace

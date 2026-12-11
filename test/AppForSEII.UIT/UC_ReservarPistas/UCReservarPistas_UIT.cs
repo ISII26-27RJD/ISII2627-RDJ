@@ -10,9 +10,46 @@ namespace AppForSEII.UIT.UC_ReservarPistas
 {
     public class UCReservarPistas_UIT : UC_UIT
     {
+        //ATRIBUTOS DE PAGE OBJECT
+        private readonly ListPistasParaReservar_PO _listPistasPO;
+
+        // Datos reales sembrados en SeedData.cs
+        private const string userEmail = "peter@uclm.es";
+        private const string userPass = "OtherPass12$";
+
+        private const string pista1Nombre = "Pista Central Pádel";
+        private const string pista1Aforo = "4";
+        private const string pista1Deporte = "Pádel";
+        private const string pista1Precio = "12,00 €";
+
+        private const string pista2Nombre = "Pista Exterior Tenis";
+        private const string pista2Aforo = "4";
+        private const string pista2Deporte = "Tenis";
+        private const string pista2Precio = "15,50 €";
+
         //SEECION DE SELECT (Pruebas 6, 7, 8, 9, 10 y 12)
 
+        public UCReservarPistas_UIT(ITestOutputHelper output) : base(output)
+        {
+            Initial_step_opening_the_web_page();
+            _listPistasPO = new ListPistasParaReservar_PO(_driver, _output);
+        }
 
+        private void Precondition_perform_login()
+        {
+            Perform_login(userEmail, userPass);
+        }
+
+        private void InitialStepsForReservarPistas_UIT()
+        {
+            Precondition_perform_login();
+
+            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
+            wait.Until(d => d.FindElements(By.CssSelector(".loading, .spinner")).Count == 0);
+
+            _listPistasPO.WaitForBeingClickable(By.Id("createpistasreserva"));
+            _driver.FindElement(By.Id("createpistasreserva")).Click();
+        }
 
     }//De la clase
 }//DEl namespace

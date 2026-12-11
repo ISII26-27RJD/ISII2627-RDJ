@@ -76,5 +76,17 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             obsInput.SendKeys(observaciones);
             obsInput.SendKeys(Keys.Tab);
         }
+        public string GetDatosPagoValue()
+        {
+            WaitForBeingVisible(_datosPagoBy);
+            return _driver.FindElement(_datosPagoBy).GetAttribute("value") ?? "";
+        }
+
+        public string GetObservacionesValue(string nombrePista)
+        {
+            var rowBy = By.Id($"PistaData_{nombrePista}");
+            WaitForBeingVisible(rowBy);
+            return _driver.FindElement(rowBy).FindElement(By.TagName("input")).GetAttribute("value") ?? "";
+        }
     }//De la clase
 }//DEl namespace

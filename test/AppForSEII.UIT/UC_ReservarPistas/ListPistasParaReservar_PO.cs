@@ -8,7 +8,9 @@ using Xunit.Abstractions;
 
 namespace AppForSEII.UIT.UC_ReservarPistas
 {
-    // Localizadores exactos de ListPistasParaReservar.razor
+    public class ListPistasParaReservar_PO : PageObject
+    {
+        // Localizadores exactos de ListPistasParaReservar.razor
     private readonly By _inputDeporteBy = By.Id("inputDeporte");
     private readonly By _inputFechaBy = By.Id("inputFecha");
     private readonly By _searchPistasBy = By.Id("searchPistas");
@@ -107,4 +109,6 @@ namespace AppForSEII.UIT.UC_ReservarPistas
         WaitForBeingVisible(_errorsShownBy);
         return _driver.FindElement(_errorsShownBy).Text;
     }
+    }//De la clase
+    
 }//Del namespace

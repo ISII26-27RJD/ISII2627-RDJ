@@ -65,5 +65,16 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             // Tab dispara el evento onchange para que Blazor actualice el StateContainer
             datosPagoInput.SendKeys(Keys.Tab);
         }
+
+        public void FillInObservaciones(string nombrePista, string observaciones)
+        {
+            var rowBy = By.Id($"PistaData_{nombrePista}");
+            WaitForBeingVisible(rowBy);
+
+            var obsInput = _driver.FindElement(rowBy).FindElement(By.TagName("input"));
+            obsInput.Clear();
+            obsInput.SendKeys(observaciones);
+            obsInput.SendKeys(Keys.Tab);
+        }
     }//De la clase
 }//DEl namespace

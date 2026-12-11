@@ -2,7 +2,7 @@ using AppForSEII.UIT.Shared;
 
 namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 {
-    // LOS TESTS de verdad (las pruebas funcionales)
+    // los tests de verdad (las pruebas funcionales)
     // cada metodo con [Fact] o [Theory] es una prueba que abre chrome
     // y hace sola lo que haria una persona. usa los 3 page objects
     // para no tener que tocar el html directamente
@@ -16,7 +16,6 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 
         // 2. DATOS FIJOS QUE USAN TODOS LOS TESTS
         // son los que crea el SeedData de la API, si se cambian alli hay que cambiarlos aqui
-        //usuario cliente que crea el SeedData de la API
         private const string emailCliente = "peter@uclm.es";
         private const string passwordCliente = "OtherPass12$";
 
@@ -56,7 +55,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             espera.Until(d => !d.Url.Contains("Account/Login"));
         }
 
-        //paso 1: entrar logueado y pulsar la opcion del menu
+        //entrar logueado y pulsar la opcion del menu
         private void IrAlSelect()
         {
             Login();
@@ -70,7 +69,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             selectPO.EsperarPagina();
         }
 
-        //paso 1 al 4: elegir el pádel con 2 plazas y darle a inscribirse
+        //elegir el pádel con 2 plazas y darle a inscribirse
         private void IrAlCreateConPadel()
         {
             IrAlSelect();
@@ -79,9 +78,9 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             createPO.EsperarPagina();
         }
 
-        // PRECONDICION
+        // 5. PRECONDICION
 
-        // TEST: si no te has logueado y entras en la pagina, te manda al login
+        // si no te has logueado y entras en la pagina, te manda al login
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_Precondicion_SinLogin_MandaAlLogin()
@@ -94,9 +93,9 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.Contains("Account/Login", _driver.Url);
         }
 
-        // SELECT
+        // 6. SELECT
 
-        // TEST: al entrar salen las 2 clases con sus datos (flujo basico paso 2)
+        // al entrar salen las 2 clases con sus datos (flujo basico)
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FB_Paso2_SeMuestranLasClases()
@@ -112,7 +111,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.True(selectPO.ComprobarTablaClases(filasEsperadas));
         }
 
-        // TEST: si no hay ninguna clase sale el aviso amarillo (FA0)
+        // si no hay ninguna clase sale el aviso amarillo (FA0)
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FA0_NoHayClases_SaleAviso()
@@ -125,7 +124,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.True(selectPO.SaleAvisoNoHayClases());
         }
 
-        // TEST: los filtros de deporte y monitor funcionan (FA1)
+        // los filtros de deporte y monitor funcionan (FA1)
         // es un Theory, se ejecuta 2 veces, una con cada InlineData de abajo
         [Theory]
         [InlineData(null, "Tenis", claseTenis, "Tenis", "Laura Gómez")]
@@ -144,7 +143,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.True(selectPO.ComprobarTablaClases(filasEsperadas));
         }
 
-        // TEST: si pones las fechas al reves sale error (FA1)
+        // si pones las fechas al reves sale error (FA1)
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FA1_FechaDesdeMayorQueHasta_SaleError()
@@ -156,7 +155,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.True(selectPO.SaleError("La fecha desde no puede ser despues de la fecha hasta"));
         }
 
-        // TEST: añadir clases al carrito y que el precio se calcule bien (paso 3)
+        // añadir clases al carrito y que el precio se calcule bien (flujo basico)
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FB_Paso3_AñadirClaseActualizaPrecio()
@@ -176,7 +175,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.Contains("26,50", selectPO.PrecioTotal());
         }
 
-        // TEST: quitar una clase y quitar todas del carrito (FA2)
+        // quitar una clase y quitar todas del carrito (FA2)
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FA2_QuitarClasesDelCarrito()
@@ -195,7 +194,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.Contains("0,00", selectPO.PrecioTotal());
         }
 
-        // TEST: con el carrito vacio no deja darle a inscribirse (FA3)
+        // con el carrito vacio no deja darle a inscribirse (FA3)
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FA3_CarritoVacio_NoSePuedeContinuar()
@@ -210,9 +209,9 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.True(selectPO.BotonInscribirseActivo());
         }
 
-        // CREATE
+        // 7. CREATE
 
-        // TEST: en el create salen tus datos y el resumen de las clases (paso 5)
+        // en el create salen tus datos y el resumen de las clases (flujo basico)
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FB_Paso5_SeMuestraElResumenYLosDatosDelUsuario()
@@ -233,7 +232,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.Contains("16,00", createPO.PrecioTotal());
         }
 
-        // TEST: quitar una clase en el create baja el precio (FA2)
+        // quitar una clase en el create baja el precio (FA2)
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FA2_QuitarClaseEnElResumen()
@@ -250,7 +249,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.Contains("16,00", createPO.PrecioTotal());
         }
 
-        // TEST: si no pones los datos del pago sale error y no guarda (FA4)
+        // si no pones los datos del pago sale error y no guarda (FA4)
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FA4_FaltanDatosObligatorios_SaleError()
@@ -266,7 +265,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.Contains("createinscripcion", _driver.Url);
         }
 
-        // TEST: ir al select y volver sin perder lo escrito (FA5)
+        // ir al select y volver sin perder lo escrito (FA5)
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FA5_ModificarClasesSinPerderDatos()
@@ -285,7 +284,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.Equal("tengo una lesion en la rodilla", createPO.Observaciones(clasePadel));
         }
 
-        // TEST: si en el dialogo le das a no guardar, no se guarda nada (paso 6)
+        // si en el dialogo le das a no guardar, no se guarda nada (flujo basico)
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FB_Paso6_CancelarElDialogoNoGuarda()
@@ -303,9 +302,9 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.Contains("createinscripcion", _driver.Url);
         }
 
-        // FLUJO BASICO COMPLETO Y DETAILS
+        // 8. FLUJO BASICO COMPLETO Y DETAILS
 
-        // TEST: EL FLUJO BASICO ENTERO, de principio a fin (pasos 1 al 7)
+        // el flujo basico entero, de principio a fin
         // se inscribe de verdad y comprueba que en el details sale todo bien
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
@@ -316,12 +315,12 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             createPO.RellenarTelefonoSiHaceFalta("600123456");
             createPO.RellenarPago("Bizum", "600123456");
 
-            //paso 6: guardar y confirmar
+            //guardar y confirmar
             createPO.PulsarGuardar();
             Assert.True(createPO.SaleDialogo());
             createPO.ConfirmarDialogo();
 
-            //paso 7: se muestran los detalles de la inscripcion
+            //se muestran los detalles de la inscripcion
             detailPO.EsperarPagina();
             Assert.Equal("Peter", detailPO.Nombre());
             Assert.Equal("Jackson", detailPO.Apellidos());
@@ -338,7 +337,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.Contains("primera vez que juego", _driver.FindElement(By.Id("TablaClasesInscritas")).Text);
         }
 
-        // TEST: si pones a mano un id de inscripcion que no existe sale error
+        // si pones a mano un id de inscripcion que no existe sale error
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_Details_InscripcionQueNoExiste_SaleError()

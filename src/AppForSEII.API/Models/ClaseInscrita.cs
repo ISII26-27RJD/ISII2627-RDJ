@@ -4,14 +4,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AppForSEII.API.Models
 {
+    // una clase dentro de una inscripcion: que clase, cuantas plazas, precio y observaciones
+    // es la tabla que une Inscripcion con ClaseDeportiva
     public class ClaseInscrita
     {
-        // Constructor vacío requerido por Entity Framework Core
+        // 1. CONSTRUCTORES
+        // el vacio lo necesita entity framework
         public ClaseInscrita()
         {
         }
 
-        // Constructor con parámetros para crear instancias desde código
+        // el que tiene todo, para crearlas desde el codigo
         public ClaseInscrita(int claseDeportivaId, int inscripcionId, int plazasReservadas, decimal precio, string? observaciones = null)
         {
             ClaseDeportivaId = claseDeportivaId;
@@ -21,30 +24,29 @@ namespace AppForSEII.API.Models
             Observaciones    = observaciones;
         }
 
-        // --- PROPIEDADES / ATRIBUTOS DEL DIAGRAMA ---
-
+        // 2. DATOS
         [Key]
         public int Id { get; set; }
 
-        // Claves Foráneas (Foreign Keys)
+        // las claves de la clase y de la inscripcion
         [Required]
         public int ClaseDeportivaId { get; set; }
 
         [Required]
         public int InscripcionId { get; set; }
 
-        // Observaciones opcionales del alumno sobre la clase inscrita
+        // observaciones opcionales, como mucho 250 letras
         [StringLength(250, ErrorMessage = "Las observaciones no pueden superar los 250 caracteres.")]
         [System.ComponentModel.DataAnnotations.Display(Name = "Observaciones")]
         public string? Observaciones { get; set; }
 
-        // Número de plazas reservadas, debe ser al menos 1
+        // las plazas que coje, minimo 1
         [Required]
         [Range(1, int.MaxValue, ErrorMessage = "Las plazas reservadas deben ser al menos 1.")]
         [System.ComponentModel.DataAnnotations.Display(Name = "Plazas Reservadas")]
         public int PlazasReservadas { get; set; }
 
-        // Precio calculado en el momento de la inscripción, debe ser positivo
+        // lo que cuesta, se calcula al inscribirse
         [Required]
         [DataType(System.ComponentModel.DataAnnotations.DataType.Currency)]
         [Precision(8, 2)]
@@ -52,8 +54,7 @@ namespace AppForSEII.API.Models
         [System.ComponentModel.DataAnnotations.Display(Name = "Precio")]
         public decimal Precio { get; set; }
 
-        // --- RELACIONES DE NAVEGACIÓN SEGÚN EL DIAGRAMA DE CLASES ---
-
+        // 3. RELACIONES
         [ForeignKey(nameof(InscripcionId))]
         public Inscripcion Inscripcion { get; set; }
 

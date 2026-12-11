@@ -32,12 +32,14 @@ namespace AppForSEII.UIT.AlquilarMaterialUIT
         {
 
             WaitForBeingVisible(_filtroPrecio);
+            _filtroPrecioIW().Clear();
             _filtroPrecioIW().SendKeys(precioFiltro);
 
             WaitForBeingVisible(_filtroTipo);
+            _filtroTipoIW().Clear();
             _filtroTipoIW().SendKeys(tipoFiltro);
 
-             WaitForBeingClickable(_buscarMateriales);
+            WaitForBeingClickable(_buscarMateriales);
             _buscarMaterialesIW().Click();
 
         }
@@ -61,7 +63,7 @@ namespace AppForSEII.UIT.AlquilarMaterialUIT
             _botonAlquilarIW().Click();
         }
 
-        public void ModificarCompraCart(string nombre)
+        public void ModificarAlquilerCart(string nombre)
         {
             _mostrarAlquilarcartIW().Click();
             WaitForBeingVisible(By.Id($"removeMaterial_{nombre}"));

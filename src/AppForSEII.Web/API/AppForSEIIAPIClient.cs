@@ -1798,27 +1798,32 @@ namespace AppForSEII.Web.API
     public partial class AlquilerMaterialDETAILSDTO
     {
 
-        [Newtonsoft.Json.JsonProperty("dni", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("dni", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 9)]
         [System.ComponentModel.DataAnnotations.RegularExpression(@"[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][A-Za-z]")]
         public string Dni { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("nombreUsuario", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("nombreUsuario", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 3)]
         public string NombreUsuario { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("apellidosUsuario", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("apellidosUsuario", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 3)]
         public string ApellidosUsuario { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("numeroTelefono", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("numeroTelefono", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required]
         public string NumeroTelefono { get; set; }
 
         [Newtonsoft.Json.JsonProperty("metodoPago", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         [Newtonsoft.Json.JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
         public Alquiler_MetodoPagoTipos MetodoPago { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("fechaAlquiler", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("fechaAlquiler", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public System.DateTimeOffset FechaAlquiler { get; set; }
 
         [Newtonsoft.Json.JsonProperty("materialesAlquilados", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
@@ -1836,27 +1841,32 @@ namespace AppForSEII.Web.API
     public partial class AlquilerMaterialPOSTDTO
     {
 
-        [Newtonsoft.Json.JsonProperty("dni", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("dni", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(9, MinimumLength = 9)]
         [System.ComponentModel.DataAnnotations.RegularExpression(@"[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][A-Za-z]")]
         public string Dni { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("nombreUsuario", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("nombreUsuario", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 3)]
         public string NombreUsuario { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("apellidosUsuario", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("apellidosUsuario", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 3)]
         public string ApellidosUsuario { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("numeroTelefono", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("numeroTelefono", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required]
         public string NumeroTelefono { get; set; }
 
         [Newtonsoft.Json.JsonProperty("metodoPago", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         [Newtonsoft.Json.JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
         public Alquiler_MetodoPagoTipos MetodoPago { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("fechaAlquiler", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("fechaAlquiler", Required = Newtonsoft.Json.Required.Always)]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         public System.DateTimeOffset FechaAlquiler { get; set; }
 
         [Newtonsoft.Json.JsonProperty("materialesAlquilados", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]

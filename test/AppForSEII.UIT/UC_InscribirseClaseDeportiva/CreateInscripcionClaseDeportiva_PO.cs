@@ -35,7 +35,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         // hay que esperar a que la api devuelva el perfil del usuario
         public void EsperarPagina()
         {
-            Reintentar.Hacer(() => WaitForBeingVisible(_botonGuardar));
+            WaitForBeingVisible(_botonGuardar);
             //espero a que carge el perfil del usuario (hasta que el dni tenga algo)
             var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
             espera.IgnoreExceptionTypes(typeof(StaleElementReferenceException), typeof(NoSuchElementException));
@@ -46,34 +46,28 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         // 4. LEER LOS DATOS DEL USUARIO (paso 5)
         // como son input desactivados el texto esta en "value", no en .Text
         //los datos del usuario se sacan del value de los input que estan desactivados
-        public string Nombre() => Reintentar.Hacer(() => _driver.FindElement(_nombre).GetAttribute("value") ?? "");
-        public string Apellidos() => Reintentar.Hacer(() => _driver.FindElement(_apellidos).GetAttribute("value") ?? "");
-        public string Dni() => Reintentar.Hacer(() => _driver.FindElement(_dni).GetAttribute("value") ?? "");
-        public string Email() => Reintentar.Hacer(() => _driver.FindElement(_email).GetAttribute("value") ?? "");
+        public string Nombre() => _driver.FindElement(_nombre).GetAttribute("value") ?? "";
+        public string Apellidos() => _driver.FindElement(_apellidos).GetAttribute("value") ?? "";
+        public string Dni() => _driver.FindElement(_dni).GetAttribute("value") ?? "";
+        public string Email() => _driver.FindElement(_email).GetAttribute("value") ?? "";
 
         // 5. RELLENAR EL FORMULARIO (telefono y pago)
         //si el perfil no trae telefono el campo se puede escribir, si lo trae no hace falta
         public void RellenarTelefonoSiHaceFalta(string telefono)
         {
-            Reintentar.Hacer(() =>
+            var campo = _driver.FindElement(_telefono);
+            if (campo.Enabled && string.IsNullOrWhiteSpace(campo.GetAttribute("value")))
             {
-                var campo = _driver.FindElement(_telefono);
-                if (campo.Enabled && string.IsNullOrWhiteSpace(campo.GetAttribute("value")))
-                {
-                    campo.SendKeys(telefono);
-                }
-            });
+                campo.SendKeys(telefono);
+            }
         }
 
         public void RellenarPago(string metodoPago, string datosPago)
         {
-            Reintentar.Hacer(() => new SelectElement(_driver.FindElement(_metodoPago)).SelectByValue(metodoPago));
-            Reintentar.Hacer(() =>
-            {
-                var campo = _driver.FindElement(_datosPago);
-                campo.Clear();
-                campo.SendKeys(datosPago);
-            });
+            new SelectElement(_driver.FindElement(_metodoPago)).SelectByValue(metodoPago);
+            var campo = _driver.FindElement(_datosPago);
+            campo.Clear();
+            campo.SendKeys(datosPago);
         }
 
         // 6. LA TABLA DE CLASES (observaciones y quitar, FA2)
@@ -89,44 +83,41 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 
         public void EscribirObservaciones(string descripcion, string observaciones)
         {
-            Reintentar.Hacer(() =>
-            {
-                var campo = FilaDeClase(descripcion).FindElement(By.TagName("input"));
-                campo.Clear();
-                campo.SendKeys(observaciones);
-                //salgo del campo para que blazor lo guarde
-                campo.SendKeys(Keys.Tab);
-            });
+            var campo = FilaDeClase(descripcion).FindElement(By.TagName("input"));
+            campo.Clear();
+            campo.SendKeys(observaciones);
+            //salgo del campo para que blazor lo guarde
+            campo.SendKeys(Keys.Tab);
             Thread.Sleep(1500);
         }
 
         public string Observaciones(string descripcion)
         {
-            return Reintentar.Hacer(() => FilaDeClase(descripcion).FindElement(By.TagName("input")).GetAttribute("value") ?? "");
+            return FilaDeClase(descripcion).FindElement(By.TagName("input")).GetAttribute("value") ?? "";
         }
 
         public void QuitarClase(string descripcion)
         {
-            Reintentar.Hacer(() => FilaDeClase(descripcion).FindElement(By.TagName("button")).Click());
+            FilaDeClase(descripcion).FindElement(By.TagName("button")).Click();
             Thread.Sleep(1500);
         }
 
         public bool ComprobarTablaClases(List<string[]> filasEsperadas)
         {
-            return Reintentar.Hacer(() => CheckBodyTable(filasEsperadas, _tablaClases));
+            return CheckBodyTable(filasEsperadas, _tablaClases);
         }
 
         // 7. PRECIO Y BOTONES (guardar y modificar clases, FA5)
-        public string PrecioTotal() => Reintentar.Hacer(() => _driver.FindElement(_precioTotal).Text);
+        public string PrecioTotal() => _driver.FindElement(_precioTotal).Text;
 
         public void PulsarGuardar()
         {
-            Reintentar.Hacer(() => _driver.FindElement(_botonGuardar).Click());
+            _driver.FindElement(_botonGuardar).Click();
         }
 
         public void PulsarModificarClases()
         {
-            Reintentar.Hacer(() => _driver.FindElement(_botonModificar).Click());
+            _driver.FindElement(_botonModificar).Click();
         }
 
         // 8. ERRORES (FA4 faltan datos obligatorios)
@@ -134,33 +125,24 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         public bool SaleErrorDeDatos()
         {
             Thread.Sleep(1500);
-            return Reintentar.Hacer(() =>
-            {
-                var errores = _driver.FindElements(_erroresFormulario).Concat(_driver.FindElements(_mensajeError));
-                return errores.Any(e => e.Displayed && !string.IsNullOrWhiteSpace(e.Text));
-            });
+            var errores = _driver.FindElements(_erroresFormulario).Concat(_driver.FindElements(_mensajeError));
+            return errores.Any(e => e.Displayed && !string.IsNullOrWhiteSpace(e.Text));
         }
 
         // 9. EL DIALOGO DE CONFIRMAR (paso 6)
         // es la ventanita que pregunta si quieres guardar o no
         public bool SaleDialogo()
         {
-            return Reintentar.Hacer(() =>
-            {
-                WaitForBeingVisible(_dialogo);
-                return _driver.FindElement(_dialogo).Displayed;
-            });
+            WaitForBeingVisible(_dialogo);
+            return _driver.FindElement(_dialogo).Displayed;
         }
 
-        public void ConfirmarDialogo() => Reintentar.Hacer(() => PressOkModalDialog());
+        public void ConfirmarDialogo() => PressOkModalDialog();
 
         public void CancelarDialogo()
         {
-            Reintentar.Hacer(() =>
-            {
-                WaitForBeingVisible(_botonNoGuardar);
-                _driver.FindElement(_botonNoGuardar).Click();
-            });
+            WaitForBeingVisible(_botonNoGuardar);
+            _driver.FindElement(_botonNoGuardar).Click();
             Thread.Sleep(1500);
         }
 

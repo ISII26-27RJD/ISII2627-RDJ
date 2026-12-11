@@ -37,7 +37,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         //espera a que la pagina este cargada del todo (el carrito sale siempre)
         public void EsperarPagina()
         {
-            Reintentar.Hacer(() => WaitForBeingVisible(_carrito));
+            WaitForBeingVisible(_carrito);
             //blazor tarda un poco en estar listo para los clicks
             Thread.Sleep(1500);
         }
@@ -47,24 +47,18 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         //rellena los filtros y le da a buscar, si algo es null no lo toca
         public void BuscarClases(string? monitor, string? tipoDeporte, DateTime? desde, DateTime? hasta)
         {
-            Reintentar.Hacer(() =>
-            {
-                var campoMonitor = _driver.FindElement(_inputMonitor);
-                campoMonitor.Clear();
-                if (monitor != null) campoMonitor.SendKeys(monitor);
-            });
+            var campoMonitor = _driver.FindElement(_inputMonitor);
+            campoMonitor.Clear();
+            if (monitor != null) campoMonitor.SendKeys(monitor);
 
-            Reintentar.Hacer(() =>
-            {
-                var campoDeporte = _driver.FindElement(_inputTipoDeporte);
-                campoDeporte.Clear();
-                if (tipoDeporte != null) campoDeporte.SendKeys(tipoDeporte);
-            });
+            var campoDeporte = _driver.FindElement(_inputTipoDeporte);
+            campoDeporte.Clear();
+            if (tipoDeporte != null) campoDeporte.SendKeys(tipoDeporte);
 
-            if (desde != null) Reintentar.Hacer(() => InputDateInDatePicker(_inputFromDate, desde.Value));
-            if (hasta != null) Reintentar.Hacer(() => InputDateInDatePicker(_inputToDate, hasta.Value));
+            if (desde != null) InputDateInDatePicker(_inputFromDate, desde.Value);
+            if (hasta != null) InputDateInDatePicker(_inputToDate, hasta.Value);
 
-            Reintentar.Hacer(() => _driver.FindElement(_botonBuscar).Click());
+            _driver.FindElement(_botonBuscar).Click();
             Thread.Sleep(1500);
         }
 
@@ -74,25 +68,19 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         //mira que las filas de la tabla empiezen como le digo
         public bool ComprobarTablaClases(List<string[]> filasEsperadas)
         {
-            return Reintentar.Hacer(() => CheckBodyTable(filasEsperadas, _tablaClases));
+            return CheckBodyTable(filasEsperadas, _tablaClases);
         }
 
         public bool SaleAvisoNoHayClases()
         {
-            return Reintentar.Hacer(() =>
-            {
-                WaitForBeingVisible(_avisoNoHayClases);
-                return _driver.FindElement(_avisoNoHayClases).Displayed;
-            });
+            WaitForBeingVisible(_avisoNoHayClases);
+            return _driver.FindElement(_avisoNoHayClases).Displayed;
         }
 
         public bool SaleError(string textoEsperado)
         {
-            return Reintentar.Hacer(() =>
-            {
-                WaitForBeingVisible(_errores);
-                return _driver.FindElement(_errores).Text.Contains(textoEsperado);
-            });
+            WaitForBeingVisible(_errores);
+            return _driver.FindElement(_errores).Text.Contains(textoEsperado);
         }
 
         // 6. EL CARRITO (añadir y quitar clases)
@@ -109,62 +97,56 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         //elige las plazas en el desplegable de esa clase y le da a añadir
         public void AñadirClase(string descripcion, int plazas)
         {
-            Reintentar.Hacer(() =>
-            {
-                var desplegable = new SelectElement(FilaDeClase(descripcion).FindElement(By.TagName("select")));
-                desplegable.SelectByValue(plazas.ToString());
-            });
+            var desplegable = new SelectElement(FilaDeClase(descripcion).FindElement(By.TagName("select")));
+            desplegable.SelectByValue(plazas.ToString());
             Thread.Sleep(1500);
 
             //la fila se vuelve a pintar al cambiar las plazas, asi que la busco otra vez
-            Reintentar.Hacer(() => FilaDeClase(descripcion).FindElement(By.TagName("button")).Click());
+            FilaDeClase(descripcion).FindElement(By.TagName("button")).Click();
             Thread.Sleep(1500);
         }
 
         public bool BotonAñadirActivo(string descripcion)
         {
-            return Reintentar.Hacer(() => FilaDeClase(descripcion).FindElement(By.TagName("button")).Enabled);
+            return FilaDeClase(descripcion).FindElement(By.TagName("button")).Enabled;
         }
 
         //quita una clase del carrito con su boton de quitar
         public void QuitarClase(string descripcion)
         {
-            Reintentar.Hacer(() => _driver.FindElement(_carrito)
+            _driver.FindElement(_carrito)
                 .FindElements(By.CssSelector("div.d-flex"))
                 .First(l => l.Text.Contains(descripcion))
-                .FindElement(By.TagName("button")).Click());
+                .FindElement(By.TagName("button")).Click();
             Thread.Sleep(1500);
         }
 
         public void QuitarTodas()
         {
-            Reintentar.Hacer(() => _driver.FindElement(_botonQuitarTodas).Click());
+            _driver.FindElement(_botonQuitarTodas).Click();
             Thread.Sleep(1500);
         }
 
         public string PrecioTotal()
         {
-            return Reintentar.Hacer(() => _driver.FindElement(_precioTotal).Text);
+            return _driver.FindElement(_precioTotal).Text;
         }
 
         public bool CarritoContiene(string descripcion)
         {
-            return Reintentar.Hacer(() => _driver.FindElement(_carrito).Text.Contains(descripcion));
+            return _driver.FindElement(_carrito).Text.Contains(descripcion);
         }
 
         // 7. EL BOTON DE INSCRIBIRSE (FA3 y pasar al create)
         public bool BotonInscribirseActivo()
         {
-            return Reintentar.Hacer(() => _driver.FindElement(_botonInscribirse).Enabled);
+            return _driver.FindElement(_botonInscribirse).Enabled;
         }
 
         public void PulsarInscribirse()
         {
-            Reintentar.Hacer(() =>
-            {
-                WaitForBeingClickable(_botonInscribirse);
-                _driver.FindElement(_botonInscribirse).Click();
-            });
+            WaitForBeingClickable(_botonInscribirse);
+            _driver.FindElement(_botonInscribirse).Click();
         }
     }
 }

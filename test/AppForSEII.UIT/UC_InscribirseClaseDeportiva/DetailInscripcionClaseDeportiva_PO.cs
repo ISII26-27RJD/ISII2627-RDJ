@@ -26,31 +26,28 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         }
 
         // 3. ESPERAR A QUE CARGE
-        public void EsperarPagina() => Reintentar.Hacer(() => WaitForBeingVisible(_datosCliente));
+        public void EsperarPagina() => WaitForBeingVisible(_datosCliente);
 
         // 4. LEER LOS DATOS QUE SALEN
         // aqui si se usa .Text porque son celdas de una tabla normal
-        public string Nombre() => Reintentar.Hacer(() => _driver.FindElement(_nombre).Text);
-        public string Apellidos() => Reintentar.Hacer(() => _driver.FindElement(_apellidos).Text);
-        public string Dni() => Reintentar.Hacer(() => _driver.FindElement(_dni).Text);
-        public string Email() => Reintentar.Hacer(() => _driver.FindElement(_email).Text);
-        public string MetodoPago() => Reintentar.Hacer(() => _driver.FindElement(_metodoPago).Text);
-        public string PrecioTotal() => Reintentar.Hacer(() => _driver.FindElement(_precioTotal).Text);
-        public string FechaInscripcion() => Reintentar.Hacer(() => _driver.FindElement(_fechaInscripcion).Text);
+        public string Nombre() => _driver.FindElement(_nombre).Text;
+        public string Apellidos() => _driver.FindElement(_apellidos).Text;
+        public string Dni() => _driver.FindElement(_dni).Text;
+        public string Email() => _driver.FindElement(_email).Text;
+        public string MetodoPago() => _driver.FindElement(_metodoPago).Text;
+        public string PrecioTotal() => _driver.FindElement(_precioTotal).Text;
+        public string FechaInscripcion() => _driver.FindElement(_fechaInscripcion).Text;
 
         // 5. COMPROBAR LA TABLA Y LOS ERRORES
         public bool ComprobarTablaClases(List<string[]> filasEsperadas)
         {
-            return Reintentar.Hacer(() => CheckBodyTable(filasEsperadas, _tablaClases));
+            return CheckBodyTable(filasEsperadas, _tablaClases);
         }
 
         public bool SaleError(string textoEsperado)
         {
-            return Reintentar.Hacer(() =>
-            {
-                WaitForBeingVisible(_errores);
-                return _driver.FindElement(_errores).Text.Contains(textoEsperado);
-            });
+            WaitForBeingVisible(_errores);
+            return _driver.FindElement(_errores).Text.Contains(textoEsperado);
         }
     }
 }

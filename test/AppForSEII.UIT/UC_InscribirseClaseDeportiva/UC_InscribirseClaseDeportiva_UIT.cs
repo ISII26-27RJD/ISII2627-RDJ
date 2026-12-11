@@ -59,7 +59,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             var enlaceMenu = By.CssSelector("a[href='/inscribirseclasedeportiva/selectclasesdeportivas']");
             espera.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
             espera.Until(d => d.FindElements(enlaceMenu).Any(e => e.Displayed));
-            Reintentar.Hacer(() => _driver.FindElement(enlaceMenu).Click());
+            _driver.FindElement(enlaceMenu).Click();
             selectPO.EsperarPagina();
         }
 
@@ -328,7 +328,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
                 new string[] { clasePadel, "Pádel" }
             };
             Assert.True(detailPO.ComprobarTablaClases(filasEsperadas));
-            Assert.Contains("primera vez que juego", Reintentar.Hacer(() => _driver.FindElement(By.Id("TablaClasesInscritas")).Text));
+            Assert.Contains("primera vez que juego", _driver.FindElement(By.Id("TablaClasesInscritas")).Text);
         }
 
         // TEST: si pones a mano un id de inscripcion que no existe sale error

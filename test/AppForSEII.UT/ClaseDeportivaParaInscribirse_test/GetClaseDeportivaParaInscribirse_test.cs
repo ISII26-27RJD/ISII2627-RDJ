@@ -241,73 +241,63 @@ namespace AppForSEII.UT.Controllers_test
 
 
             // Caso 1: lista de clases vacia -> debe rechazarse.
-            var inscripcionSinItems = new ClaseDeportivaInscripcionForCreateDTO
-            {
-                NombreUsuario = _userName,
-                ApellidosUsuario = _customerNameSurname,
-                Dni = "12345678A",
-                Telefono = "600123456",
-                DatosPago = "**** **** **** 1234",
-                MetodoPago = MetodoPagoTypes.Tarjeta,
-                ClasesInscritas = new List<ClassInscriptionCreateItemDTO>()
-            };
+            var inscripcionSinItems = new ClaseDeportivaInscripcionForCreateDTO(
+                _userName,
+                _customerNameSurname,
+                "12345678A",
+                "600123456",
+                "**** **** **** 1234",
+                MetodoPagoTypes.Tarjeta,
+                new List<ClassInscriptionCreateItemDTO>());
 
             // Caso 2: ClasesInscritas = null -> debe rechazarse igual que lista vacia.
-            var inscripcionClasesNull = new ClaseDeportivaInscripcionForCreateDTO
-            {
-                NombreUsuario = _userName,
-                ApellidosUsuario = _customerNameSurname,
-                Dni = "12345678A",
-                Telefono = "600123456",
-                DatosPago = "**** **** **** 1234",
-                MetodoPago = MetodoPagoTypes.Tarjeta,
-                ClasesInscritas = null!
-            };
+            var inscripcionClasesNull = new ClaseDeportivaInscripcionForCreateDTO(
+                _userName,
+                _customerNameSurname,
+                "12345678A",
+                "600123456",
+                "**** **** **** 1234",
+                MetodoPagoTypes.Tarjeta,
+                null!);
 
             // Caso 3: usuario no registrado en la BD -> debe indicar que el usuario no existe.
-            var inscripcionUsuarioNoRegistrado = new ClaseDeportivaInscripcionForCreateDTO
-            {
-                NombreUsuario = "usuario_inexistente",
-                ApellidosUsuario = "Desconocido",
-                Dni = "99999999Z",
-                Telefono = "600000000",
-                DatosPago = "**** **** **** 1234",
-                MetodoPago = MetodoPagoTypes.Tarjeta,
-                ClasesInscritas = new List<ClassInscriptionCreateItemDTO>
+            var inscripcionUsuarioNoRegistrado = new ClaseDeportivaInscripcionForCreateDTO(
+                "usuario_inexistente",
+                "Desconocido",
+                "99999999Z",
+                "600000000",
+                "**** **** **** 1234",
+                MetodoPagoTypes.Tarjeta,
+                new List<ClassInscriptionCreateItemDTO>
                 {
-                    new ClassInscriptionCreateItemDTO { ClaseDeportivaId = 2, PlazasReservadas = 1, Observaciones = "Obs" }
-                }
-            };
+                    new ClassInscriptionCreateItemDTO(2, 1, "Obs")
+                });
 
             // Caso 4: ID de clase deportiva que no existe en la BD (999) -> clase no disponible.
-            var inscripcionClaseNoExiste = new ClaseDeportivaInscripcionForCreateDTO
-            {
-                NombreUsuario = _userName,
-                ApellidosUsuario = _customerNameSurname,
-                Dni = "12345678A",
-                Telefono = "600123456",
-                DatosPago = "**** **** **** 1234",
-                MetodoPago = MetodoPagoTypes.Tarjeta,
-                ClasesInscritas = new List<ClassInscriptionCreateItemDTO>
+            var inscripcionClaseNoExiste = new ClaseDeportivaInscripcionForCreateDTO(
+                _userName,
+                _customerNameSurname,
+                "12345678A",
+                "600123456",
+                "**** **** **** 1234",
+                MetodoPagoTypes.Tarjeta,
+                new List<ClassInscriptionCreateItemDTO>
                 {
-                    new ClassInscriptionCreateItemDTO { ClaseDeportivaId = 999, PlazasReservadas = 1, Observaciones = "Observacion" }
-                }
-            };
+                    new ClassInscriptionCreateItemDTO(999, 1, "Observacion")
+                });
 
             // Caso 5: clase sin plazas disponibles (Id=4, creada con 0 plazas en el setUp) -> no disponible.
-            var inscripcionClaseSinPlazas = new ClaseDeportivaInscripcionForCreateDTO
-            {
-                NombreUsuario = _userName,
-                ApellidosUsuario = _customerNameSurname,
-                Dni = "12345678A",
-                Telefono = "600123456",
-                DatosPago = "**** **** **** 1234",
-                MetodoPago = MetodoPagoTypes.Tarjeta,
-                ClasesInscritas = new List<ClassInscriptionCreateItemDTO>
+            var inscripcionClaseSinPlazas = new ClaseDeportivaInscripcionForCreateDTO(
+                _userName,
+                _customerNameSurname,
+                "12345678A",
+                "600123456",
+                "**** **** **** 1234",
+                MetodoPagoTypes.Tarjeta,
+                new List<ClassInscriptionCreateItemDTO>
                 {
-                    new ClassInscriptionCreateItemDTO { ClaseDeportivaId = 4, PlazasReservadas = 1, Observaciones = "Observacion" }
-                }
-            };
+                    new ClassInscriptionCreateItemDTO(4, 1, "Observacion")
+                });
 
             // Devuelve la coleccion de casos: [DTO de entrada, mensaje de error esperado].
             var allTests = new List<object[]>
@@ -362,20 +352,18 @@ namespace AppForSEII.UT.Controllers_test
             // Items que se van a inscribir: 2 plazas en Tenis Avanzado.
             var itemsParaInscribir = new List<ClassInscriptionCreateItemDTO>()
             {
-                new ClassInscriptionCreateItemDTO { ClaseDeportivaId = 2, PlazasReservadas = 2, Observaciones = "Con ganas de empezar" }
+                new ClassInscriptionCreateItemDTO(2, 2, "Con ganas de empezar")
             };
 
             // DTO de entrada con todos los datos del usuario y las clases.
-            var inscripcionDTO = new ClaseDeportivaInscripcionForCreateDTO
-            {
-                NombreUsuario = _userName,
-                ApellidosUsuario = _customerNameSurname,
-                Dni = "12345678A",
-                Telefono = "600123456",
-                DatosPago = "**** **** **** 1234",
-                MetodoPago = MetodoPagoTypes.Tarjeta,
-                ClasesInscritas = itemsParaInscribir
-            };
+            var inscripcionDTO = new ClaseDeportivaInscripcionForCreateDTO(
+                _userName,
+                _customerNameSurname,
+                "12345678A",
+                "600123456",
+                "**** **** **** 1234",
+                MetodoPagoTypes.Tarjeta,
+                itemsParaInscribir);
 
             // DTO de respuesta esperado: Id=2 (es la segunda inscripcion en la BD), precio=40€ (20€ x 2 plazas).
             var expectedDetailDTO = new ClaseDeportivaInscripcionDetailDTO(

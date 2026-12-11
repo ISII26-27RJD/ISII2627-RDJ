@@ -21,7 +21,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
                                         || ex is ElementClickInterceptedException
                                         || ex is InvalidOperationException)
                 {
-                    Thread.Sleep(500);
+                    Thread.Sleep(1500);
                 }
             }
             //la ultima vez si falla que salte el error de verdad

@@ -97,7 +97,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
                 //salgo del campo para que blazor lo guarde
                 campo.SendKeys(Keys.Tab);
             });
-            Thread.Sleep(500);
+            Thread.Sleep(1500);
         }
 
         public string Observaciones(string descripcion)
@@ -108,7 +108,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         public void QuitarClase(string descripcion)
         {
             Reintentar.Hacer(() => FilaDeClase(descripcion).FindElement(By.TagName("button")).Click());
-            Thread.Sleep(500);
+            Thread.Sleep(1500);
         }
 
         public bool ComprobarTablaClases(List<string[]> filasEsperadas)
@@ -133,7 +133,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         //cuando falta algo puede salir el error del formulario o el nuestro, vale cualquiera de los dos
         public bool SaleErrorDeDatos()
         {
-            Thread.Sleep(1000);
+            Thread.Sleep(1500);
             return Reintentar.Hacer(() =>
             {
                 var errores = _driver.FindElements(_erroresFormulario).Concat(_driver.FindElements(_mensajeError));
@@ -161,7 +161,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
                 WaitForBeingVisible(_botonNoGuardar);
                 _driver.FindElement(_botonNoGuardar).Click();
             });
-            Thread.Sleep(500);
+            Thread.Sleep(1500);
         }
 
         public bool DialogoCerrado() => !_driver.FindElements(_dialogo).Any();

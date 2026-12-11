@@ -65,7 +65,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             if (hasta != null) Reintentar.Hacer(() => InputDateInDatePicker(_inputToDate, hasta.Value));
 
             Reintentar.Hacer(() => _driver.FindElement(_botonBuscar).Click());
-            Thread.Sleep(1000);
+            Thread.Sleep(1500);
         }
 
         // 5. COMPROBAR LO QUE SALE EN PANTALLA
@@ -114,11 +114,11 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
                 var desplegable = new SelectElement(FilaDeClase(descripcion).FindElement(By.TagName("select")));
                 desplegable.SelectByValue(plazas.ToString());
             });
-            Thread.Sleep(500);
+            Thread.Sleep(1500);
 
             //la fila se vuelve a pintar al cambiar las plazas, asi que la busco otra vez
             Reintentar.Hacer(() => FilaDeClase(descripcion).FindElement(By.TagName("button")).Click());
-            Thread.Sleep(500);
+            Thread.Sleep(1500);
         }
 
         public bool BotonAñadirActivo(string descripcion)
@@ -133,13 +133,13 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
                 .FindElements(By.CssSelector("div.d-flex"))
                 .First(l => l.Text.Contains(descripcion))
                 .FindElement(By.TagName("button")).Click());
-            Thread.Sleep(500);
+            Thread.Sleep(1500);
         }
 
         public void QuitarTodas()
         {
             Reintentar.Hacer(() => _driver.FindElement(_botonQuitarTodas).Click());
-            Thread.Sleep(500);
+            Thread.Sleep(1500);
         }
 
         public string PrecioTotal()

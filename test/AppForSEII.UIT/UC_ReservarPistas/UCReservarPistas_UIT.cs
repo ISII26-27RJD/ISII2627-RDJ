@@ -108,5 +108,22 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             Assert.True(_listPistasPO.CheckListOfPistas(expectedPistas));
         }
 
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_10_AF1_ErrorFechaPasada()
+        {
+            // Arrange
+            var fechaAyer = DateTime.Today.AddDays(-1);
+            var expectedError = "La fecha de reserva no puede ser anterior al día de hoy.";
+
+            // Act
+            InitialStepsForReservarPistas_UIT();
+            _listPistasPO.FilterPistas("", fechaAyer);
+
+            // Assert
+            string actualError = _listPistasPO.GetErrorMessage();
+            Assert.Equal(expectedError, actualError, ignoreCase: true);
+        } 
+
     }//De la clase
 }//DEl namespace

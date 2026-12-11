@@ -78,4 +78,33 @@ namespace AppForSEII.UIT.UC_ReservarPistas
         WaitForBeingClickable(_reserveButtonBy);
         _reserveButton().Click();
     }
+
+    public bool CheckListOfPistas(List<string[]> expectedPistas)
+    {
+        return CheckBodyTable(expectedPistas, _tableOfPistasBy);
+    }
+
+    public bool CheckReserveButtonDisabled()
+    {
+        WaitForBeingVisible(_reserveButtonBy);
+        return !_reserveButton().Enabled;
+    }
+
+    public bool CheckTotalPrice(string expectedPrice)
+    {
+        WaitForBeingVisible(_totalPriceBy);
+        return _driver.FindElement(_totalPriceBy).Text.Contains(expectedPrice);
+    }
+
+    public bool CheckNoPistasAvailable(string expectedMessage)
+    {
+        WaitForBeingVisible(_noPistasWarningBy);
+        return _driver.FindElement(_noPistasWarningBy).Text.Contains(expectedMessage);
+    }
+
+    public string GetErrorMessage()
+    {
+        WaitForBeingVisible(_errorsShownBy);
+        return _driver.FindElement(_errorsShownBy).Text;
+    }
 }//Del namespace

@@ -45,11 +45,42 @@ namespace AppForSEII.UIT.UC_ReservarPistas
         {
             Precondition_perform_login();
 
+            // Espera el fin del renderizado inicial tras el login.
             var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
             wait.Until(d => d.FindElements(By.CssSelector(".loading, .spinner")).Count == 0);
 
-            _listPistasPO.WaitForBeingClickable(By.Id("createpistasreserva"));
-            _driver.FindElement(By.Id("createpistasreserva")).Click();
+            // Blazor puede reemplazar el enlace durante el renderizado. Esperar vuelve a localizarlo.
+            var reservationLink = By.Id("createpistasreserva");
+            var waitForNavigation = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
+            waitForNavigation.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
+            waitForNavigation.Until(driver =>
+            {
+                // Evita repetir el clic si completamos navegación.
+                if (driver.Url.Contains("/rentals/listpistasparareservar"))
+                {
+                    return true;
+                }
+
+                var link = driver.FindElement(reservationLink);
+                if (!link.Displayed || !link.Enabled)
+                {
+                    return false;
+                }
+
+                try
+                {
+                    link.Click();
+                }
+                catch (UnknownErrorException ex) when (
+                    ex.Message.Contains("Node with given id does not belong to the document"))
+                {
+                    // Google puede informar que el nodo se fue justo al hacer clic
+                    //En ese caso se reintenta
+                    return false;
+                }
+
+                return driver.Url.Contains("/rentals/listpistasparareservar");
+            });
         }
 
         [Fact(Skip = "Ejecutar primero dbo.Pistas.Stock0.sql para dejar todas las pistas sin stock")]
@@ -75,7 +106,7 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             string filtroDeporte, int diasDesdeHoy)
         {
             // Arrange
-            DateTime? fecha = diasDesdeHoy == 0 ? null : DateTime.Today.AddDays(diasDesdeHoy);
+            DateTime? fecha = DateTime.Today.AddDays(diasDesdeHoy);
             var expectedPistas = new List<string[]>
             {
                 new string[] { nombre, aforo, deporte, precio }
@@ -86,7 +117,8 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             _listPistasPO.FilterPistas(filtroDeporte, fecha);
 
             // Assert
-            Assert.True(_listPistasPO.CheckListOfPistas(expectedPistas));
+            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+            Assert.True(wait.Until(_ => _listPistasPO.CheckListOfPistas(expectedPistas)));
         }
 
         [Fact]
@@ -106,7 +138,8 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             _listPistasPO.FilterPistas("", fechaManana);
 
             // Assert
-            Assert.True(_listPistasPO.CheckListOfPistas(expectedPistas));
+            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+            Assert.True(wait.Until(_ => _listPistasPO.CheckListOfPistas(expectedPistas)));
         }
 
         [Fact]
@@ -122,7 +155,14 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             _listPistasPO.FilterPistas("", fechaAyer);
 
             // Assert
-            string actualError = _listPistasPO.GetErrorMessage();
+            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+            string actualError = wait.Until(_ =>
+            {
+                var error = _listPistasPO.GetErrorMessage()?.Trim();
+                return string.Equals(error, expectedError, StringComparison.OrdinalIgnoreCase)
+                    ? error
+                    : null;
+            });
             Assert.Equal(expectedError, actualError, ignoreCase: true);
         }
 
@@ -136,7 +176,8 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             _listPistasPO.RemovePistaFromCart(pista1Nombre);
 
             // Assert
-            Assert.True(_listPistasPO.CheckReserveButtonDisabled(),
+            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+            Assert.True(wait.Until(_ => _listPistasPO.CheckReserveButtonDisabled()),
                 "El botón 'Hacer reserva' debería estar desactivado cuando el carrito está vacío.");
             Assert.True(_listPistasPO.CheckTotalPrice("0,00 €"));
         } 

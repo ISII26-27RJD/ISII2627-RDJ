@@ -54,5 +54,22 @@ namespace AppForSEII.UIT.UC_ReservarPistas
 
         // Espera a que Blazor complete la llamada asíncrona de API y repinte el DOM
         System.Threading.Thread.Sleep(2000);
+    }//De flter pistas
+
+    public void SelectPistas(List<string> nombresPistas)
+    {
+        foreach (var nombre in nombresPistas)
+        {
+            var addButtonBy = By.Id($"pistaToReserve_{nombre}");
+            WaitForBeingClickable(addButtonBy);
+            _driver.FindElement(addButtonBy).Click();
+        }
+    }
+
+    public void RemovePistaFromCart(string nombrePista)
+    {
+        var removeButtonBy = By.Id($"removePista_{nombrePista}");
+        WaitForBeingClickable(removeButtonBy);
+        _driver.FindElement(removeButtonBy).Click();
     }
 }//Del namespace

@@ -21,5 +21,14 @@ namespace AppForSEII.UIT.UC_ReservarPistas
         private readonly By _datosPagoBy = By.Id("DatosPago");
         private readonly By _submitButtonBy = By.Id("Submit");
         private readonly By _modifyPistasBy = By.Id("ModifyPistas");
+
+        // Resumen, tabla, diálogo y mensajes de error
+        private readonly By _totalPriceBy = By.Id("TotalPrice");
+        private readonly By _tableOfReservaItemsBy = By.Id("TableOfReservaItems");
+        private readonly By _validationErrorBy = By.Id("ValidationError");
+        private readonly By _messageErrorBy = By.Id("MessageError");
+        private readonly By _cancelModalDialogBy = By.Id("Button_DialogCancel");
+
+        
     }//De la clase
 }//DEl namespace

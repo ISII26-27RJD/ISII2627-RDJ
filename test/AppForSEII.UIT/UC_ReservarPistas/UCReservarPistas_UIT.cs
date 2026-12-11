@@ -203,50 +203,41 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             createPistasPO.RemovePista(pista1Nombre);
 
             // Assert
-            Assert.True(createPistasPO.CheckListOfReservaItems(expectedItems),
+            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+            Assert.True(wait.Until(_ => createPistasPO.CheckListOfReservaItems(expectedItems)),
                 "La tabla de CREATE debería mostrar únicamente la pista restante.");
-            Assert.True(createPistasPO.CheckTotalPrice(pista2Precio),
+            Assert.True(wait.Until(_ => createPistasPO.CheckTotalPrice(pista2Precio)),
                 "El precio total en CREATE no se ha recalculado tras eliminar la pista.");
         }
 
-        [Fact]
+        public static IEnumerable<object[]> TestCasesFor_UC1_13_14_AF5_ErroresDatosPago()
+        {
+            return new List<object[]>
+            {
+                new object[] { "Bizum", "", "The DatosPago field is required." },
+                new object[] { "Tarjeta de crédito/débito", new string('1', 101), "The field DatosPago must be a string with a maximum length of 100." }
+            };
+        }
+
+        [Theory]
+        [MemberData(nameof(TestCasesFor_UC1_13_14_AF5_ErroresDatosPago))]
         [Trait("LevelTesting", "Funcional Testing")]
-        public void UC1_13_AF5_ErrorDatosPagoVacio()
+        public void UC1_13_14_AF5_ErroresDatosObligatorios(
+            string paymentMethod, string datosPago, string expectedError)
         {
             // Arrange
             var createPistasPO = new CreatePistasReserva_PO(_driver, _output);
-            var expectedError = "Debes introducir los datos del pago para finalizar la reserva.";
 
             // Act
             InitialStepsForReservarPistas_UIT();
             _listPistasPO.SelectPistas(new List<string> { pista1Nombre });
             _listPistasPO.PressHacerReserva();
-            createPistasPO.FillInPaymentInfo("Bizum", "");
+            createPistasPO.FillInPaymentInfo(paymentMethod, datosPago);
             createPistasPO.PressFinalizar();
 
             // Assert
-            Assert.Equal(expectedError, createPistasPO.GetMessageError(), ignoreCase: true);
-        }
-
-        [Fact]
-        [Trait("LevelTesting", "Funcional Testing")]
-        public void UC1_14_AF5_ErrorDatosPagoLongitudMaxima()
-        {
-            // Arrange
-            var createPistasPO = new CreatePistasReserva_PO(_driver, _output);
-            string datosPagoDemasiadoLargos = new string('1', 101);
-
-            // Act
-            InitialStepsForReservarPistas_UIT();
-            _listPistasPO.SelectPistas(new List<string> { pista1Nombre });
-            _listPistasPO.PressHacerReserva();
-            createPistasPO.FillInPaymentInfo("Tarjeta de crédito/débito", datosPagoDemasiadoLargos);
-            createPistasPO.PressFinalizar();
-
-            // Assert: comprobamos campo y límite (100) para no depender del idioma del S.O
-            string validationError = createPistasPO.GetValidationError();
-            Assert.Contains("DatosPago", validationError);
-            Assert.Contains("100", validationError);
+            Assert.Equal(expectedError, createPistasPO.GetValidationError(),
+                ignoreCase: true, ignoreLineEndingDifferences: true);
         }
 
         [Fact]

@@ -7,13 +7,11 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
     // donde esta cada boton/campo y que hay que hacer para usarlos.
     // asi los tests no tienen que saber nada de ids ni de html, solo llaman
     // a metodos como BuscarClases() o AñadirClase() y ya
-    //page object de la pagina del select (la lista de clases con los filtros y el carrito)
     public class SelectClasesDeportivas_PO : PageObject
     {
         // 1. DONDE ESTA CADA COSA EN LA PAGINA
         // cada By es como una "direccion" para encontrar un elemento.
         // el texto de dentro del By.Id es el id="..." que le puse en el .razor
-        //los ids que tienen las cosas en SelectClasesDeportivas.razor
         private By _inputMonitor = By.Id("inputMonitor");
         private By _inputTipoDeporte = By.Id("inputTipoDeporte");
         private By _inputFromDate = By.Id("inputFromDate");
@@ -43,8 +41,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         }
 
         // 4. LOS FILTROS (flujo alternativo FA1)
-        // escribe monitor, deporte y fechas y pulsa el boton de buscar
-        //rellena los filtros y le da a buscar, si algo es null no lo toca
+        // escribe monitor, deporte y fechas y pulsa el boton de buscar, si algo es null no lo toca
         public void BuscarClases(string? monitor, string? tipoDeporte, DateTime? desde, DateTime? hasta)
         {
             var campoMonitor = _driver.FindElement(_inputMonitor);
@@ -150,3 +147,4 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         }
     }
 }
+//si no funciona poner = sqlcmd -S "localhost\SQLEXPRESS" -E -Q "DROP DATABASE [AppForSEII_Web-26-27]"

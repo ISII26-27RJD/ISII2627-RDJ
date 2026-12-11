@@ -11,40 +11,40 @@ using System.Threading.Tasks;
 
 namespace AppForSEII.API.Controllers
 {
-    // Controlador para el caso de uso "Inscribirse a Clase Deportiva".
-    // Gestiona tres operaciones: SELECT (catalogo), GET DETAIL (detalle) y POST (crear inscripcion).
+    // controlador del caso de uso inscribirse a clases deportivas
+    // tiene 3 metodos: el get de las clases (select), el get del detalle de una
+    // inscripcion (details) y el post para crear la inscripcion (create)
     [Route("api/[controller]")]
     [ApiController]
     public class GETClaseDeportivaParaInscribirse : ControllerBase
     {
-        // Acceso a la base de datos mediante el contexto de Entity Framework.
+        // 1. LO QUE NECESITA EL CONTROLADOR
+        // la base de datos y el logger para apuntar los errores
         private readonly ApplicationDbContext _context;
-        // Logger para registrar errores y trazas.
         private readonly ILogger<GETClaseDeportivaParaInscribirse> _logger;
 
-        // Constructor: EF Core y el logger se inyectan automaticamente desde Program.cs.
+        // 2. CONSTRUCTOR
+        // el programa le pasa solo la base de datos y el logger
         public GETClaseDeportivaParaInscribirse(ApplicationDbContext context, ILogger<GETClaseDeportivaParaInscribirse> logger)
         {
             _context = context;
             _logger = logger;
         }
 
-        // =============================================================
-        // SELECT  -  GET catalogo de clases deportivas disponibles
-        // =============================================================
-
-        // Devuelve el catalogo de clases deportivas disponibles (con plazas > 0), con filtros opcionales.
+        // 3. GET DE LAS CLASES PARA INSCRIBIRSE (select y FA1)
+        // devuelve las clases que tienen plazas libres y se pueden filtrar por nombre,
+        // tipo de deporte y fechas. si un filtro viene vacio no se filtra por el
         [HttpGet]
         [Route("[action]")]
         [ProducesResponseType(typeof(IList<ClaseDeportivaParaInscribirseDTO>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
         public async Task<ActionResult> GetClasesDeportivasParaInscribirse(
-            string? filtroNombre,        // Filtra por descripcion de la clase (busqueda parcial con Contains)
-            string? filtroTipoDeporte,   // Filtra por nombre exacto del tipo de deporte
-            DateTime? fromDate,          // Solo clases a partir de esta fecha
-            DateTime? toDate)            // Solo clases hasta esta fecha
+            string? filtroNombre,
+            string? filtroTipoDeporte,
+            DateTime? fromDate,
+            DateTime? toDate)
         {
-            // Validacion: si se indican ambas fechas, fromDate debe ser anterior a toDate.
+            // si la fecha desde es despues de la fecha hasta da error 400
             if (fromDate != null && toDate != null && fromDate.Value > toDate.Value)
             {
                 ModelState.AddModelError("fromDate", "fromDate must be earlier than toDate");
@@ -52,8 +52,8 @@ namespace AppForSEII.API.Controllers
                 return BadRequest(new ValidationProblemDetails(ModelState));
             }
 
-            // Construccion dinamica de la consulta con Include para traer el TipoDeporte relacionado.
-            // Cada filtro solo se aplica si su valor no es null.
+            // busco las clases con su tipo de deporte aplicando los filtros que vengan,
+            // solo las que tienen alguna plaza libre y ordenadas por la descripcion
             var query = _context.ClasesDeportivas
                 .Include(c => c.TipoDeporte)
                 .Where(c => 
@@ -61,11 +61,11 @@ namespace AppForSEII.API.Controllers
                     && (filtroTipoDeporte == null || c.TipoDeporte.Nombre.Equals(filtroTipoDeporte))
                     && (fromDate == null || c.FechaHora.Date >= fromDate.Value.Date)
                     && (toDate == null || c.FechaHora.Date <= toDate.Value.Date)
-                    && (c.PlazasDisponibles > 0)  // Solo se muestran clases con plazas disponibles
+                    && (c.PlazasDisponibles > 0)
                 )
-                .OrderBy(c => c.Descripcion);  // Resultado ordenado alfabeticamente
+                .OrderBy(c => c.Descripcion);
 
-            // Proyeccion: se seleccionan solo los campos necesarios para el DTO (no toda la entidad).
+            // paso cada clase al DTO que se le manda a la web
             var selectClasses = await query
                 .Select(c => new ClaseDeportivaParaInscribirseDTO(
                     c.Id,
@@ -83,25 +83,21 @@ namespace AppForSEII.API.Controllers
             return Ok(selectClasses);
         }
 
-        // =============================================================
-        // GET DETAIL  -  Detalle de una inscripcion existente
-        // =============================================================
-
-        // Devuelve el detalle completo de una inscripcion concreta, incluyendo sus clases inscritas.
+        // 4. GET DEL DETALLE DE UNA INSCRIPCION (details)
+        // devuelve todos los datos de una inscripcion con sus clases
         [HttpGet]
         [Route("[action]")]
         [ProducesResponseType(typeof(ClaseDeportivaInscripcionDetailDTO), (int)HttpStatusCode.OK)]
         [ProducesResponseType((int)HttpStatusCode.NotFound)]
         public async Task<ActionResult> GetInscripcionClaseDeportiva(int id)
         {
-            // Consulta con Include encadenado para cargar la inscripcion, sus clases inscritas,
-            // la clase deportiva de cada una y el tipo de deporte de cada clase.
+            // busco la inscripcion por su id con sus clases, cada clase con su deporte,
+            // y lo paso todo al DTO del detalle
             var inscription = await _context.Inscripciones
                 .Where(i => i.Id == id)
                 .Include(i => i.ClasesInscritas)
                     .ThenInclude(ci => ci.ClaseDeportiva)
                         .ThenInclude(cd => cd.TipoDeporte)
-                // Proyeccion al DTO de detalle, mapeando tambien cada linea de ClaseInscrita a ClassInscriptionItemDTO.
                 .Select(i => new ClaseDeportivaInscripcionDetailDTO(
                     i.Id,
                     i.FechaInscripcion,
@@ -110,7 +106,7 @@ namespace AppForSEII.API.Controllers
                     i.DNI,
                     i.Telefono,
                     i.DatosPago,
-                    (MetodoPagoTypes)i.MetodoPago,  // Cast del enum de dominio al enum del shared DTO
+                    (MetodoPagoTypes)i.MetodoPago,
                     i.PrecioTotal,
                     i.ClasesInscritas.Select(ci => new ClassInscriptionItemDTO(
                         ci.ClaseDeportiva.Id,
@@ -124,7 +120,7 @@ namespace AppForSEII.API.Controllers
                 ))
                 .FirstOrDefaultAsync();
 
-            // Si no existe ninguna inscripcion con ese Id, devuelve 404.
+            // si no existe esa inscripcion devuelvo 404
             if (inscription == null)
             {
                 _logger.LogError($"Error: Inscripcion con id {id} no existe");
@@ -134,79 +130,76 @@ namespace AppForSEII.API.Controllers
             return Ok(inscription);
         }
 
-        // =============================================================
-        // POST  -  Crear una nueva inscripcion a clase(s) deportiva(s)
-        // =============================================================
-
-        // Crea una nueva inscripcion a una o varias clases deportivas.
+        // 5. POST PARA CREAR LA INSCRIPCION (create)
+        // comprueba los datos, guarda la inscripcion, quita las plazas que se han cojido
+        // y devuelve el detalle de lo que se ha guardado
         [HttpPost]
         [Route("[action]")]
         [ProducesResponseType(typeof(ClaseDeportivaInscripcionDetailDTO), (int)HttpStatusCode.Created)]
         [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
         public async Task<ActionResult> CreateInscripcionClaseDeportiva(ClaseDeportivaInscripcionForCreateDTO inscripcionForCreate)
         {
-            // Validacion: debe incluirse al menos una clase deportiva en la inscripcion.
+            // tiene que haber por lo menos una clase
             if (inscripcionForCreate.ClasesInscritas == null || inscripcionForCreate.ClasesInscritas.Count == 0)
             {
                 ModelState.AddModelError("ClasesInscritas", "Error! Debes incluir al menos una clase deportiva para inscribirte");
                 return BadRequest(new ValidationProblemDetails(ModelState));
             }
 
-            // Busca el usuario por UserName o por DNI para vincularlo a la inscripcion.
+            // busco el usuario por su nombre de usuario o por su dni
             var user = await _context.Users
                 .OfType<ApplicationUser>()
                 .FirstOrDefaultAsync(u => u.UserName == inscripcionForCreate.NombreUsuario || u.DNI == inscripcionForCreate.Dni);
 
-            // Si el usuario no existe, se registra el error (pero NO se devuelve aun — se acumulan los errores).
+            // si no esta lo apunto como error pero sigo, asi salen todos los errores juntos
             if (user == null)
             {
                 ModelState.AddModelError("NombreUsuario", "Error! El nombre de usuario no esta registrado");
             }
 
-            // Obtiene de BD todas las clases deportivas solicitadas en una sola consulta (evita N+1 queries).
+            // cojo de la base de datos todas las clases que ha elegido de una vez
             var claseIds = inscripcionForCreate.ClasesInscritas.Select(ci => ci.ClaseDeportivaId).ToList();
             var classes = await _context.ClasesDeportivas
                 .Include(c => c.TipoDeporte)
                 .Where(c => claseIds.Contains(c.Id))
                 .ToListAsync();
 
-            // Crea el objeto Inscripcion con los datos del DTO. PrecioTotal empieza en 0 y se acumula.
+            // creo la inscripcion con los datos que llegan, el precio total empieza en 0
             var inscription = new Inscripcion(
                 inscripcionForCreate.NombreUsuario,
                 inscripcionForCreate.ApellidosUsuario,
                 inscripcionForCreate.Dni,
                 inscripcionForCreate.Telefono,
                 DateTime.Now,
-                (MetodoPago)(int)inscripcionForCreate.MetodoPago,  // Cast del enum shared al enum de dominio
-                0,  // PrecioTotal se calculara a continuacion
+                (MetodoPago)(int)inscripcionForCreate.MetodoPago,
+                0,
                 inscripcionForCreate.DatosPago
             );
 
-            // Si se encontro el usuario, se vincula como Cliente de la inscripcion (FK de navegacion).
+            // si el usuario existe lo enlazo con la inscripcion
             if (user != null)
             {
                 inscription.Cliente = user;
             }
 
+            // ahora voy clase por clase: si no existe o no tiene plazas suficientes es un error,
+            // y si esta bien la añado, le quito las plazas y sumo su precio al total
             inscription.ClasesInscritas = new List<ClaseInscrita>();
             decimal totalPrice = 0;
 
-            // Procesa cada clase solicitada: valida disponibilidad, crea la ClaseInscrita y descuenta plazas.
             foreach (var item in inscripcionForCreate.ClasesInscritas)
             {
                 var sportClass = classes.FirstOrDefault(c => c.Id == item.ClaseDeportivaId);
 
-                // Si la clase no existe en BD o no tiene suficientes plazas, se agrega un error de validacion.
                 if (sportClass == null || sportClass.PlazasDisponibles < item.PlazasReservadas)
                 {
                     ModelState.AddModelError("ClasesInscritas", $"Error! La clase deportiva '{item.ClaseDeportivaId}' no esta disponible para inscribirse");
                 }
                 else
                 {
-                    // Calcula el precio de esta linea: precio unitario x plazas reservadas.
+                    // el precio de esta clase es lo que vale una plaza por las plazas que coje
                     decimal itemTotal = sportClass.PrecioUnitario * item.PlazasReservadas;
                     
-                    // Crea la entidad ClaseInscrita (la tabla intermedia entre Inscripcion y ClaseDeportiva).
                     inscription.ClasesInscritas.Add(new ClaseInscrita(
                         sportClass.Id, 
                         inscription.Id, 
@@ -215,27 +208,26 @@ namespace AppForSEII.API.Controllers
                         item.Observaciones
                     ));
 
-                    // Descuenta las plazas reservadas de las disponibles en la clase.
+                    // le quito las plazas a la clase y sumo el precio al total
                     sportClass.PlazasDisponibles -= item.PlazasReservadas;
-                    // Acumula el precio total de la inscripcion.
                     totalPrice += itemTotal;
                 }
             }
 
-            // Asigna el precio total calculado a la inscripcion.
+            // pongo el precio total que ha salido
             inscription.PrecioTotal = totalPrice;
 
-            // Si hay algun error acumulado (usuario no existe, clase no disponible...), devuelve 400.
+            // si ha habido algun error no guardo nada y devuelvo 400 con los errores
             if (ModelState.ErrorCount > 0)
             {
                 return BadRequest(new ValidationProblemDetails(ModelState));
             }
 
-            // Persiste la inscripcion (y sus ClasesInscritas en cascada) en la BD.
+            // guardo la inscripcion (y con ella sus clases inscritas)
             _context.Add(inscription);
             await _context.SaveChangesAsync();
 
-            // Construye el DTO de detalle para devolverlo en la respuesta 201 Created.
+            // preparo el detalle de lo que se ha guardado para devolverlo
             var resultDetail = new ClaseDeportivaInscripcionDetailDTO(
                 inscription.Id,
                 inscription.FechaInscripcion,
@@ -260,7 +252,7 @@ namespace AppForSEII.API.Controllers
                 }).ToList()
             );
 
-            // Devuelve 201 Created con la cabecera Location apuntando al GET detail de la inscripcion creada.
+            // devuelvo 201 con el detalle
             return CreatedAtAction(nameof(GetInscripcionClaseDeportiva), new { id = inscription.Id }, resultDetail);
         }
     }

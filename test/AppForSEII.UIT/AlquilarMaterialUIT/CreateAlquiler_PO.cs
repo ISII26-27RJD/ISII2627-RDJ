@@ -25,18 +25,30 @@ namespace AppForSEII.UIT.AlquilarMaterialUIT
         private IWebElement _metodoPago() => _driver.FindElement(By.Id("MetodoPago"));
 
 
-        public void rellenarAlquiler(string nombre, string apellido, string dni, string telefono,DateTime fecha, string metodoPago)
+        public void rellenarAlquiler(string nombre, string apellido, string dni, string telefono,string fecha, string metodoPago)
         {
             WaitForBeingVisible(_nombreCliente);
-            
+            _nombreClienteIW().Clear();
             _nombreClienteIW().SendKeys(nombre);
+
+            _apellidoCliente().Clear();
             _apellidoCliente().SendKeys(apellido);
+
+            _DNI().Clear();
             _DNI().SendKeys(dni);
+
+            _Telefono().Clear();
             _Telefono().SendKeys(telefono);
-            _Fecha().SendKeys(fecha.ToString("dd/MM/yyyy"));
+
+            _Fecha().Clear();
+            _Fecha().SendKeys(fecha);
 
             SelectElement select = new SelectElement(_metodoPago());
             select.SelectByText(metodoPago);
+
+            Console.WriteLine("Nombre: " + _nombreClienteIW().GetAttribute("value"));
+            Console.WriteLine("Apellido: " + _apellidoCliente().GetAttribute("value"));
+            Console.WriteLine("DNI: " + _DNI().GetAttribute("value"));
 
         }
 

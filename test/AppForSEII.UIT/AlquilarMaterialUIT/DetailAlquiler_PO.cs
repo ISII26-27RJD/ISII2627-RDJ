@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using AppForSEII.UIT.Shared;
 
-namespace AppForSEII2526.UIT.CompraBono_UIT
+namespace AppForSEII.UIT.AlquilarMaterialUIT
 {
     public class DetailAlquiler_PO : PageObject
     {
@@ -13,7 +13,7 @@ namespace AppForSEII2526.UIT.CompraBono_UIT
         {
         }
 
-        public bool CheckAlquilerDetail(string nombreCliente, string apellidoCliente, DateTime fecha, string metodoPago, string precioTotal)
+        public bool CheckAlquilerDetail(string nombreCliente, string apellidoCliente, string fecha, string metodoPago, string precioTotal)
         {
             WaitForBeingVisible(By.Id("PrecioTotal"));
             bool result = true;
@@ -21,10 +21,7 @@ namespace AppForSEII2526.UIT.CompraBono_UIT
             result = result && _driver.FindElement(By.Id("Usuario")).Text.Contains(apellidoCliente);
             result = result && _driver.FindElement(By.Id("MetodoPago")).Text.Contains(metodoPago);
             result = result && _driver.FindElement(By.Id("PrecioTotal")).Text.Contains(precioTotal);
-            
-
-            var actualFecha = DateTime.Parse(_driver.FindElement(By.Id("FechaCompra")).Text);
-            result = result && actualFecha.Date == fecha.Date;
+            result = result && _driver.FindElement(By.Id("FechaCompra")).Text.Contains(fecha);
 
             return result;
         }

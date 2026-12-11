@@ -125,5 +125,17 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             WaitForBeingVisible(_totalPriceBy);
             return _driver.FindElement(_totalPriceBy).Text.Contains(expectedPrice);
         }
+
+        public string GetValidationError()
+        {
+            WaitForBeingVisible(_validationErrorBy);
+            return _driver.FindElement(_validationErrorBy).Text;
+        }
+
+        public string GetMessageError()
+        {
+            WaitForBeingVisible(_messageErrorBy);
+            return _driver.FindElement(_messageErrorBy).Text;
+        }
     }//De la clase
 }//DEl namespace

@@ -82,7 +82,7 @@ namespace AppForSEII.UIT.UC_ReservarPistas
                 return driver.Url.Contains("/rentals/listpistasparareservar");
             });
         }
-
+        //Cambia temporalmente [Fact(Skip = "...")] por [Fact] cuando dejes pistas sin stock.
         [Fact(Skip = "Ejecutar primero dbo.Pistas.Stock0.sql para dejar todas las pistas sin stock")]
         [Trait("LevelTesting", "Funcional Testing")]
         public void UC1_6_AF0_NoPistasDisponibles()
@@ -181,6 +181,97 @@ namespace AppForSEII.UIT.UC_ReservarPistas
                 "El botón 'Hacer reserva' debería estar desactivado cuando el carrito está vacío.");
             Assert.True(_listPistasPO.CheckTotalPrice("0,00 €"));
         } 
+
+        //DE POST (Cubre escenarios 11, 13, 14 y 15)
+
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_11_AF3_ModificarCarritoEnPaso5()
+        {
+            // Arrange
+            var createPistasPO = new CreatePistasReserva_PO(_driver, _output);
+            var expectedItems = new List<string[]>
+            {
+                // Orden super importante en TableOfReservaItems: Nombre, Deporte, Nº personas, Precio
+                new string[] { pista2Nombre, pista2Deporte, pista2Aforo, pista2Precio }
+            };
+
+            // Act
+            InitialStepsForReservarPistas_UIT();
+            _listPistasPO.SelectPistas(new List<string> { pista1Nombre, pista2Nombre });
+            _listPistasPO.PressHacerReserva();
+            createPistasPO.RemovePista(pista1Nombre);
+
+            // Assert
+            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+            Assert.True(wait.Until(_ => createPistasPO.CheckListOfReservaItems(expectedItems)),
+                "La tabla de CREATE debería mostrar únicamente la pista restante.");
+            Assert.True(wait.Until(_ => createPistasPO.CheckTotalPrice(pista2Precio)),
+                "El precio total en CREATE no se ha recalculado tras eliminar la pista.");
+        }
+
+        public static IEnumerable<object[]> TestCasesFor_UC1_13_14_AF5_ErroresDatosPago()
+        {
+            return new List<object[]>
+            {
+                new object[] { "Bizum", "", "The DatosPago field is required." },
+                new object[] { "Tarjeta de crédito/débito", new string('1', 101), "The field DatosPago must be a string with a maximum length of 100." }
+            };
+        }
+
+        [Theory]
+        [MemberData(nameof(TestCasesFor_UC1_13_14_AF5_ErroresDatosPago))]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_13_14_AF5_ErroresDatosObligatorios(
+            string paymentMethod, string datosPago, string expectedError)
+        {
+            // Arrange
+            var createPistasPO = new CreatePistasReserva_PO(_driver, _output);
+
+            // Act
+            InitialStepsForReservarPistas_UIT();
+            _listPistasPO.SelectPistas(new List<string> { pista1Nombre });
+            _listPistasPO.PressHacerReserva();
+            createPistasPO.FillInPaymentInfo(paymentMethod, datosPago);
+            createPistasPO.PressFinalizar();
+
+            // Assert
+            Assert.Equal(expectedError, createPistasPO.GetValidationError(),
+                ignoreCase: true, ignoreLineEndingDifferences: true);
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_15_AF6_ModificarPistasConservandoDatos()
+        {
+            // Arrange
+            var createPistasPO = new CreatePistasReserva_PO(_driver, _output);
+            const string datosPagoIntroducidos = "666555444";
+            const string obsIntroducida = "Traer bolas";
+            var expectedItems = new List<string[]>
+            {
+                new string[] { pista2Nombre, pista2Deporte, pista2Aforo, pista2Precio }
+            };
+
+            // Act
+            InitialStepsForReservarPistas_UIT();
+            _listPistasPO.SelectPistas(new List<string> { pista1Nombre, pista2Nombre });
+            _listPistasPO.PressHacerReserva();
+
+            createPistasPO.FillInPaymentInfo("Bizum", datosPagoIntroducidos);
+            createPistasPO.FillInObservaciones(pista2Nombre, obsIntroducida);
+
+            // Volvemos al SELECT, quitamos pista1 y regresamos a CREATE
+            createPistasPO.PressModifyPistas();
+            _listPistasPO.RemovePistaFromCart(pista1Nombre);
+            _listPistasPO.PressHacerReserva();
+
+            // Assert: solo queda pista2 y los datos introducidos de antes siguen intactos
+            Assert.True(createPistasPO.CheckListOfReservaItems(expectedItems));
+            Assert.True(createPistasPO.CheckTotalPrice(pista2Precio));
+            Assert.Equal(datosPagoIntroducidos, createPistasPO.GetDatosPagoValue());
+            Assert.Equal(obsIntroducida, createPistasPO.GetObservacionesValue(pista2Nombre));
+        }
 
     }//De la clase
 }//DEl namespace

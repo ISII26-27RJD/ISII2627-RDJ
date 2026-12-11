@@ -1,0 +1,234 @@
+@page "/inscribircompeticion/select"
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@implements IDisposable
+
+@inject AppForSEIIAPIClient ApiService
+@inject InscripcionCompeticionStateContainer StateContainer
+@inject NavigationManager Navigation
+@inject ILogger<SelectCompeticion> Logger
+
+<PageTitle>Inscribirse a competiciones</PageTitle>
+
+<div class="container-fluid">
+    <h3>Inscribirse a competiciones</h3>
+
+    <div class="row mb-3 g-2 align-items-end">
+        <div class="col-md-4">
+            <label for="filterSportType" class="form-label">Tipo de deporte</label>
+            <input id="filterSportType"
+                   class="form-control"
+                   @bind="sportTypeFilter"
+                   placeholder="Ej: Running" />
+        </div>
+        <div class="col-md-4">
+            <label for="filterLocation" class="form-label">Lugar</label>
+            <input id="filterLocation"
+                   class="form-control"
+                   @bind="locationFilter"
+                   placeholder="Ej: Albacete" />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="button"
+                    class="btn btn-primary"
+                    id="searchCompetitions"
+                    @onclick="SearchCompetitions">
+                Buscar
+            </button>
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    id="clearCompetitionFilters"
+                    @onclick="ClearFilters">
+                Limpiar filtros
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            @if (isLoading)
+            {
+                <p><em>Cargando competiciones disponibles...</em></p>
+            }
+            else if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger" role="alert" id="CompetitionSearchError">
+                    @errorMessage
+                </div>
+            }
+            else if (!competitions.Any())
+            {
+                <div class="alert alert-warning" role="alert" id="NoCompetitionsWarning">
+                    No hay competiciones con plazas disponibles que coincidan con los filtros.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="TablaCompeticiones">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Tipo de deporte</th>
+                                <th>Fecha</th>
+                                <th>Lugar</th>
+                                <th>Precio</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var competition in competitions)
+                            {
+                                <tr id="CompetitionData_@competition.Id">
+                                    <td>@competition.Name</td>
+                                    <td>@competition.SportType</td>
+                                    <td>@competition.Date.ToString("dd/MM/yyyy")</td>
+                                    <td>@competition.Location</td>
+                                    <td>@competition.Price.ToString("0.00") €</td>
+                                    <td>
+                                        <button type="button"
+                                                class="btn btn-outline-primary btn-sm"
+                                                id="addCompetition_@competition.Id"
+                                                disabled="@IsSelected(competition.Id)"
+                                                @onclick="() => AddCompetition(competition)">
+                                            @(IsSelected(competition.Id) ? "Añadida" : "Añadir")
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card" id="CompetitionCart">
+                <div class="card-body">
+                    <h5 class="card-title">Carrito de competiciones</h5>
+
+                    @if (StateContainer.SelectedCompetitions.Count == 0)
+                    {
+                        <p class="text-muted" id="EmptyCompetitionCart">
+                            No has seleccionado ninguna competición.
+                        </p>
+                    }
+                    else
+                    {
+                        @foreach (var competition in StateContainer.SelectedCompetitions)
+                        {
+                            <div class="d-flex justify-content-between align-items-center mb-2"
+                                 id="SelectedCompetition_@competition.Id">
+                                <div>
+                                    <strong>@competition.Name</strong>
+                                    <div class="small text-muted">
+                                        @competition.SportType, @competition.Date.ToString("dd/MM/yyyy"), @competition.Location
+                                    </div>
+                                    <span>@competition.Price.ToString("0.00") €</span>
+                                </div>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        id="removeCompetition_@competition.Id"
+                                        @onclick="() => RemoveCompetition(competition.Id)">
+                                    Quitar
+                                </button>
+                            </div>
+                        }
+                    }
+
+                    <hr />
+                    <p id="TotalPrice">
+                        <strong>Precio total:</strong> @StateContainer.TotalPrice.ToString("0.00") €
+                    </p>
+                    <button type="button"
+                            class="btn btn-primary w-100"
+                            id="continueRegistration"
+                            disabled="@(StateContainer.SelectedCompetitions.Count == 0)"
+                            @onclick="ContinueToRegistration">
+                        Inscribirse
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ICollection<CompeticionParaInscribirseDTO> competitions = new List<CompeticionParaInscribirseDTO>();
+    private string? sportTypeFilter;
+    private string? locationFilter;
+    private string? errorMessage;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        StateContainer.OnChange += HandleStateChanged;
+        await SearchCompetitions();
+    }
+
+    private async Task SearchCompetitions()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            // los filtros son opcionales para la API
+            competitions = await ApiService.GetCompetitionsForRegistrationAsync(
+                null!,
+                NormalizeFilter(sportTypeFilter)!,
+                NormalizeFilter(locationFilter)!);
+        }
+        catch (ApiException ex)
+        {
+            Logger.LogError(ex, "Error al buscar competiciones disponibles");
+            competitions = new List<CompeticionParaInscribirseDTO>();
+            errorMessage = "No se pudieron cargar las competiciones disponibles.";
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogError(ex, "No se pudo conectar con la API de competiciones");
+            competitions = new List<CompeticionParaInscribirseDTO>();
+            errorMessage = "No se pudo conectar con el servicio de competiciones.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task ClearFilters()
+    {
+        sportTypeFilter = null;
+        locationFilter = null;
+        await SearchCompetitions();
+    }
+
+    private static string? NormalizeFilter(string? filter) =>
+        string.IsNullOrWhiteSpace(filter) ? null : filter.Trim();
+
+    private bool IsSelected(int competitionId) =>
+        StateContainer.SelectedCompetitions.Any(selected => selected.Id == competitionId);
+
+    private void AddCompetition(CompeticionParaInscribirseDTO competition) =>
+        StateContainer.AddCompetition(competition);
+
+    private void RemoveCompetition(int competitionId) =>
+        StateContainer.RemoveCompetition(competitionId);
+
+    private void ContinueToRegistration()
+    {
+        if (StateContainer.SelectedCompetitions.Count == 0)
+            return;
+
+        Navigation.NavigateTo("/inscribircompeticion/crear");
+    }
+
+    private void HandleStateChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        StateContainer.OnChange -= HandleStateChanged;
+    }
+}

@@ -1,0 +1,163 @@
+@page "/inscribirsecompeticion/createinscripcion"
+@using AppForSEII.Web.API
+@using AppForSEII.Web.Components.Layout.Shared
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+@inject AppForSEIIAPIClient apiservice
+@inject InscripcionCompeticionStateContainer inscripcionState
+@inject NavigationManager navigation
+@inject ILogger<CreateInscripcionCompeticion> logger
+
+<PageTitle>Inscribirse a competiciones</PageTitle>
+<h3>Resumen de la inscripción</h3>
+
+<EditForm Model="inscripcion" OnValidSubmit="AbrirDialogo">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="alert alert-danger" id="ValidationError" />
+
+    @if (!string.IsNullOrEmpty(mensajeError))
+    {
+        <div class="alert alert-danger" id="MessageError">@mensajeError</div>
+    }
+
+    <h5>Tus datos</h5>
+    <div class="row g-2">
+        <div class="col-md-6"><div class="form-floating mb-3"><input type="text" class="form-control" id="Nombre" value="@inscripcion.NombreUsuario" readonly /><label>Nombre</label></div></div>
+        <div class="col-md-6"><div class="form-floating mb-3"><input type="text" class="form-control" id="Apellidos" value="@inscripcion.ApellidosUsuario" readonly /><label>Apellidos</label></div></div>
+        <div class="col-md-4"><div class="form-floating mb-3"><input type="text" class="form-control" id="Dni" value="@inscripcion.Dni" readonly /><label>DNI</label></div></div>
+        <div class="col-md-4"><div class="form-floating mb-3"><input type="text" class="form-control" id="Email" value="@email" readonly /><label>Correo electrónico</label></div></div>
+        <div class="col-md-4">
+            <div class="form-floating mb-3">
+                @if (telefonoDelPerfil) { <input type="text" class="form-control" id="Telefono" value="@inscripcion.Telefono" readonly /> }
+                else { <InputText @bind-Value="inscripcion.Telefono" class="form-control" id="Telefono" /> }
+                <label>Teléfono</label>
+            </div>
+        </div>
+    </div>
+
+    <h5>Datos del pago</h5>
+    <div class="row g-2">
+        <div class="col-md-4">
+            <div class="form-floating mb-3">
+                <InputSelect class="form-select" @bind-Value="inscripcion.MetodoPago" id="MetodoPago">
+                    <option value="@MetodoPagoTypes2.Bizum">Bizum</option>
+                    <option value="@MetodoPagoTypes2.Efectivo">Efectivo</option>
+                    <option value="@MetodoPagoTypes2.TarjetaCreditoDebito">Tarjeta de crédito/débito</option>
+                    <option value="@MetodoPagoTypes2.Transferencia">Transferencia</option>
+                    <option value="@MetodoPagoTypes2.Metalico">Metálico</option>
+                </InputSelect>
+                <label>Método de pago</label>
+            </div>
+        </div>
+        <div class="col-md-5"><div class="form-floating mb-3"><InputText @bind-Value="inscripcion.DatosPago" class="form-control" id="DatosPago" /><label>Datos del pago</label></div></div>
+        <div class="col-md-3 mb-3"><button class="btn btn-primary w-100" type="submit" id="Submit" disabled="@(!inscripcion.CompeticionesInscritas.Any())">Guardar</button></div>
+    </div>
+</EditForm>
+
+<h4>Competiciones seleccionadas</h4>
+<p><strong>Precio total:</strong> <span id="TotalPrice">@inscripcionState.PrecioTotal.ToString("0.00") €</span>
+    <button type="button" class="btn btn-outline-primary ms-2" id="ModificarCompeticiones" @onclick="ModificarCompeticiones">Modificar competiciones</button></p>
+
+@if (!inscripcion.CompeticionesInscritas.Any())
+{
+    <div class="alert alert-warning" id="EmptyCartWarning">No tienes ninguna competición seleccionada.</div>
+}
+else
+{
+    <table class="table table-hover" id="TablaCompeticionesInscritas">
+        <thead><tr><th>Competición</th><th>Deporte</th><th>Fecha</th><th>Lugar</th><th>Precio</th><th>Problemas físicos (opcional)</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var item in inscripcion.CompeticionesInscritas.ToList())
+            {
+                var competicion = inscripcionState.CompeticionesSeleccionadas.FirstOrDefault(c => c.Id == item.CompeticionId);
+                <tr id="CompeticionData_@item.CompeticionId">
+                    <td>@competicion?.Name</td><td>@competicion?.SportType</td><td>@competicion?.Date.ToString("dd/MM/yyyy")</td><td>@competicion?.Location</td>
+                    <td>@competicion?.Price.ToString("0.00") €</td>
+                    <td><input type="text" class="form-control" id="problemasFisicos_@item.CompeticionId" @bind="item.ProblemasFisicos" /></td>
+                    <td><button type="button" class="btn btn-sm btn-outline-danger" id="removeCompeticion_@item.CompeticionId" @onclick="() => inscripcionState.RemoveCompeticion(item)">Quitar</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (dialogoAbierto)
+    {
+        <Dialog Caption="Confirmar inscripción"
+                Message="¿Quieres guardar la inscripción a las competiciones seleccionadas?"
+                OnClose="@CerrarDialogo"
+                Type="Dialog.Category.SaveNot" />
+    }
+}
+
+@code {
+    private CompeticionInscripcionForCreateDTO inscripcion => inscripcionState.Inscripcion;
+    private string email = "";
+    private bool telefonoDelPerfil;
+    private bool dialogoAbierto;
+    private string mensajeError = "";
+
+    [CascadingParameter] private Task<AuthenticationState>? authenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (authenticationState is not null)
+        {
+            var authState = await authenticationState;
+            email = authState.User.Identity?.Name ?? "";
+        }
+        try
+        {
+            var perfil = await apiservice.GetClientePerfilAsync(email);
+            inscripcion.NombreUsuario = perfil.Nombre;
+            inscripcion.ApellidosUsuario = perfil.Apellidos;
+            inscripcion.Dni = perfil.Dni;
+            email = string.IsNullOrWhiteSpace(perfil.Email) ? email : perfil.Email;
+            if (!string.IsNullOrWhiteSpace(perfil.Telefono))
+            {
+                inscripcion.Telefono = perfil.Telefono;
+                telefonoDelPerfil = true;
+            }
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "Error al cargar el perfil");
+            mensajeError = "No se han podido cargar los datos de tu perfil.";
+        }
+    }
+
+    private void AbrirDialogo()
+    {
+        mensajeError = "";
+        if (!inscripcion.CompeticionesInscritas.Any()) { mensajeError = "Tienes que elegir al menos una competición."; return; }
+        if (string.IsNullOrWhiteSpace(inscripcion.DatosPago)) { mensajeError = "Tienes que poner los datos del pago."; return; }
+        if (string.IsNullOrWhiteSpace(inscripcion.Telefono)) { mensajeError = "Tienes que poner un teléfono."; return; }
+        dialogoAbierto = true;
+    }
+
+    private void ModificarCompeticiones() => navigation.NavigateTo("/inscribirsecompeticion/selectcompeticiones");
+
+    private async Task CerrarDialogo(bool isOk)
+    {
+        dialogoAbierto = false;
+        if (!isOk || !inscripcion.CompeticionesInscritas.Any()) return;
+        try
+        {
+            var creada = await apiservice.CreateCompeticionInscripcionAsync(inscripcion);
+            inscripcionState.InscripcionProcessed();
+            navigation.NavigateTo($"/inscribirsecompeticion/detailinscripcion?InscripcionId={creada.Id}");
+        }
+        catch (ApiException<ValidationProblemDetails> ex)
+        {
+            logger.LogError(ex, "Error de validación al crear la inscripción");
+            mensajeError = ex.Result?.Errors?.Any() == true
+                ? string.Join(" ", ex.Result.Errors.Values.SelectMany(v => v))
+                : "Hay algún dato que no está bien.";
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "Error de la API al crear la inscripción");
+            mensajeError = "No se ha podido guardar la inscripción.";
+        }
+    }
+}

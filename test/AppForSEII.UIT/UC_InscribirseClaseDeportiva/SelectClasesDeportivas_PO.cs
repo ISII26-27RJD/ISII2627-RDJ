@@ -2,9 +2,19 @@ using AppForSEII.UIT.Shared;
 
 namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 {
+    // ======================================================================
+    // QUE ES ESTO: el "page object" de la pantalla del SELECT
+    // un page object es una clase que sabe manejar UNA pagina de la web:
+    // donde esta cada boton/campo y que hay que hacer para usarlos.
+    // asi los tests no tienen que saber nada de ids ni de html, solo llaman
+    // a metodos como BuscarClases() o AñadirClase() y ya
+    // ======================================================================
     //page object de la pagina del select (la lista de clases con los filtros y el carrito)
     public class SelectClasesDeportivas_PO : PageObject
     {
+        // ----- PARTE 1: DONDE ESTA CADA COSA EN LA PAGINA -----
+        // cada By es como una "direccion" para encontrar un elemento.
+        // el texto de dentro del By.Id es el id="..." que le puse en el .razor
         //los ids que tienen las cosas en SelectClasesDeportivas.razor
         private By _inputMonitor = By.Id("inputMonitor");
         private By _inputTipoDeporte = By.Id("inputTipoDeporte");
@@ -19,10 +29,13 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         private By _botonQuitarTodas = By.Id("clearCart");
         private By _botonInscribirse = By.Id("inscribirseButton");
 
+        // ----- PARTE 2: CONSTRUCTOR -----
+        // solo le pasa el navegador (driver) y la salida de errores a la clase padre
         public SelectClasesDeportivas_PO(IWebDriver driver, ITestOutputHelper output) : base(driver, output)
         {
         }
 
+        // ----- PARTE 3: ESPERAR A QUE CARGE -----
         //espera a que la pagina este cargada del todo (el carrito sale siempre)
         public void EsperarPagina()
         {
@@ -31,6 +44,8 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Thread.Sleep(1500);
         }
 
+        // ----- PARTE 4: LOS FILTROS (flujo alternativo FA1) -----
+        // escribe monitor, deporte y fechas y pulsa el boton de buscar
         //rellena los filtros y le da a buscar, si algo es null no lo toca
         public void BuscarClases(string? monitor, string? tipoDeporte, DateTime? desde, DateTime? hasta)
         {
@@ -55,6 +70,9 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Thread.Sleep(1000);
         }
 
+        // ----- PARTE 5: COMPROBAR LO QUE SALE EN PANTALLA -----
+        // estos metodos no hacen nada, solo miran y devuelven true/false o un texto
+        // para que el test pueda hacer el Assert
         //mira que las filas de la tabla empiezen como le digo
         public bool ComprobarTablaClases(List<string[]> filasEsperadas)
         {
@@ -79,6 +97,8 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             });
         }
 
+        // ----- PARTE 6: EL CARRITO (añadir y quitar clases) -----
+        // este es un metodo de ayuda privado, lo usan los de abajo
         //busca la fila de la tabla que tiene esa descripcion
         private IWebElement FilaDeClase(string descripcion)
         {
@@ -134,6 +154,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             return Reintentar.Hacer(() => _driver.FindElement(_carrito).Text.Contains(descripcion));
         }
 
+        // ----- PARTE 7: EL BOTON DE INSCRIBIRSE (FA3 y pasar al create) -----
         public bool BotonInscribirseActivo()
         {
             return Reintentar.Hacer(() => _driver.FindElement(_botonInscribirse).Enabled);

@@ -48,5 +48,22 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             result = result && _driver.FindElement(_clienteTelefonoBy).GetAttribute("value") == telefono;
             return result;
         }
+
+        public void FillInPaymentInfo(string paymentMethodText, string datosPago)
+        {
+            WaitForBeingVisible(_datosPagoBy);
+
+            SelectElement selectElement = new SelectElement(_driver.FindElement(_paymentMethodBy));
+            selectElement.SelectByText(paymentMethodText);
+
+            var datosPagoInput = _driver.FindElement(_datosPagoBy);
+            datosPagoInput.Clear();
+            if (!string.IsNullOrEmpty(datosPago))
+            {
+                datosPagoInput.SendKeys(datosPago);
+            }
+            // Tab dispara el evento onchange para que Blazor actualice el StateContainer
+            datosPagoInput.SendKeys(Keys.Tab);
+        }
     }//De la clase
 }//DEl namespace

@@ -249,5 +249,38 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             Assert.Contains("100", validationError);
         }
 
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_15_AF6_ModificarPistasConservandoDatos()
+        {
+            // Arrange
+            var createPistasPO = new CreatePistasReserva_PO(_driver, _output);
+            const string datosPagoIntroducidos = "666555444";
+            const string obsIntroducida = "Traer bolas";
+            var expectedItems = new List<string[]>
+            {
+                new string[] { pista2Nombre, pista2Deporte, pista2Aforo, pista2Precio }
+            };
+
+            // Act
+            InitialStepsForReservarPistas_UIT();
+            _listPistasPO.SelectPistas(new List<string> { pista1Nombre, pista2Nombre });
+            _listPistasPO.PressHacerReserva();
+
+            createPistasPO.FillInPaymentInfo("Bizum", datosPagoIntroducidos);
+            createPistasPO.FillInObservaciones(pista2Nombre, obsIntroducida);
+
+            // Volvemos al SELECT, quitamos pista1 y regresamos a CREATE
+            createPistasPO.PressModifyPistas();
+            _listPistasPO.RemovePistaFromCart(pista1Nombre);
+            _listPistasPO.PressHacerReserva();
+
+            // Assert: solo queda pista2 y los datos introducidos de antes siguen intactos
+            Assert.True(createPistasPO.CheckListOfReservaItems(expectedItems));
+            Assert.True(createPistasPO.CheckTotalPrice(pista2Precio));
+            Assert.Equal(datosPagoIntroducidos, createPistasPO.GetDatosPagoValue());
+            Assert.Equal(obsIntroducida, createPistasPO.GetObservacionesValue(pista2Nombre));
+        }
+
     }//De la clase
 }//DEl namespace

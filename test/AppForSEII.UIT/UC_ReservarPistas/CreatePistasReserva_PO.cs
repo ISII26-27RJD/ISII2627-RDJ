@@ -88,5 +88,12 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             WaitForBeingVisible(rowBy);
             return _driver.FindElement(rowBy).FindElement(By.TagName("input")).GetAttribute("value") ?? "";
         }
+
+        public void RemovePista(string nombrePista)
+        {
+            var removeBy = By.Id($"removePista_{nombrePista}");
+            WaitForBeingClickable(removeBy);
+            _driver.FindElement(removeBy).Click();
+        }
     }//De la clase
 }//DEl namespace

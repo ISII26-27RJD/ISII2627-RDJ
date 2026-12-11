@@ -62,5 +62,17 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             return ok;
         }
 
+        public bool CheckListOfPistas(List<string[]> expectedPistas)
+        {
+            // CheckBodyTable inspecciona únicamente <tbody>, por lo que <tfoot> (esto se refiere al precio total) no interfiere
+            return CheckBodyTable(expectedPistas, _tablaPistasReservadasBy);
+        }
+
+        public string GetErrorMessage()
+        {
+            WaitForBeingVisible(_errorsShownBy);
+            return _driver.FindElement(_errorsShownBy).Text;
+        }
+
     }//De la clase
 }//Del namespace

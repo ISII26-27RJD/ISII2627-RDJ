@@ -41,10 +41,17 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             _driver.Navigate().GoToUrl(_URI + "Account/Login");
             var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
             espera.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
-            espera.Until(d => d.FindElements(By.Id("Input.Email")).Any());
-            _driver.FindElement(By.Id("Input.Email")).SendKeys(emailCliente);
-            _driver.FindElement(By.Id("Input.Password")).SendKeys(passwordCliente);
-            _driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+            espera.IgnoreExceptionTypes(typeof(NoSuchElementException));
+            espera.Until(d =>
+            {
+                if (!d.Url.Contains("Account/Login")) return true;
+                d.FindElement(By.Id("Input.Email")).Clear();
+                d.FindElement(By.Id("Input.Email")).SendKeys(emailCliente);
+                d.FindElement(By.Id("Input.Password")).Clear();
+                d.FindElement(By.Id("Input.Password")).SendKeys(passwordCliente);
+                d.FindElement(By.CssSelector("form button[type='submit']")).Click();
+                return true;
+            });
             //espero a salir de la pagina de login
             espera.Until(d => !d.Url.Contains("Account/Login"));
         }
@@ -337,7 +344,6 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         public void UC_CD_Details_InscripcionQueNoExiste_SaleError()
         {
             Login();
-
             _driver.Navigate().GoToUrl(_URI + "inscribirseclasedeportiva/detailinscripcion?InscripcionId=99999");
 
             Assert.True(detailPO.SaleError("No se ha encontrado esa inscripcion"));

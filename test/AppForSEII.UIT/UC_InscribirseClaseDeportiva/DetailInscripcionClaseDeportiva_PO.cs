@@ -46,8 +46,9 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 
         public bool SaleError(string textoEsperado)
         {
-            WaitForBeingVisible(_errores);
-            return _driver.FindElement(_errores).Text.Contains(textoEsperado);
+            var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(15));
+            espera.IgnoreExceptionTypes(typeof(StaleElementReferenceException), typeof(NoSuchElementException));
+            return espera.Until(d => d.FindElement(_errores).Text.Contains(textoEsperado));
         }
     }
 }

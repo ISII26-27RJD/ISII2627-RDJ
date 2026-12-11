@@ -28,7 +28,7 @@ namespace AppForSEII.UIT.UC_ReservarPistas
         private const string pista2Precio = "15,50 €";
 
         //SEECION DE SELECT (Escenarios 6, 7, 8, 9, 10 y 12)
-        //Atención, es de especial necesidad el ejecutar los archivos dbo cuando toquen.
+        //Atención, es de especial necesidad el ejecutar dbo.Pistas.Stock100.sql cuando sea necesario
 
         public UCReservarPistas_UIT(ITestOutputHelper output) : base(output)
         {

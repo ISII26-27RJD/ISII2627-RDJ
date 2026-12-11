@@ -114,5 +114,16 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             WaitForBeingClickable(_cancelModalDialogBy);
             _driver.FindElement(_cancelModalDialogBy).Click();
         }
+
+        public bool CheckListOfReservaItems(List<string[]> expectedItems)
+        {
+            return CheckBodyTable(expectedItems, _tableOfReservaItemsBy);
+        }
+
+        public bool CheckTotalPrice(string expectedPrice)
+        {
+            WaitForBeingVisible(_totalPriceBy);
+            return _driver.FindElement(_totalPriceBy).Text.Contains(expectedPrice);
+        }
     }//De la clase
 }//DEl namespace

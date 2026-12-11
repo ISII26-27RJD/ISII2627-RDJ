@@ -46,10 +46,6 @@ namespace AppForSEII.UIT.AlquilarMaterialUIT
             SelectElement select = new SelectElement(_metodoPago());
             select.SelectByText(metodoPago);
 
-            Console.WriteLine("Nombre: " + _nombreClienteIW().GetAttribute("value"));
-            Console.WriteLine("Apellido: " + _apellidoCliente().GetAttribute("value"));
-            Console.WriteLine("DNI: " + _DNI().GetAttribute("value"));
-
         }
 
         public void botonAlquilar()

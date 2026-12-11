@@ -5,7 +5,6 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
     // el page object de la pantalla del DETAILS
     // es la ultima pagina, la que sale despues de guardar con el resumen
     // de la inscripcion (paso 7 del caso de uso)
-    //page object de la pagina de detalles de la inscripcion
     public class DetailInscripcionClaseDeportiva_PO : PageObject
     {
         // 1. DONDE ESTA CADA COSA EN LA PAGINA

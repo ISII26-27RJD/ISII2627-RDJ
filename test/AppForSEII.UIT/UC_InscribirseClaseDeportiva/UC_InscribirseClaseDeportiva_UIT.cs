@@ -16,7 +16,6 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 
         // 2. DATOS FIJOS QUE USAN TODOS LOS TESTS
         // son los que crea el SeedData de la API, si se cambian alli hay que cambiarlos aqui
-        //usuario cliente que crea el SeedData de la API
         private const string emailCliente = "peter@uclm.es";
         private const string passwordCliente = "OtherPass12$";
 

@@ -5,7 +5,6 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
     // el page object de la pantalla del CREATE
     // es la pagina del resumen donde salen tus datos, rellenas el pago,
     // pones observaciones y le das a guardar
-    //page object de la pagina del create (resumen, datos del usuario, pago y guardar)
     public class CreateInscripcionClaseDeportiva_PO : PageObject
     {
         // 1. DONDE ESTA CADA COSA EN LA PAGINA
@@ -45,7 +44,6 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 
         // 4. LEER LOS DATOS DEL USUARIO (paso 5)
         // como son input desactivados el texto esta en "value", no en .Text
-        //los datos del usuario se sacan del value de los input que estan desactivados
         public string Nombre() => Reintentar.Hacer(() => _driver.FindElement(_nombre).GetAttribute("value") ?? "");
         public string Apellidos() => Reintentar.Hacer(() => _driver.FindElement(_apellidos).GetAttribute("value") ?? "");
         public string Dni() => Reintentar.Hacer(() => _driver.FindElement(_dni).GetAttribute("value") ?? "");

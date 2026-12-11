@@ -88,5 +88,25 @@ namespace AppForSEII.UIT.UC_ReservarPistas
             Assert.True(_listPistasPO.CheckListOfPistas(expectedPistas));
         }
 
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_8_AF1_FiltrarPorFechaValida()
+        {
+            // Arrange
+            var fechaManana = DateTime.Today.AddDays(1);
+            var expectedPistas = new List<string[]>
+            {
+                new string[] { pista1Nombre, pista1Aforo, pista1Deporte, pista1Precio },
+                new string[] { pista2Nombre, pista2Aforo, pista2Deporte, pista2Precio }
+            };
+
+            // Act
+            InitialStepsForReservarPistas_UIT();
+            _listPistasPO.FilterPistas("", fechaManana);
+
+            // Assert
+            Assert.True(_listPistasPO.CheckListOfPistas(expectedPistas));
+        }
+
     }//De la clase
 }//DEl namespace

@@ -21,5 +21,32 @@ namespace AppForSEII.UIT.UC_ReservarPistas
         private readonly By _metodoPagoBy = By.Id("MetodoPago");
         private readonly By _totalPriceBy = By.Id("TotalPrice");
         private readonly By _errorsShownBy = By.Id("ErrorsShown");
+
+        public DetailPistasReserva_PO(IWebDriver driver, ITestOutputHelper output)
+            : base(driver, output)
+        {
+        }
+
+        public bool CheckReservaDetail(
+            string nombre, string apellidos, string dni, string email, string telefono, DateTime fechaReserva, string metodoPagoEsperado, string precioTotal)
+        {
+            // Esperamos a elementos exclusivos de DETAILS (no a TotalPrice, esta también en POST)
+            WaitForBeingVisible(_tablaClienteDatosBy);
+            WaitForBeingVisible(_tablaPistasReservadasBy);
+
+            bool result = true;
+            result = result && CheckField(_clienteNombreBy, nombre, "Nombre");
+            result = result && CheckField(_clienteApellidosBy, apellidos, "Apellidos");
+            result = result && CheckField(_clienteDniBy, dni, "DNI");
+            result = result && CheckField(_clienteEmailBy, email, "Email");
+            result = result && CheckField(_clienteTelefonoBy, telefono, "Teléfono", exactMatch: true);
+            result = result && CheckField(_fechaReservaBy, fechaReserva.ToString("dd/MM/yyyy"), "FechaReserva");
+            result = result && CheckField(_metodoPagoBy, metodoPagoEsperado, "MetodoPago");
+            result = result && CheckField(_totalPriceBy, precioTotal, "TotalPrice");
+
+            return result;
+        }
+
+        
     }//De la clase
 }//Del namespace

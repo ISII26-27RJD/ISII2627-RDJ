@@ -2,15 +2,13 @@ using AppForSEII.UIT.Shared;
 
 namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 {
-    // ======================================================================
-    // QUE ES ESTO: el page object de la pantalla del CREATE
+    // el page object de la pantalla del CREATE
     // es la pagina del resumen donde salen tus datos, rellenas el pago,
     // pones observaciones y le das a guardar
-    // ======================================================================
     //page object de la pagina del create (resumen, datos del usuario, pago y guardar)
     public class CreateInscripcionClaseDeportiva_PO : PageObject
     {
-        // ----- PARTE 1: DONDE ESTA CADA COSA EN LA PAGINA -----
+        // 1. DONDE ESTA CADA COSA EN LA PAGINA
         // los ids son los que puse en CreateInscripcionClaseDeportiva.razor
         private By _nombre = By.Id("Nombre");
         private By _apellidos = By.Id("Apellidos");
@@ -28,12 +26,12 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         private By _dialogo = By.Id("DialogOKSaveDelete");
         private By _botonNoGuardar = By.Id("Button_DialogCancel");
 
-        // ----- PARTE 2: CONSTRUCTOR -----
+        // 2. CONSTRUCTOR
         public CreateInscripcionClaseDeportiva_PO(IWebDriver driver, ITestOutputHelper output) : base(driver, output)
         {
         }
 
-        // ----- PARTE 3: ESPERAR A QUE CARGE -----
+        // 3. ESPERAR A QUE CARGE
         // hay que esperar a que la api devuelva el perfil del usuario
         public void EsperarPagina()
         {
@@ -45,7 +43,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Thread.Sleep(1500);
         }
 
-        // ----- PARTE 4: LEER LOS DATOS DEL USUARIO (paso 5) -----
+        // 4. LEER LOS DATOS DEL USUARIO (paso 5)
         // como son input desactivados el texto esta en "value", no en .Text
         //los datos del usuario se sacan del value de los input que estan desactivados
         public string Nombre() => Reintentar.Hacer(() => _driver.FindElement(_nombre).GetAttribute("value") ?? "");
@@ -53,7 +51,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         public string Dni() => Reintentar.Hacer(() => _driver.FindElement(_dni).GetAttribute("value") ?? "");
         public string Email() => Reintentar.Hacer(() => _driver.FindElement(_email).GetAttribute("value") ?? "");
 
-        // ----- PARTE 5: RELLENAR EL FORMULARIO (telefono y pago) -----
+        // 5. RELLENAR EL FORMULARIO (telefono y pago)
         //si el perfil no trae telefono el campo se puede escribir, si lo trae no hace falta
         public void RellenarTelefonoSiHaceFalta(string telefono)
         {
@@ -78,7 +76,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             });
         }
 
-        // ----- PARTE 6: LA TABLA DE CLASES (observaciones, quitar - FA2) -----
+        // 6. LA TABLA DE CLASES (observaciones y quitar, FA2)
         //busca la fila de la clase en la tabla del resumen
         private IWebElement FilaDeClase(string descripcion)
         {
@@ -118,7 +116,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             return Reintentar.Hacer(() => CheckBodyTable(filasEsperadas, _tablaClases));
         }
 
-        // ----- PARTE 7: PRECIO Y BOTONES (guardar y modificar clases - FA5) -----
+        // 7. PRECIO Y BOTONES (guardar y modificar clases, FA5)
         public string PrecioTotal() => Reintentar.Hacer(() => _driver.FindElement(_precioTotal).Text);
 
         public void PulsarGuardar()
@@ -131,7 +129,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Reintentar.Hacer(() => _driver.FindElement(_botonModificar).Click());
         }
 
-        // ----- PARTE 8: ERRORES (FA4 faltan datos obligatorios) -----
+        // 8. ERRORES (FA4 faltan datos obligatorios)
         //cuando falta algo puede salir el error del formulario o el nuestro, vale cualquiera de los dos
         public bool SaleErrorDeDatos()
         {
@@ -143,7 +141,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             });
         }
 
-        // ----- PARTE 9: EL DIALOGO DE CONFIRMAR (paso 6) -----
+        // 9. EL DIALOGO DE CONFIRMAR (paso 6)
         // es la ventanita que pregunta si quieres guardar o no
         public bool SaleDialogo()
         {

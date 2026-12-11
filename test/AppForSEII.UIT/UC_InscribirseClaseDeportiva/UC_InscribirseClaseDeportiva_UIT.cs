@@ -2,21 +2,19 @@ using AppForSEII.UIT.Shared;
 
 namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 {
-    // ======================================================================
-    // QUE ES ESTO: LOS TESTS de verdad (las pruebas funcionales)
+    // LOS TESTS de verdad (las pruebas funcionales)
     // cada metodo con [Fact] o [Theory] es una prueba que abre chrome
     // y hace sola lo que haria una persona. usa los 3 page objects
     // para no tener que tocar el html directamente
     // IMPORTANTE: antes de ejecutarlos tienen que estar arrancadas la API y la Web
-    // ======================================================================
     public class UC_InscribirseClaseDeportiva_UIT : UC_UIT
     {
-        // ----- PARTE 1: LOS PAGE OBJECTS QUE VAMOS A USAR -----
+        // 1. LOS PAGE OBJECTS QUE VAMOS A USAR
         private SelectClasesDeportivas_PO selectPO;
         private CreateInscripcionClaseDeportiva_PO createPO;
         private DetailInscripcionClaseDeportiva_PO detailPO;
 
-        // ----- PARTE 2: DATOS FIJOS QUE USAN TODOS LOS TESTS -----
+        // 2. DATOS FIJOS QUE USAN TODOS LOS TESTS
         // son los que crea el SeedData de la API, si se cambian alli hay que cambiarlos aqui
         //usuario cliente que crea el SeedData de la API
         private const string emailCliente = "peter@uclm.es";
@@ -26,7 +24,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         private const string clasePadel = "Clase introductoria de pádel para principiantes.";
         private const string claseTenis = "Clase de tenis nivel intermedio, enfocada en el saque.";
 
-        // ----- PARTE 3: CONSTRUCTOR -----
+        // 3. CONSTRUCTOR
         // se ejecuta antes de CADA test, crea los 3 page objects con el mismo navegador
         public UC_InscribirseClaseDeportiva_UIT(ITestOutputHelper output) : base(output)
         {
@@ -35,7 +33,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             detailPO = new DetailInscripcionClaseDeportiva_PO(_driver, output);
         }
 
-        // ----- PARTE 4: METODOS DE AYUDA (no son tests) -----
+        // 4. METODOS DE AYUDA (no son tests)
         // son pasos que se repiten en muchos tests, asi no copio lo mismo 15 veces
         //hago yo el login porque el del UC_UIT usa un xpath que no coincide con nuestra pagina
         private void Login()
@@ -74,7 +72,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             createPO.EsperarPagina();
         }
 
-        //==================== PRECONDICION ====================
+        // PRECONDICION
 
         // TEST: si no te has logueado y entras en la pagina, te manda al login
         [Fact]
@@ -89,7 +87,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.Contains("Account/Login", _driver.Url);
         }
 
-        //==================== SELECT ====================
+        // SELECT
 
         // TEST: al entrar salen las 2 clases con sus datos (flujo basico paso 2)
         [Fact]
@@ -205,7 +203,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.True(selectPO.BotonInscribirseActivo());
         }
 
-        //==================== CREATE ====================
+        // CREATE
 
         // TEST: en el create salen tus datos y el resumen de las clases (paso 5)
         [Fact]
@@ -298,7 +296,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             Assert.Contains("createinscripcion", _driver.Url);
         }
 
-        //==================== FLUJO BASICO COMPLETO Y DETAILS ====================
+        // FLUJO BASICO COMPLETO Y DETAILS
 
         // TEST: EL FLUJO BASICO ENTERO, de principio a fin (pasos 1 al 7)
         // se inscribe de verdad y comprueba que en el details sale todo bien

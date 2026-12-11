@@ -27,6 +27,13 @@ namespace AppForSEII.UIT.UC_ReservarPistas
         private const string pista2Deporte = "Tenis";
         private const string pista2Precio = "15,50 €";
 
+        //Respecto a los detalles, atributos extra para la parte de solo lectura
+        private const string userNombre = "Peter";
+        private const string userApellidos = "Jackson";
+        private const string userDni = "33333333C";
+        private const string userTelefonoCreate = "-";
+        private const string userTelefonoDetails = "";
+
         //SEECION DE SELECT (Escenarios 6, 7, 8, 9, 10 y 12)
         //Atención, es de especial necesidad el ejecutar dbo.Pistas.Stock100.sql cuando sea necesario
 
@@ -181,6 +188,86 @@ namespace AppForSEII.UIT.UC_ReservarPistas
                 "El botón 'Hacer reserva' debería estar desactivado cuando el carrito está vacío.");
             Assert.True(_listPistasPO.CheckTotalPrice("0,00 €"));
         } 
+
+        //DE DETALLES (escenarios 1 al 5)
+
+        [Theory]
+        [InlineData("Bizum", "Bizum", "666555444")]
+        [InlineData("Efectivo", "Efectivo", "Pago en mostrador")]
+        [InlineData("Transferencia", "Transferencia", "ES9121000418450200051332")]
+        [InlineData("Metálico", "Metálico", "Metálico en recepción")]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_1_3_4_5_BasicFlow_UnaPista(
+            string paymentMethodOption, string expectedPaymentMethod, string datosPago)
+        {
+            // Arrange
+            var createPistasPO = new CreatePistasReserva_PO(_driver, _output);
+            var detailPistasPO = new DetailPistasReserva_PO(_driver, _output);
+            var expectedPistas = new List<string[]>
+            {
+                // Columnas en DetailPistasParaReservar: Nombre, Tipo de deporte, Nº personas, Observaciones
+                new string[] { pista1Nombre, pista1Deporte, pista1Aforo, "-" }
+            };
+
+            // Act
+            InitialStepsForReservarPistas_UIT();
+            _listPistasPO.SelectPistas(new List<string> { pista1Nombre });
+            _listPistasPO.PressHacerReserva();
+
+            // Verificamos también que el Paso 5 precarga correctamente el perfil en solo lectura
+            Assert.True(createPistasPO.CheckClientProfile(
+                userNombre, userApellidos, userDni, userEmail, userTelefonoCreate),
+                "Los datos del perfil precargados en CREATE no coinciden con el cliente conectado.");
+
+            createPistasPO.FillInPaymentInfo(paymentMethodOption, datosPago);
+            createPistasPO.PressFinalizar();
+            createPistasPO.PressOkModalDialog();
+
+            // Assert
+            Assert.True(detailPistasPO.CheckReservaDetail(
+                userNombre, userApellidos, userDni, userEmail, userTelefonoDetails,
+                DateTime.Today, expectedPaymentMethod, pista1Precio),
+                "Los datos generales de la reserva en DETAILS no coinciden con lo esperado.");
+
+            Assert.True(detailPistasPO.CheckListOfPistas(expectedPistas),
+                "La tabla de pistas reservadas en DETAILS no coincide con lo esperado.");
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC1_2_BasicFlow_TarjetaDosPistasYObservaciones()
+        {
+            // Arrange
+            var createPistasPO = new CreatePistasReserva_PO(_driver, _output);
+            var detailPistasPO = new DetailPistasReserva_PO(_driver, _output);
+            const string observacionPista1 = "Red nueva";
+            const string precioTotalDosPistas = "27,50 €";
+
+            var expectedPistas = new List<string[]>
+            {
+                new string[] { pista1Nombre, pista1Deporte, pista1Aforo, observacionPista1 },
+                new string[] { pista2Nombre, pista2Deporte, pista2Aforo, "-" }
+            };
+
+            // Act
+            InitialStepsForReservarPistas_UIT();
+            _listPistasPO.SelectPistas(new List<string> { pista1Nombre, pista2Nombre });
+            _listPistasPO.PressHacerReserva();
+
+            createPistasPO.FillInPaymentInfo("Tarjeta de crédito/débito", "1234567812345678");
+            createPistasPO.FillInObservaciones(pista1Nombre, observacionPista1);
+            createPistasPO.PressFinalizar();
+            createPistasPO.PressOkModalDialog();
+
+            // Assert
+            Assert.True(detailPistasPO.CheckReservaDetail(
+                userNombre, userApellidos, userDni, userEmail, userTelefonoDetails,
+                DateTime.Today, "Tarjeta", precioTotalDosPistas),
+                "Los datos generales de la reserva con Tarjeta en DETAILS no coinciden.");
+
+            Assert.True(detailPistasPO.CheckListOfPistas(expectedPistas),
+                "La tabla de pistas reservadas (con observaciones) en DETAILS no coincide.");
+        }
 
     }//De la clase
 }//DEl namespace

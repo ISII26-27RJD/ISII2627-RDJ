@@ -88,7 +88,7 @@ else
 
             if (user is not null)
             {
-                if (user.Identity is not null && user.Identity.IsAuthenticated && user.IsInRole("User"))
+                if (user.Identity is not null && user.Identity.IsAuthenticated)
                 {
                     userName = user.Identity.Name;
                 }

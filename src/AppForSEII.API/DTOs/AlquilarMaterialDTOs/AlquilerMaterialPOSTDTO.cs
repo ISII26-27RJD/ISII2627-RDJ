@@ -23,21 +23,26 @@ namespace AppForSEII.API.DTOs.AlquilarMaterialDTOs
 
         }
 
+        [Required]
         [StringLength(9, ErrorMessage = "DNI debe tener 9 caracteres",MinimumLength = 9)]
         [RegularExpression("[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][A-Za-z]")]
         public string DNI{get; set;}
 
+        [Required]
         [StringLength(50, ErrorMessage = "Nombre entre 3 y 50 caracteres",MinimumLength = 3)]
         public string NombreUsuario{get; set;}
 
+        [Required]
         [StringLength(50, ErrorMessage = "Nombre entre 3 y 50 caracteres",MinimumLength = 3)]
         public string ApellidosUsuario{get; set;}
 
+        [Required]
         [Phone]
         public string NumeroTelefono{get; set;}
 
         public Alquiler.MetodoPagoTipos MetodoPago{get; set;}
 
+        [Required]
         public DateTime FechaAlquiler{get; set;}
 
         public IList<ItemsMaterialDTO> MaterialesAlquilados{get; set;}

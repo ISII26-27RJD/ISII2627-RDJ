@@ -2,9 +2,12 @@ using AppForSEII.UIT.Shared;
 
 namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 {
-    //page object de la pagina de detalles de la inscripcion
+    // el page object de la pantalla del DETAILS
+    // es la ultima pagina, la que sale despues de guardar con el resumen
+    // de la inscripcion
     public class DetailInscripcionClaseDeportiva_PO : PageObject
     {
+        // 1. DONDE ESTA CADA COSA EN LA PAGINA
         private By _datosCliente = By.Id("DatosCliente");
         private By _nombre = By.Id("Nombre");
         private By _apellidos = By.Id("Apellidos");
@@ -16,12 +19,16 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         private By _tablaClases = By.Id("TablaClasesInscritas");
         private By _errores = By.Id("ErrorsShown");
 
+        // 2. CONSTRUCTOR
         public DetailInscripcionClaseDeportiva_PO(IWebDriver driver, ITestOutputHelper output) : base(driver, output)
         {
         }
 
+        // 3. ESPERAR A QUE CARGE
         public void EsperarPagina() => WaitForBeingVisible(_datosCliente);
 
+        // 4. LEER LOS DATOS QUE SALEN
+        // aqui si se usa .Text porque son celdas de una tabla normal
         public string Nombre() => _driver.FindElement(_nombre).Text;
         public string Apellidos() => _driver.FindElement(_apellidos).Text;
         public string Dni() => _driver.FindElement(_dni).Text;
@@ -30,6 +37,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         public string PrecioTotal() => _driver.FindElement(_precioTotal).Text;
         public string FechaInscripcion() => _driver.FindElement(_fechaInscripcion).Text;
 
+        // 5. COMPROBAR LA TABLA Y LOS ERRORES
         public bool ComprobarTablaClases(List<string[]> filasEsperadas)
         {
             return CheckBodyTable(filasEsperadas, _tablaClases);
@@ -37,8 +45,9 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 
         public bool SaleError(string textoEsperado)
         {
-            WaitForBeingVisible(_errores);
-            return _driver.FindElement(_errores).Text.Contains(textoEsperado);
+            var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(15));
+            espera.IgnoreExceptionTypes(typeof(StaleElementReferenceException), typeof(NoSuchElementException));
+            return espera.Until(d => d.FindElement(_errores).Text.Contains(textoEsperado));
         }
     }
 }

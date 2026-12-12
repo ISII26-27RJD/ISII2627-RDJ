@@ -2,52 +2,80 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AppForSEII.Shared.ClassDTOs
 {
-    // DTO que recibe el API en el body del POST para crear una nueva inscripcion a clase deportiva.
-    // Contiene los datos del usuario inscrito, el metodo de pago y la lista de clases a las que se apunta.
+    // DTO que le llega al api en el POST con los datos para crear la inscripcion
     public class ClaseDeportivaInscripcionForCreateDTO
     {
-        // Nombre de usuario (email) del cliente. Obligatorio — el controlador lo usa para buscar al usuario en la BD.
+        // 1. CONSTRUCTORES
+        // el vacio lo necesita el api para leer el json que le llega
+        public ClaseDeportivaInscripcionForCreateDTO()
+        {
+        }
+
+        // el que tiene todo, es el que uso en las pruebas
+        public ClaseDeportivaInscripcionForCreateDTO(string nombreUsuario, string apellidosUsuario, string dni, string telefono, string datosPago, MetodoPagoTypes metodoPago, IList<ClassInscriptionCreateItemDTO> clasesInscritas)
+        {
+            NombreUsuario = nombreUsuario;
+            ApellidosUsuario = apellidosUsuario;
+            Dni = dni;
+            Telefono = telefono;
+            DatosPago = datosPago;
+            MetodoPago = metodoPago;
+            ClasesInscritas = clasesInscritas;
+        }
+
+        // 2. DATOS DEL CLIENTE (todos obligatorios)
         [Required]
         public string NombreUsuario { get; set; }
 
-        // Apellidos del cliente. Obligatorio.
         [Required]
         public string ApellidosUsuario { get; set; }
 
-        // DNI del cliente. Obligatorio — tambien se usa como segundo criterio de busqueda del usuario.
         [Required]
         public string Dni { get; set; }
 
-        // Telefono de contacto del cliente. Obligatorio.
         [Required]
         public string Telefono { get; set; }
 
-        // Datos del pago (referencia, numero de tarjeta enmascarado, etc.). Obligatorio.
+        // 3. DATOS DEL PAGO (obligatorios)
         [Required]
         public string DatosPago { get; set; }
 
-        // Metodo de pago elegido (Bizum, Tarjeta, etc.). Obligatorio.
         [Required]
         public MetodoPagoTypes MetodoPago { get; set; }
 
-        // Lista de clases deportivas a las que se quiere inscribir, con las plazas y observaciones de cada una.
-        // Se inicializa como lista vacia para evitar NullReferenceException si el cliente no la envia.
+        // 4. LAS CLASES A LAS QUE SE APUNTA
+        // empieza vacia para que no sea null
         public IList<ClassInscriptionCreateItemDTO> ClasesInscritas { get; set; } = new List<ClassInscriptionCreateItemDTO>();
     }
 
-    // DTO que representa cada clase deportiva dentro del body del POST (una linea del pedido de inscripcion).
+    // DTO de cada clase que va dentro del POST: que clase, cuantas plazas y las observaciones
     public class ClassInscriptionCreateItemDTO
     {
-        // ID de la clase deportiva a la que el usuario quiere inscribirse. Obligatorio.
+        // 1. CONSTRUCTORES
+        // el vacio lo necesita el api para leer el json que le llega
+        public ClassInscriptionCreateItemDTO()
+        {
+        }
+
+        // el que tiene todo, es el que uso en las pruebas
+        public ClassInscriptionCreateItemDTO(int claseDeportivaId, int plazasReservadas, string? observaciones)
+        {
+            ClaseDeportivaId = claseDeportivaId;
+            PlazasReservadas = plazasReservadas;
+            Observaciones = observaciones;
+        }
+
+        // 2. DATOS
+        // el id de la clase (obligatorio)
         [Required]
         public int ClaseDeportivaId { get; set; }
 
-        // Numero de plazas que el usuario quiere reservar. Minimo 1, obligatorio.
+        // las plazas que coje, minimo 1
         [Required]
         [Range(1, int.MaxValue)]
         public int PlazasReservadas { get; set; }
 
-        // Observaciones opcionales del alumno para esta clase concreta (alergias, lesiones, etc.).
+        // las observaciones son opcionales
         public string? Observaciones { get; set; }
     }
 }

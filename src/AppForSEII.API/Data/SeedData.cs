@@ -40,6 +40,14 @@ namespace AppForSEII.API.Data
             }
 
             try {
+                //it initializes the database with tipos de deporte, competiciones and clases deportivas
+                SeedMaterialTipo(dbContext);
+            }
+            catch (Exception ex) {
+                logger.LogError(ex, "An error occurred seeding the Materiales and Classes in the Database.");
+            }
+
+            try {
                 var user = await dbContext.Users.OfType<ApplicationUser>()
                     .FirstOrDefaultAsync(u => u.UserName == "peter@uclm.es");
 
@@ -113,7 +121,46 @@ namespace AppForSEII.API.Data
                 throw new InvalidOperationException($"Identity error while {operation}: {errors}");
             }
         }
+        public static void SeedMaterialTipo(ApplicationDbContext dbcontext)
+        {
+            string[] nombreTipo = ["proteccion", "esencial"];
+            List<TipoMaterial> tipomateriales = [];
+            Material material;
+            foreach (string nombre in nombreTipo) 
+            {
+                var tipo = dbcontext.TiposMateriales.FirstOrDefault(g => g.NombreTipoMaterial == nombre);
+                if (tipo == null)
+                    tipomateriales.Add(new TipoMaterial(nombre));
+                else
+                    tipomateriales.Add(tipo);
+            }
 
+            string[] nombresDeportes = ["Pádel", "Tenis", "Baloncesto", "Fútbol 7"];
+            List<TipoDeporte> tiposDeporte = new List<TipoDeporte>();
+            var tiposDeportesSet = dbcontext.Set<TipoDeporte>();
+            foreach (string nombreDeporte in nombresDeportes) {
+                var tipo = tiposDeportesSet.FirstOrDefault(t => t.Nombre == nombreDeporte);
+                if (tipo == null) {
+                    tipo = new TipoDeporte(nombreDeporte, "Deporte de " + nombreDeporte);
+                    tiposDeportesSet.Add(tipo);
+                }
+                tiposDeporte.Add(tipo);
+            }
+
+
+            if (dbcontext.Materiales.FirstOrDefault(m => m.Nombre == "guante") == null) {
+                material = new Material(100,"guante",2,tipomateriales[0],tiposDeporte[0]);
+                dbcontext.Materiales.Add(material);
+            }
+
+            if (dbcontext.Materiales.FirstOrDefault(m => m.Nombre == "guante") == null) {
+                material = new Material(100,"raqueta",4,tipomateriales[1],tiposDeporte[1]);
+                dbcontext.Materiales.Add(material);
+            }
+
+        dbcontext.SaveChanges();
+        }
+        
         public static void SeedTiposDeporteCompeticionesYClases(ApplicationDbContext dbContext) 
         {
             string[] nombresDeportes = ["Pádel", "Tenis", "Baloncesto", "Fútbol 7"];
@@ -156,7 +203,8 @@ namespace AppForSEII.API.Data
                 competicionesSet.Add(competicion2);
             }
 
-            // Insertar Clases Deportivas si no existen
+            // clases deportivas de ejemplo (caso de uso inscribirse a clases deportivas)
+            // solo se crean si no estan ya en la base de datos
             var clasesSet = dbContext.Set<ClaseDeportiva>();
             if (clasesSet.FirstOrDefault(c => c.Descripcion == "Clase introductoria de pádel para principiantes.") == null) {
                 clasesSet.Add(new ClaseDeportiva("Clase introductoria de pádel para principiantes.", DateTime.Now.AddDays(3).Date.AddHours(10), "Carlos Ruiz", "Principiante", 12, 8.00m, tiposDeporte[0].Id, "Pista Cubierta 1 — IMD"));
@@ -169,7 +217,7 @@ namespace AppForSEII.API.Data
             //it saves the modification of dbcontext to the database
             dbContext.SaveChanges();
 
-            //Since EFCORE7, you can perform bulk updates with linq. Example:
+            // suma 5 plazas libres a todas las clases deportivas cada vez que arranca la api
             dbContext.Set<ClaseDeportiva>().ExecuteUpdate(s => s.SetProperty(c => c.PlazasDisponibles, c => c.PlazasDisponibles + 5));
         }
 
@@ -196,7 +244,7 @@ namespace AppForSEII.API.Data
                 }
             }
 
-            // Inscribirse a Clase Deportiva
+            // inscripcion de ejemplo de peter a una clase deportiva, asi ya hay una para ver su detalle
             if (!dbContext.Inscripciones.Any(i =>
                 i.DNI == user.DNI &&
                 i.ClasesInscritas.Any())) {
@@ -211,7 +259,7 @@ namespace AppForSEII.API.Data
                     };
                     inscripcionClase.ClasesInscritas.Add(claseInscrita);
                     
-                    // Update stock/places
+                    // le quito a la clase las plazas que se han cojido
                     clase.PlazasDisponibles -= claseInscrita.PlazasReservadas;
                     
                     dbContext.Inscripciones.Add(inscripcionClase);

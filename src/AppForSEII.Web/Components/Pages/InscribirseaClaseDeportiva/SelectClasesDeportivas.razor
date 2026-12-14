@@ -223,22 +223,16 @@
 
         //si el filtro esta vacio le paso null para que la API no filtre por eso
         string? deporte = string.IsNullOrWhiteSpace(filtroTipoDeporte) ? null : filtroTipoDeporte.Trim();
+        string? monitor = string.IsNullOrWhiteSpace(filtroMonitor) ? null : filtroMonitor.Trim();
 
         try
         {
             var resultado = await apiservice.GetClasesDeportivasParaInscribirseAsync(
                 null,
                 deporte,
+                monitor,
                 fromDate == null ? null : new DateTimeOffset(fromDate.Value),
                 toDate == null ? null : new DateTimeOffset(toDate.Value));
-
-            //la API no tiene filtro de monitor asi que lo filtro yo aqui
-            if (!string.IsNullOrWhiteSpace(filtroMonitor))
-            {
-                resultado = resultado
-                    .Where(c => c.Monitor != null && c.Monitor.Contains(filtroMonitor.Trim(), StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-            }
 
             Clases = resultado;
         }

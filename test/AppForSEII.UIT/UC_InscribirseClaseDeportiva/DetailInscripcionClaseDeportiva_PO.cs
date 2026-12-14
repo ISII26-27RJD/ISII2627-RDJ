@@ -43,6 +43,35 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             return CheckBodyTable(filasEsperadas, _tablaClases);
         }
 
+        //mira de una vez todos los datos de la inscripcion: cliente, pago, precio,
+        //que la fecha sea la de hoy y las clases de la tabla
+        public bool ComprobarDetalle(string nombre, string apellidos, string dni, string email,
+            string metodoPago, string precioTotal, List<string[]> filasEsperadas)
+        {
+            WaitForBeingVisible(_datosCliente);
+            bool result = true;
+            result = result && Nombre() == nombre;
+            result = result && Apellidos() == apellidos;
+            result = result && Dni() == dni;
+            result = result && Email() == email;
+            result = result && MetodoPago() == metodoPago;
+            result = result && PrecioTotal().Contains(precioTotal);
+            result = result && FechaInscripcion().Contains(DateTime.Today.ToString("dd/MM/yyyy"));
+            result = result && ComprobarTablaClases(filasEsperadas);
+            return result;
+        }
+
+        //las observaciones de una clase de la tabla (son la columna 6, la 5 empezando en 0)
+        public string ObservacionesDe(string descripcion)
+        {
+            WaitForBeingVisible(_tablaClases);
+            var fila = _driver.FindElement(_tablaClases)
+                .FindElement(By.TagName("tbody"))
+                .FindElements(By.TagName("tr"))
+                .First(f => f.Text.Contains(descripcion));
+            return fila.FindElements(By.TagName("td"))[5].Text;
+        }
+
         public bool SaleError(string textoEsperado)
         {
             var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(15));

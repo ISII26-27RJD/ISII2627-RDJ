@@ -134,6 +134,20 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             return _driver.FindElement(_carrito).Text.Contains(descripcion);
         }
 
+        //mira de una vez que en el carrito esten justo esas clases (ni mas ni menos) y el precio total
+        public bool ComprobarCarrito(List<string> clasesEsperadas, string precioTotal)
+        {
+            WaitForBeingVisible(_carrito);
+            var lineas = _driver.FindElement(_carrito).FindElements(By.CssSelector("div.d-flex"));
+            bool result = lineas.Count == clasesEsperadas.Count;
+            foreach (var clase in clasesEsperadas)
+            {
+                result = result && lineas.Any(l => l.Text.Contains(clase));
+            }
+            result = result && PrecioTotal().Contains(precioTotal);
+            return result;
+        }
+
         // 7. EL BOTON DE INSCRIBIRSE (FA3 y pasar al create)
         public bool BotonInscribirseActivo()
         {

@@ -99,15 +99,23 @@ namespace AppForSEII.UT.Controllers_test
             // solo hasta (dentro de 3 dias): solo la 2
             var clasesTC6 = new List<ClaseDeportivaParaInscribirseDTO>() { claseDTOs[1] };
 
+            // filtro por monitor "Ana": solo la 3 (la 4 tambien es de Ana pero no tiene plazas)
+            var clasesTC7 = new List<ClaseDeportivaParaInscribirseDTO>() { claseDTOs[2] };
+
+            // filtro por monitor en minusculas "carlos": solo la 2 (la 1 no tiene plazas)
+            var clasesTC8 = new List<ClaseDeportivaParaInscribirseDTO>() { claseDTOs[1] };
+
             // todos los casos juntos
             var allTests = new List<object?[]>
             {
-                new object?[] { null, null, null, null, clasesTC1 },
-                new object?[] { "Avanzado", null, null, null, clasesTC2 },
-                new object?[] { null, _deporte2Nombre, null, null, clasesTC3 },
-                new object?[] { null, null, DateTime.Today.AddDays(3), DateTime.Today.AddDays(3), clasesTC4 },
-                new object?[] { null, null, DateTime.Today.AddDays(3), null, clasesTC5 },
-                new object?[] { null, null, null, DateTime.Today.AddDays(3), clasesTC6 }
+                new object?[] { null, null, null, null, null, clasesTC1 },
+                new object?[] { "Avanzado", null, null, null, null, clasesTC2 },
+                new object?[] { null, _deporte2Nombre, null, null, null, clasesTC3 },
+                new object?[] { null, null, null, DateTime.Today.AddDays(3), DateTime.Today.AddDays(3), clasesTC4 },
+                new object?[] { null, null, null, DateTime.Today.AddDays(3), null, clasesTC5 },
+                new object?[] { null, null, null, null, DateTime.Today.AddDays(3), clasesTC6 },
+                new object?[] { null, null, "Ana", null, null, clasesTC7 },
+                new object?[] { null, null, "carlos", null, null, clasesTC8 }
             };
 
             return allTests;
@@ -121,6 +129,7 @@ namespace AppForSEII.UT.Controllers_test
         public async Task GetClasesDeportivasParaInscribirse_OK_test(
             string? filtroNombre,
             string? filtroTipoDeporte,
+            string? filtroMonitor,
             DateTime? fromDate,
             DateTime? toDate,
             IList<ClaseDeportivaParaInscribirseDTO> expectedClases)
@@ -131,7 +140,7 @@ namespace AppForSEII.UT.Controllers_test
             var controller = new GETClaseDeportivaParaInscribirse(_context, logger);
 
             // Act
-            var result = await controller.GetClasesDeportivasParaInscribirse(filtroNombre, filtroTipoDeporte, fromDate, toDate);
+            var result = await controller.GetClasesDeportivasParaInscribirse(filtroNombre, filtroTipoDeporte, filtroMonitor, fromDate, toDate);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
@@ -152,7 +161,7 @@ namespace AppForSEII.UT.Controllers_test
 
             // Act
             var result = await controller.GetClasesDeportivasParaInscribirse(
-                null, null, DateTime.Today.AddDays(5), DateTime.Today.AddDays(1));
+                null, null, null, DateTime.Today.AddDays(5), DateTime.Today.AddDays(1));
 
             // Assert
             var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);

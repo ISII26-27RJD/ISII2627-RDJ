@@ -65,12 +65,12 @@ namespace AppForSEII.Web.API
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ClaseDeportivaParaInscribirseDTO>> GetClasesDeportivasParaInscribirseAsync(string filtroNombre, string filtroTipoDeporte, System.DateTimeOffset? fromDate, System.DateTimeOffset? toDate);
+        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ClaseDeportivaParaInscribirseDTO>> GetClasesDeportivasParaInscribirseAsync(string filtroNombre, string filtroTipoDeporte, string filtroMonitor, System.DateTimeOffset? fromDate, System.DateTimeOffset? toDate);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ClaseDeportivaParaInscribirseDTO>> GetClasesDeportivasParaInscribirseAsync(string filtroNombre, string filtroTipoDeporte, System.DateTimeOffset? fromDate, System.DateTimeOffset? toDate, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ClaseDeportivaParaInscribirseDTO>> GetClasesDeportivasParaInscribirseAsync(string filtroNombre, string filtroTipoDeporte, string filtroMonitor, System.DateTimeOffset? fromDate, System.DateTimeOffset? toDate, System.Threading.CancellationToken cancellationToken);
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -578,15 +578,15 @@ namespace AppForSEII.Web.API
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ClaseDeportivaParaInscribirseDTO>> GetClasesDeportivasParaInscribirseAsync(string filtroNombre, string filtroTipoDeporte, System.DateTimeOffset? fromDate, System.DateTimeOffset? toDate)
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ClaseDeportivaParaInscribirseDTO>> GetClasesDeportivasParaInscribirseAsync(string filtroNombre, string filtroTipoDeporte, string filtroMonitor, System.DateTimeOffset? fromDate, System.DateTimeOffset? toDate)
         {
-            return GetClasesDeportivasParaInscribirseAsync(filtroNombre, filtroTipoDeporte, fromDate, toDate, System.Threading.CancellationToken.None);
+            return GetClasesDeportivasParaInscribirseAsync(filtroNombre, filtroTipoDeporte, filtroMonitor, fromDate, toDate, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ClaseDeportivaParaInscribirseDTO>> GetClasesDeportivasParaInscribirseAsync(string filtroNombre, string filtroTipoDeporte, System.DateTimeOffset? fromDate, System.DateTimeOffset? toDate, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ClaseDeportivaParaInscribirseDTO>> GetClasesDeportivasParaInscribirseAsync(string filtroNombre, string filtroTipoDeporte, string filtroMonitor, System.DateTimeOffset? fromDate, System.DateTimeOffset? toDate, System.Threading.CancellationToken cancellationToken)
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -609,6 +609,10 @@ namespace AppForSEII.Web.API
                     if (filtroTipoDeporte != null)
                     {
                         urlBuilder_.Append(System.Uri.EscapeDataString("filtroTipoDeporte")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(filtroTipoDeporte, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (filtroMonitor != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("filtroMonitor")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(filtroMonitor, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     }
                     if (fromDate != null)
                     {

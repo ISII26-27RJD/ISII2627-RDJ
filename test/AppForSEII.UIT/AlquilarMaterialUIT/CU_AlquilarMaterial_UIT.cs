@@ -49,6 +49,49 @@ namespace AppForSEII.UIT.AlquilarMaterialUIT
 
         [Fact]
         [Trait("LevelTesting", "Funcional Testing")]
+        public void examenSprint3()
+        {
+            var createAlquiler = new CreateAlquiler_PO(_driver, _output);
+            var detailAlquiler = new DetailAlquiler_PO(_driver, _output);
+
+            //Act
+            InitialStepsAlquilarMaterial_UIT();
+            
+            Thread.Sleep(1000);
+            listMateriales.FiltroMaterial("", tipoMaterialM2);
+            Thread.Sleep(1000);
+            listMateriales.SelectMateriales(new Dictionary<string, int> { { nombreM2, 1 } });
+            
+            Thread.Sleep(1000);
+            listMateriales.FiltroMaterial(precioM1, "");
+            Thread.Sleep(1000);
+            listMateriales.SelectMateriales(new Dictionary<string, int> { { nombreM1, 1 } });
+
+            Thread.Sleep(1000);
+            listMateriales.ModificarAlquilerCart(nombreM2);
+            Thread.Sleep(1000);
+            listMateriales.AlquilarMaterial();
+
+            Thread.Sleep(1000);
+            createAlquiler.rellenarAlquiler(nombreU,apellidoU,dniU,telefonoU,fecha,metodopago);
+            createAlquiler.botonAlquilar();
+            createAlquiler.PressOkModalDialog();
+            
+            //Assert
+            //the expected error is shown in the view
+            Assert.True(detailAlquiler.CheckAlquilerDetail(nombreU,apellidoU,fecha,metodopago,precioM1),
+                "Error: detail alquiler no coincide");
+
+            var expectedMateriales = new List<string[]> { new string[] { nombreM1,"1", precioM1, tipoMaterialM1, "Deporte de Pádel" }, };
+
+            Assert.True(detailAlquiler.CheckAlquilerMateriales(expectedMateriales),
+                "Error: los items alquilados no coinciden");
+
+
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
         public void FlujoBasico() {
             //Arrange
 
@@ -139,6 +182,8 @@ namespace AppForSEII.UIT.AlquilarMaterialUIT
             Assert.True(listMateriales.ChekAlquilerDisabled(), "Rent button should be disabled");
 
         }
+
+        
         
 
         [Theory]

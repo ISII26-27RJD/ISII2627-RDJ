@@ -68,6 +68,13 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             campo.SendKeys(datosPago);
         }
 
+        //rellena de una vez el telefono (si hace falta) y el pago
+        public void RellenarFormulario(string telefono, string metodoPago, string datosPago)
+        {
+            RellenarTelefonoSiHaceFalta(telefono);
+            RellenarPago(metodoPago, datosPago);
+        }
+
         // 6. LA TABLA DE CLASES (observaciones y quitar, FA2)
         //busca la fila de la clase en la tabla del resumen
         private IWebElement FilaDeClase(string descripcion)
@@ -107,6 +114,20 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 
         // 7. PRECIO Y BOTONES (guardar y modificar clases, FA5)
         public string PrecioTotal() => _driver.FindElement(_precioTotal).Text;
+
+        //mira de una vez los datos del cliente, las clases de la tabla y el precio total
+        public bool ComprobarResumen(string nombre, string apellidos, string dni, string email,
+            List<string[]> filasEsperadas, string precioTotal)
+        {
+            bool result = true;
+            result = result && Nombre() == nombre;
+            result = result && Apellidos() == apellidos;
+            result = result && Dni() == dni;
+            result = result && Email() == email;
+            result = result && ComprobarTablaClases(filasEsperadas);
+            result = result && PrecioTotal().Contains(precioTotal);
+            return result;
+        }
 
         public void PulsarGuardar()
         {

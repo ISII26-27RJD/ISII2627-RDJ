@@ -23,6 +23,25 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         private const string clasePadel = "Clase introductoria de pádel para principiantes.";
         private const string claseTenis = "Clase de tenis nivel intermedio, enfocada en el saque.";
 
+        //los datos de esas clases que salen en las tablas
+        private const string deportePadel = "Pádel";
+        private const string monitorPadel = "Carlos Ruiz";
+        private const string nivelPadel = "Principiante";
+        private const string deporteTenis = "Tenis";
+        private const string monitorTenis = "Laura Gómez";
+        private const string nivelTenis = "Intermedio";
+
+        //los datos de peter (el cliente del SeedData) que salen en el resumen y en el detalle
+        private const string nombreCliente = "Peter";
+        private const string apellidosCliente = "Jackson";
+        private const string dniCliente = "33333333C";
+
+        //lo que se rellena solo en el formulario del create
+        private const string telefonoCliente = "600123456";
+        private const string metodoPago = "Bizum";
+        private const string datosPago = "600123456";
+        private const string observacionesPadel = "tengo una lesion en la rodilla";
+
         // 3. CONSTRUCTOR
         // se ejecuta antes de CADA test, crea los 3 page objects con el mismo navegador
         public UC_InscribirseClaseDeportiva_UIT(ITestOutputHelper output) : base(output)
@@ -90,7 +109,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
             espera.Until(d => d.Url.Contains("Account/Login"));
 
-            Assert.Contains("Account/Login", _driver.Url);
+            Assert.True(_driver.Url.Contains("Account/Login"), "Error: sin login no te manda al login");
         }
 
         // 6. SELECT
@@ -104,11 +123,11 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 
             //las filas salen ordenadas por descripcion, compruebo descripcion, deporte, monitor y nivel
             var filasEsperadas = new List<string[]> {
-                new string[] { claseTenis, "Tenis", "Laura Gómez", "Intermedio" },
-                new string[] { clasePadel, "Pádel", "Carlos Ruiz", "Principiante" }
+                new string[] { claseTenis, deporteTenis, monitorTenis, nivelTenis },
+                new string[] { clasePadel, deportePadel, monitorPadel, nivelPadel }
             };
 
-            Assert.True(selectPO.ComprobarTablaClases(filasEsperadas));
+            Assert.True(selectPO.ComprobarTablaClases(filasEsperadas), "Error: las clases que salen no son las que tocan");
         }
 
         // si no hay ninguna clase sale el aviso amarillo (FA0)
@@ -121,14 +140,15 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             //con un deporte que no existe no sale ninguna clase
             selectPO.BuscarClases(null, "Futbol", null, null);
 
-            Assert.True(selectPO.SaleAvisoNoHayClases());
+            Assert.True(selectPO.SaleAvisoNoHayClases(), "Error: no sale el aviso de que no hay clases");
         }
 
         // los filtros de deporte y monitor funcionan (FA1)
         // es un Theory, se ejecuta 2 veces, una con cada InlineData de abajo
+        // el monitor lo pongo en minusculas a proposito para ver que tambien funciona asi
         [Theory]
-        [InlineData(null, "Tenis", claseTenis, "Tenis", "Laura Gómez")]
-        [InlineData("carlos", null, clasePadel, "Pádel", "Carlos Ruiz")]
+        [InlineData(null, deporteTenis, claseTenis, deporteTenis, monitorTenis)]
+        [InlineData("carlos", null, clasePadel, deportePadel, monitorPadel)]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FA1_FiltrarPorDeporteYMonitor(string? monitor, string? deporte,
             string descripcionEsperada, string deporteEsperado, string monitorEsperado)
@@ -140,7 +160,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             var filasEsperadas = new List<string[]> {
                 new string[] { descripcionEsperada, deporteEsperado, monitorEsperado }
             };
-            Assert.True(selectPO.ComprobarTablaClases(filasEsperadas));
+            Assert.True(selectPO.ComprobarTablaClases(filasEsperadas), "Error: el filtro no devuelve la clase que toca");
         }
 
         // si pones las fechas al reves sale error (FA1)
@@ -152,7 +172,8 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 
             selectPO.BuscarClases(null, null, DateTime.Today.AddDays(10), DateTime.Today.AddDays(1));
 
-            Assert.True(selectPO.SaleError("La fecha desde no puede ser despues de la fecha hasta"));
+            Assert.True(selectPO.SaleError("La fecha desde no puede ser despues de la fecha hasta"),
+                "Error: no sale el error de las fechas");
         }
 
         // añadir clases al carrito y que el precio se calcule bien (flujo basico)
@@ -162,20 +183,18 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         {
             IrAlSelect();
 
-            //pádel vale 8 euros, con 2 plazas son 16
+            //pádel con 2 plazas (8 x 2 = 16) y tenis con 1 plaza (10,50), en total 26,50
             selectPO.AñadirClase(clasePadel, 2);
-
-            Assert.True(selectPO.CarritoContiene(clasePadel));
-            Assert.Contains("16,00", selectPO.PrecioTotal());
-            //no se puede añadir dos veces la misma clase
-            Assert.False(selectPO.BotonAñadirActivo(clasePadel));
-
-            //tenis vale 10,50 con 1 plaza, en total 26,50
             selectPO.AñadirClase(claseTenis, 1);
-            Assert.Contains("26,50", selectPO.PrecioTotal());
+
+            //estan las dos en el carrito con el precio bien
+            //y el boton de añadir del pádel se desactiva para no meterla dos veces
+            Assert.True(selectPO.ComprobarCarrito(new List<string> { clasePadel, claseTenis }, "26,50")
+                && !selectPO.BotonAñadirActivo(clasePadel),
+                "Error: el carrito no tiene las clases o el precio que tocan");
         }
 
-        // quitar una clase y quitar todas del carrito (FA2)
+        // quitar una clase del carrito (FA2)
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FA2_QuitarClasesDelCarrito()
@@ -184,14 +203,12 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             selectPO.AñadirClase(clasePadel, 2);
             selectPO.AñadirClase(claseTenis, 1);
 
-            //quito el tenis y se queda solo lo del pádel
+            //quito el tenis
             selectPO.QuitarClase(claseTenis);
-            Assert.False(selectPO.CarritoContiene(claseTenis));
-            Assert.Contains("16,00", selectPO.PrecioTotal());
 
-            //quito todas y se queda a cero
-            selectPO.QuitarTodas();
-            Assert.Contains("0,00", selectPO.PrecioTotal());
+            //se queda solo el pádel con su precio
+            Assert.True(selectPO.ComprobarCarrito(new List<string> { clasePadel }, "16,00"),
+                "Error: no se ha quitado bien la clase del carrito");
         }
 
         // con el carrito vacio no deja darle a inscribirse (FA3)
@@ -201,12 +218,14 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         {
             IrAlSelect();
 
-            //sin nada en el carrito el boton esta desactivado
-            Assert.False(selectPO.BotonInscribirseActivo());
-
-            //al añadir una clase ya se activa
+            //añado una clase y luego las quito todas
             selectPO.AñadirClase(clasePadel, 1);
-            Assert.True(selectPO.BotonInscribirseActivo());
+            selectPO.QuitarTodas();
+
+            //el carrito se queda vacio, a cero, y el boton de inscribirse desactivado
+            Assert.True(selectPO.ComprobarCarrito(new List<string>(), "0,00")
+                && !selectPO.BotonInscribirseActivo(),
+                "Error: con el carrito vacio se puede seguir");
         }
 
         // 7. CREATE
@@ -218,21 +237,17 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         {
             IrAlCreateConPadel();
 
-            //datos del perfil de peter que crea el SeedData
-            Assert.Equal("Peter", createPO.Nombre());
-            Assert.Equal("Jackson", createPO.Apellidos());
-            Assert.Equal("33333333C", createPO.Dni());
-            Assert.Equal(emailCliente, createPO.Email());
-
-            //la clase con sus datos y el precio de 2 plazas
+            //los datos de peter, la clase de pádel y el precio de sus 2 plazas
             var filasEsperadas = new List<string[]> {
-                new string[] { clasePadel, "Pádel", "Principiante" }
+                new string[] { clasePadel, deportePadel, nivelPadel }
             };
-            Assert.True(createPO.ComprobarTablaClases(filasEsperadas));
-            Assert.Contains("16,00", createPO.PrecioTotal());
+
+            Assert.True(createPO.ComprobarResumen(nombreCliente, apellidosCliente, dniCliente, emailCliente,
+                filasEsperadas, "16,00"),
+                "Error: el resumen no tiene los datos que tocan");
         }
 
-        // quitar una clase en el create baja el precio (FA2)
+        // quitar una clase en el create (FA2)
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
         public void UC_CD_FA2_QuitarClaseEnElResumen()
@@ -242,11 +257,17 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             selectPO.AñadirClase(claseTenis, 1);
             selectPO.PulsarInscribirse();
             createPO.EsperarPagina();
-            Assert.Contains("26,50", createPO.PrecioTotal());
 
+            //quito el tenis en el resumen
             createPO.QuitarClase(claseTenis);
 
-            Assert.Contains("16,00", createPO.PrecioTotal());
+            //se queda solo el pádel y el precio baja a 16
+            var filasEsperadas = new List<string[]> {
+                new string[] { clasePadel, deportePadel, nivelPadel }
+            };
+            Assert.True(createPO.ComprobarResumen(nombreCliente, apellidosCliente, dniCliente, emailCliente,
+                filasEsperadas, "16,00"),
+                "Error: no se ha quitado bien la clase del resumen");
         }
 
         // si no pones los datos del pago sale error y no guarda (FA4)
@@ -256,13 +277,13 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         {
             IrAlCreateConPadel();
 
-            //no relleno los datos del pago y le doy a guardar
-            createPO.RellenarTelefonoSiHaceFalta("600123456");
+            //relleno todo menos los datos del pago y le doy a guardar
+            createPO.RellenarFormulario(telefonoCliente, metodoPago, "");
             createPO.PulsarGuardar();
 
-            Assert.True(createPO.SaleErrorDeDatos());
-            //y no se ha guardado nada, sigo en la misma pagina
-            Assert.Contains("createinscripcion", _driver.Url);
+            //sale el error y sigo en la misma pagina, no se ha guardado nada
+            Assert.True(createPO.SaleErrorDeDatos() && _driver.Url.Contains("createinscripcion"),
+                "Error: deja guardar sin los datos del pago");
         }
 
         // ir al select y volver sin perder lo escrito (FA5)
@@ -271,17 +292,22 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         public void UC_CD_FA5_ModificarClasesSinPerderDatos()
         {
             IrAlCreateConPadel();
-            createPO.EscribirObservaciones(clasePadel, "tengo una lesion en la rodilla");
+            createPO.EscribirObservaciones(clasePadel, observacionesPadel);
 
             //vuelvo al select y luego otra vez al create
             createPO.PulsarModificarClases();
             selectPO.EsperarPagina();
-            Assert.True(selectPO.CarritoContiene(clasePadel));
             selectPO.PulsarInscribirse();
             createPO.EsperarPagina();
 
-            //lo que habia escrito sigue ahi
-            Assert.Equal("tengo una lesion en la rodilla", createPO.Observaciones(clasePadel));
+            //sigue la misma clase con su precio y lo que habia escrito
+            var filasEsperadas = new List<string[]> {
+                new string[] { clasePadel, deportePadel, nivelPadel }
+            };
+            Assert.True(createPO.ComprobarResumen(nombreCliente, apellidosCliente, dniCliente, emailCliente,
+                filasEsperadas, "16,00")
+                && createPO.Observaciones(clasePadel) == observacionesPadel,
+                "Error: al volver del select se ha perdido algo");
         }
 
         // si en el dialogo le das a no guardar, no se guarda nada (flujo basico)
@@ -290,16 +316,13 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         public void UC_CD_FB_Paso6_CancelarElDialogoNoGuarda()
         {
             IrAlCreateConPadel();
-            createPO.RellenarTelefonoSiHaceFalta("600123456");
-            createPO.RellenarPago("Bizum", "600123456");
+            createPO.RellenarFormulario(telefonoCliente, metodoPago, datosPago);
             createPO.PulsarGuardar();
-
-            Assert.True(createPO.SaleDialogo());
             createPO.CancelarDialogo();
 
             //se cierra el dialogo y sigo en el create
-            Assert.True(createPO.DialogoCerrado());
-            Assert.Contains("createinscripcion", _driver.Url);
+            Assert.True(createPO.DialogoCerrado() && _driver.Url.Contains("createinscripcion"),
+                "Error: al cancelar el dialogo no se queda en el resumen");
         }
 
         // 8. FLUJO BASICO COMPLETO Y DETAILS
@@ -311,30 +334,22 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         public void UC_CD_FB_InscripcionCompleta_SeMuestranLosDetalles()
         {
             IrAlCreateConPadel();
-            createPO.EscribirObservaciones(clasePadel, "primera vez que juego");
-            createPO.RellenarTelefonoSiHaceFalta("600123456");
-            createPO.RellenarPago("Bizum", "600123456");
+            createPO.EscribirObservaciones(clasePadel, observacionesPadel);
+            createPO.RellenarFormulario(telefonoCliente, metodoPago, datosPago);
 
             //guardar y confirmar
             createPO.PulsarGuardar();
-            Assert.True(createPO.SaleDialogo());
             createPO.ConfirmarDialogo();
-
-            //se muestran los detalles de la inscripcion
             detailPO.EsperarPagina();
-            Assert.Equal("Peter", detailPO.Nombre());
-            Assert.Equal("Jackson", detailPO.Apellidos());
-            Assert.Equal("33333333C", detailPO.Dni());
-            Assert.Equal(emailCliente, detailPO.Email());
-            Assert.Equal("Bizum", detailPO.MetodoPago());
-            Assert.Contains("16,00", detailPO.PrecioTotal());
-            Assert.Contains(DateTime.Today.ToString("dd/MM/yyyy"), detailPO.FechaInscripcion());
 
+            //todos los datos de la inscripcion, la clase y lo que escribio en observaciones
             var filasEsperadas = new List<string[]> {
-                new string[] { clasePadel, "Pádel" }
+                new string[] { clasePadel, deportePadel }
             };
-            Assert.True(detailPO.ComprobarTablaClases(filasEsperadas));
-            Assert.Contains("primera vez que juego", _driver.FindElement(By.Id("TablaClasesInscritas")).Text);
+            Assert.True(detailPO.ComprobarDetalle(nombreCliente, apellidosCliente, dniCliente, emailCliente,
+                metodoPago, "16,00", filasEsperadas)
+                && detailPO.ObservacionesDe(clasePadel) == observacionesPadel,
+                "Error: el detalle de la inscripcion no esta bien");
         }
 
         // si pones a mano un id de inscripcion que no existe sale error

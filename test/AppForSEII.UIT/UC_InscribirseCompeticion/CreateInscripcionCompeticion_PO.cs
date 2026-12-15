@@ -16,6 +16,8 @@ namespace AppForSEII.UIT.UC_InscribirseCompeticion
         private readonly By _tabla = By.Id("TablaCompeticionesInscritas");
         private readonly By _erroresFormulario = By.Id("ValidationError");
         private readonly By _mensajeError = By.Id("MessageError");
+        private readonly By _botonModificar = By.Id("ModificarCompeticiones");
+        private readonly By _dialogo = By.Id("DialogOKSaveDelete");
 
         public CreateInscripcionCompeticion_PO(IWebDriver driver, ITestOutputHelper output) : base(driver, output)
         {
@@ -68,6 +70,32 @@ namespace AppForSEII.UIT.UC_InscribirseCompeticion
             Thread.Sleep(500);
         }
 
+        public void QuitarCompeticion(string nombre)
+        {
+            WaitForBeingVisible(_tabla);
+            var fila = _driver.FindElement(_tabla)
+                .FindElement(By.TagName("tbody"))
+                .FindElements(By.TagName("tr"))
+                .First(r => r.Text.Contains(nombre));
+            fila.FindElement(By.TagName("button")).Click();
+            Thread.Sleep(1500);
+        }
+
+        public string ProblemasFisicos(string nombre)
+        {
+            WaitForBeingVisible(_tabla);
+            var fila = _driver.FindElement(_tabla)
+                .FindElement(By.TagName("tbody"))
+                .FindElements(By.TagName("tr"))
+                .First(r => r.Text.Contains(nombre));
+            return fila.FindElement(By.TagName("input")).GetAttribute("value") ?? "";
+        }
+
+        public void PulsarModificarCompeticiones()
+        {
+            _driver.FindElement(_botonModificar).Click();
+        }
+
         public void PulsarGuardar() => _driver.FindElement(_botonGuardar).Click();
 
         public bool SaleErrorDeDatos()
@@ -90,5 +118,7 @@ namespace AppForSEII.UIT.UC_InscribirseCompeticion
             WaitForBeingVisible(By.Id("Button_DialogOK"));
             _driver.FindElement(By.Id("Button_DialogOK")).Click();
         }
+
+        public bool DialogoCerrado() => !_driver.FindElements(_dialogo).Any();
     }
 }

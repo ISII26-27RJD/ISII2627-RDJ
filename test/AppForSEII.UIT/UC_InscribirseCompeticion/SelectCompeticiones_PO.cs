@@ -31,7 +31,7 @@ namespace AppForSEII.UIT.UC_InscribirseCompeticion
             Rellenar(_inputTipoDeporte, deporte);
             Rellenar(_inputLugar, lugar);
             _driver.FindElement(_botonBuscar).Click();
-            Thread.Sleep(1000);
+            Thread.Sleep(1500);
         }
 
         private void Rellenar(By locator, string? valor)
@@ -51,6 +51,12 @@ namespace AppForSEII.UIT.UC_InscribirseCompeticion
             return _driver.FindElement(_aviso).Displayed;
         }
 
+        public bool SaleError(string textoEsperado)
+        {
+            WaitForBeingVisible(_errores);
+            return _driver.FindElement(_errores).Text.Contains(textoEsperado);
+        }
+
         private IWebElement FilaDeCompeticion(string nombre)
         {
             WaitForBeingVisible(_tabla);
@@ -63,7 +69,7 @@ namespace AppForSEII.UIT.UC_InscribirseCompeticion
         {
             var fila = FilaDeCompeticion(nombre);
             fila.FindElement(By.TagName("button")).Click();
-            Thread.Sleep(500);
+            Thread.Sleep(1500);
         }
 
         public bool BotonAnadirActivo(string nombre) =>

@@ -6,6 +6,7 @@ namespace AppForSEII.UIT.UC_InscribirseCompeticion
     {
         private readonly SelectCompeticiones_PO selectPO;
         private readonly CreateInscripcionCompeticion_PO createPO;
+        private readonly DetailInscripcionCompeticion_PO detailPO;
 
         private const string emailCliente = "peter@uclm.es";
         private const string passwordCliente = "OtherPass12$";
@@ -16,16 +17,23 @@ namespace AppForSEII.UIT.UC_InscribirseCompeticion
         {
             selectPO = new SelectCompeticiones_PO(_driver, output);
             createPO = new CreateInscripcionCompeticion_PO(_driver, output);
+            detailPO = new DetailInscripcionCompeticion_PO(_driver, output);
         }
 
         private void Login()
         {
             _driver.Navigate().GoToUrl(_URI + "Account/Login");
             var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
-            espera.Until(d => d.FindElements(By.Id("Input.Email")).Any());
-            _driver.FindElement(By.Id("Input.Email")).SendKeys(emailCliente);
-            _driver.FindElement(By.Id("Input.Password")).SendKeys(passwordCliente);
-            _driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+            espera.Until(d =>
+            {
+                if (!d.Url.Contains("Account/Login")) return true;
+                d.FindElement(By.Id("Input.Email")).Clear();
+                d.FindElement(By.Id("Input.Email")).SendKeys(emailCliente);
+                d.FindElement(By.Id("Input.Password")).Clear();
+                d.FindElement(By.Id("Input.Password")).SendKeys(passwordCliente);
+                d.FindElement(By.CssSelector("form button[type='submit']")).Click();
+                return true;
+            });
             espera.Until(d => !d.Url.Contains("Account/Login"));
         }
 
@@ -34,23 +42,10 @@ namespace AppForSEII.UIT.UC_InscribirseCompeticion
             Login();
             Initial_step_opening_the_web_page();
             var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
-            var enlace = By.LinkText("Inscribirse a competición");
-            espera.Until(d =>
-            {
-                try
-                {
-                    var elemento = d.FindElement(enlace);
-                    if (!elemento.Displayed || !elemento.Enabled)
-                        return false;
-
-                    elemento.Click();
-                    return true;
-                }
-                catch (StaleElementReferenceException)
-                {
-                    return false;
-                }
-            });
+            var enlace = By.CssSelector("a[href='/inscribirsecompeticion/selectcompeticiones']");
+            espera.IgnoreExceptionTypes(typeof(StaleElementReferenceException), typeof(NoSuchElementException));
+            espera.Until(d => d.FindElements(enlace).Any(e => e.Displayed));
+            _driver.FindElement(enlace).Click();
             selectPO.EsperarPagina();
         }
 
@@ -140,6 +135,25 @@ namespace AppForSEII.UIT.UC_InscribirseCompeticion
             Assert.False(selectPO.BotonInscribirseActivo());
         }
 
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_Competicion_FA2_ModificarCompeticionesSinPerderProblemasFisicos()
+        {
+            IrAlSelect();
+            selectPO.AnadirCompeticion(padel);
+            selectPO.PulsarInscribirse();
+            createPO.EsperarPagina();
+            createPO.EscribirProblemasFisicos(padel, "Dolor de tobillo");
+
+            createPO.PulsarModificarCompeticiones();
+            selectPO.EsperarPagina();
+            Assert.True(selectPO.CarritoContiene(padel));
+            selectPO.PulsarInscribirse();
+            createPO.EsperarPagina();
+
+            Assert.Equal("Dolor de tobillo", createPO.ProblemasFisicos(padel));
+        }
+
         // comprueba que el resumen muestra las competiciones y los datos del cliente
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
@@ -175,6 +189,25 @@ namespace AppForSEII.UIT.UC_InscribirseCompeticion
             Assert.True(createPO.SaleErrorDeDatos());
         }
 
+        [Fact]
+        [Trait("LevelTesting", "Functional Testing")]
+        public void UC_Competicion_FB_Paso6_CancelarDialogoNoGuarda()
+        {
+            IrAlSelect();
+            selectPO.AnadirCompeticion(padel);
+            selectPO.PulsarInscribirse();
+            createPO.EsperarPagina();
+            createPO.RellenarTelefonoSiHaceFalta("600123456");
+            createPO.RellenarPago("Bizum", "600123456");
+            createPO.PulsarGuardar();
+
+            Assert.True(createPO.SaleDialogo());
+            createPO.CancelarDialogo();
+
+            Assert.True(createPO.DialogoCerrado());
+            Assert.Contains("createinscripcion", _driver.Url);
+        }
+
         // comprueba que se completa la inscripcion y se muestran sus detalles
         [Fact]
         [Trait("LevelTesting", "Functional Testing")]
@@ -191,10 +224,19 @@ namespace AppForSEII.UIT.UC_InscribirseCompeticion
             Assert.True(createPO.SaleDialogo());
             createPO.ConfirmarDialogo();
 
-            var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
-            espera.Until(d => d.Url.Contains("detailinscripcion"));
-            Assert.Contains(padel, _driver.FindElement(By.Id("TablaCompeticionesInscritas")).Text);
-            Assert.Contains("Dolor de tobillo", _driver.FindElement(By.Id("TablaCompeticionesInscritas")).Text);
+            detailPO.EsperarPagina();
+            Assert.Equal("Peter", detailPO.Nombre());
+            Assert.Equal("Jackson", detailPO.Apellidos());
+            Assert.Equal("33333333C", detailPO.Dni());
+            Assert.Equal(emailCliente, detailPO.Email());
+            Assert.Equal("Bizum", detailPO.MetodoPago());
+            Assert.Contains("15,50", detailPO.PrecioTotal());
+            Assert.Contains(DateTime.Today.ToString("dd/MM/yyyy"), detailPO.FechaInscripcion());
+            Assert.True(detailPO.ComprobarTabla(new List<string[]>
+            {
+                new string[] { padel, "Pádel" }
+            }));
+            Assert.Contains("Dolor de tobillo", detailPO.TextoTabla());
         }
 
         // comprueba que se muestra un error al consultar una inscripcion inexistente
@@ -204,21 +246,7 @@ namespace AppForSEII.UIT.UC_InscribirseCompeticion
         {
             Login();
             _driver.Navigate().GoToUrl(_URI + "inscribirsecompeticion/detailinscripcion?InscripcionId=99999");
-            var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
-            var textoError = espera.Until(d =>
-            {
-                try
-                {
-                    var error = d.FindElements(By.Id("ErrorsShown"))
-                        .FirstOrDefault(e => e.Displayed && e.Text.Contains("No se ha encontrado"));
-                    return error?.Text;
-                }
-                catch (StaleElementReferenceException)
-                {
-                    return null;
-                }
-            });
-            Assert.Contains("No se ha encontrado", textoError);
+            Assert.True(detailPO.SaleError("No se ha encontrado"));
         }
     }
 }

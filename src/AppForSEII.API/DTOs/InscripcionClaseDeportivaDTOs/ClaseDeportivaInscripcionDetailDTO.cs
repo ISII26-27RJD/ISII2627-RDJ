@@ -8,7 +8,7 @@ namespace AppForSEII.Shared.ClassDTOs
     public class ClaseDeportivaInscripcionDetailDTO
     {
         // 1. CONSTRUCTOR
-        public ClaseDeportivaInscripcionDetailDTO(int id, DateTime fechaInscripcion, string nombreUsuario, string apellidosUsuario, string dni, string telefono, string datosPago, MetodoPagoTypes metodoPago, decimal precioTotal, IList<ClassInscriptionItemDTO> clasesInscritas)
+        public ClaseDeportivaInscripcionDetailDTO(int id, DateTime fechaInscripcion, string nombreUsuario, string apellidosUsuario, string dni, string telefono, MetodoPagoTypes metodoPago, decimal precioTotal, IList<ClassInscriptionItemDTO> clasesInscritas)
         {
             Id = id;
             FechaInscripcion = fechaInscripcion;
@@ -16,7 +16,6 @@ namespace AppForSEII.Shared.ClassDTOs
             ApellidosUsuario = apellidosUsuario;
             Dni = dni;
             Telefono = telefono;
-            DatosPago = datosPago;
             MetodoPago = metodoPago;
             PrecioTotal = precioTotal;
             ClasesInscritas = clasesInscritas;
@@ -30,8 +29,7 @@ namespace AppForSEII.Shared.ClassDTOs
         public string ApellidosUsuario { get; set; }
         public string Dni { get; set; }
         public string Telefono { get; set; }
-        // datos del pago y precio total
-        public string DatosPago { get; set; }
+        // metodo de pago y precio total
         public MetodoPagoTypes MetodoPago { get; set; }
         public decimal PrecioTotal { get; set; }
         // las clases a las que se ha apuntado
@@ -48,7 +46,6 @@ namespace AppForSEII.Shared.ClassDTOs
                    ApellidosUsuario == other.ApellidosUsuario &&
                    Dni == other.Dni &&
                    Telefono == other.Telefono &&
-                   DatosPago == other.DatosPago &&
                    MetodoPago == other.MetodoPago &&
                    PrecioTotal == other.PrecioTotal &&
                    (ClasesInscritas == null && other.ClasesInscritas == null ||
@@ -64,7 +61,6 @@ namespace AppForSEII.Shared.ClassDTOs
             hash.Add(ApellidosUsuario);
             hash.Add(Dni);
             hash.Add(Telefono);
-            hash.Add(DatosPago);
             hash.Add(MetodoPago);
             hash.Add(PrecioTotal);
             return hash.ToHashCode();

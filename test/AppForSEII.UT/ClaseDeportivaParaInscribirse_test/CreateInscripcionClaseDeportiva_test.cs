@@ -175,7 +175,6 @@ namespace AppForSEII.UT.ClaseDeportivaParaInscribirse_test
                 _customerNameSurname,
                 _dni,
                 _telefono,
-                _datosPago,
                 MetodoPagoTypes.Tarjeta,
                 40.0m,
                 new List<ClassInscriptionItemDTO>()

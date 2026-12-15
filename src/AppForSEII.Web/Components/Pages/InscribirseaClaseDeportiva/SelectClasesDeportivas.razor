@@ -228,7 +228,6 @@
         try
         {
             var resultado = await apiservice.GetClasesDeportivasParaInscribirseAsync(
-                null,
                 deporte,
                 monitor,
                 fromDate == null ? null : new DateTimeOffset(fromDate.Value),

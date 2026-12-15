@@ -217,8 +217,9 @@ namespace AppForSEII.API.Data
             //it saves the modification of dbcontext to the database
             dbContext.SaveChanges();
 
-            // suma 5 plazas libres a todas las clases deportivas cada vez que arranca la api
-            dbContext.Set<ClaseDeportiva>().ExecuteUpdate(s => s.SetProperty(c => c.PlazasDisponibles, c => c.PlazasDisponibles + 5));
+            // cada vez que arranca la api deja todas las clases deportivas con 10 plazas libres
+            // (el caso de uso dice que como mucho puede haber 30)
+            dbContext.Set<ClaseDeportiva>().ExecuteUpdate(s => s.SetProperty(c => c.PlazasDisponibles, 10));
         }
 
         public static void SeedInscripciones(ApplicationDbContext dbContext, ApplicationUser? user) 

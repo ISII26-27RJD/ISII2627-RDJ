@@ -43,9 +43,8 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             return CheckBodyTable(filasEsperadas, _tablaClases);
         }
 
-        //mira de una vez todos los datos de la inscripcion: cliente, pago, precio,
-        //que la fecha sea la de hoy y las clases de la tabla
-        //si le paso una clase, mira tambien que tenga esas observaciones
+        //mira los datos de la inscripcion, que la fecha sea la de hoy y las clases de la tabla
+        //y si le paso una clase, sus observaciones
         public bool ComprobarDetalle(string nombre, string apellidos, string dni, string email,
             string metodoPago, string precioTotal, List<string[]> filasEsperadas,
             string? clase = null, string? observaciones = null)
@@ -67,7 +66,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             return result;
         }
 
-        //las observaciones de una clase de la tabla (son la columna 6, la 5 empezando en 0)
+        //las observaciones de una clase de la tabla
         public string ObservacionesDe(string descripcion)
         {
             WaitForBeingVisible(_tablaClases);

@@ -94,8 +94,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         //elige las plazas en el desplegable de esa clase y le da a añadir
         public void AñadirClase(string descripcion, int plazas)
         {
-            //si blazor vuelve a pintar la tabla justo cuando busco la fila, la fila vieja ya no vale
-            //y salta StaleElementReferenceException. con esta espera, si pasa, la vuelve a buscar
+            //si blazor vuelve a pintar la tabla la fila vieja ya no vale, asi que la vuelve a buscar
             var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
             espera.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
 
@@ -143,9 +142,8 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         }
 
 
-        //mira de una vez todo el carrito:
-        //que esten justo esas clases (ni mas ni menos) y que su boton de añadir este desactivado,
-        //el precio total, y que el boton de inscribirse solo este activo si hay alguna clase
+        //mira que en el carrito esten esas clases con su boton de añadir desactivado,
+        //el precio total y que el boton de inscribirse este activo si hay clases
         public bool ComprobarCarrito(List<string> clasesEsperadas, string precioTotal)
         {
             WaitForBeingVisible(_carrito);

@@ -38,10 +38,12 @@ namespace AppForSEII.Shared.ClassDTOs
         // 3. COMPARAR
         // Equals compara dos DTO por sus datos, lo uso en los Assert.Equal de las pruebas
         // las clases las compara una a una con SequenceEqual
+        // la fecha la compara con un margen de 1 minuto
         public override bool Equals(object? obj)
         {
             return obj is ClaseDeportivaInscripcionDetailDTO other &&
                    Id == other.Id &&
+                   CompareDate(FechaInscripcion, other.FechaInscripcion) &&
                    NombreUsuario == other.NombreUsuario &&
                    ApellidosUsuario == other.ApellidosUsuario &&
                    Dni == other.Dni &&
@@ -50,6 +52,12 @@ namespace AppForSEII.Shared.ClassDTOs
                    PrecioTotal == other.PrecioTotal &&
                    (ClasesInscritas == null && other.ClasesInscritas == null ||
                     ClasesInscritas != null && other.ClasesInscritas != null && ClasesInscritas.SequenceEqual(other.ClasesInscritas));
+        }
+
+        // mira si dos fechas se llevan menos de 1 minuto
+        protected bool CompareDate(DateTime date1, DateTime date2)
+        {
+            return (date1 - date2).Duration() < new TimeSpan(0, 1, 0);
         }
 
         // si se cambia Equals hay que cambiar tambien GetHashCode

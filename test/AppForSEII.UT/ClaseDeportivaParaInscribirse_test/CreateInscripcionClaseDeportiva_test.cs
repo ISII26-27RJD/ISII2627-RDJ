@@ -168,9 +168,10 @@ namespace AppForSEII.UT.ClaseDeportivaParaInscribirse_test
                 new List<ClassInscriptionCreateItemDTO>() { new ClassInscriptionCreateItemDTO(2, 2, "Con ganas de empezar") });
 
             // lo que tiene que devolver: la inscripcion 2 (la 1 ya estaba) con 40 euros
+            // la fecha es la de ahora
             var expectedDetailDTO = new ClaseDeportivaInscripcionDetailDTO(
                 2,
-                DateTime.Today,
+                DateTime.Now,
                 _userName,
                 _customerNameSurname,
                 _dni,

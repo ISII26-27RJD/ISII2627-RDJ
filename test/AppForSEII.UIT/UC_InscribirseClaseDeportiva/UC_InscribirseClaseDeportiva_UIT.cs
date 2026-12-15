@@ -188,9 +188,9 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             selectPO.AñadirClase(claseTenis, 1);
 
             //estan las dos en el carrito con el precio bien
-            //y el boton de añadir del pádel se desactiva para no meterla dos veces
-            Assert.True(selectPO.ComprobarCarrito(new List<string> { clasePadel, claseTenis }, "26,50")
-                && !selectPO.BotonAñadirActivo(clasePadel),
+            //y sus botones de añadir se desactivan para no meterlas dos veces
+            var clasesEsperadas = new List<string> { clasePadel, claseTenis };
+            Assert.True(selectPO.ComprobarCarrito(clasesEsperadas, "26,50"),
                 "Error: el carrito no tiene las clases o el precio que tocan");
         }
 
@@ -207,7 +207,8 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             selectPO.QuitarClase(claseTenis);
 
             //se queda solo el pádel con su precio
-            Assert.True(selectPO.ComprobarCarrito(new List<string> { clasePadel }, "16,00"),
+            var clasesEsperadas = new List<string> { clasePadel };
+            Assert.True(selectPO.ComprobarCarrito(clasesEsperadas, "16,00"),
                 "Error: no se ha quitado bien la clase del carrito");
         }
 
@@ -223,8 +224,8 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             selectPO.QuitarTodas();
 
             //el carrito se queda vacio, a cero, y el boton de inscribirse desactivado
-            Assert.True(selectPO.ComprobarCarrito(new List<string>(), "0,00")
-                && !selectPO.BotonInscribirseActivo(),
+            var clasesEsperadas = new List<string>();
+            Assert.True(selectPO.ComprobarCarrito(clasesEsperadas, "0,00"),
                 "Error: con el carrito vacio se puede seguir");
         }
 
@@ -281,8 +282,8 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             createPO.RellenarFormulario(telefonoCliente, metodoPago, "");
             createPO.PulsarGuardar();
 
-            //sale el error y sigo en la misma pagina, no se ha guardado nada
-            Assert.True(createPO.SaleErrorDeDatos() && _driver.Url.Contains("createinscripcion"),
+            //sale el error (solo sale en el create, asi que no se ha guardado nada)
+            Assert.True(createPO.SaleErrorDeDatos(),
                 "Error: deja guardar sin los datos del pago");
         }
 
@@ -305,8 +306,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
                 new string[] { clasePadel, deportePadel, nivelPadel }
             };
             Assert.True(createPO.ComprobarResumen(nombreCliente, apellidosCliente, dniCliente, emailCliente,
-                filasEsperadas, "16,00")
-                && createPO.Observaciones(clasePadel) == observacionesPadel,
+                filasEsperadas, "16,00", clasePadel, observacionesPadel),
                 "Error: al volver del select se ha perdido algo");
         }
 
@@ -320,8 +320,8 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             createPO.PulsarGuardar();
             createPO.CancelarDialogo();
 
-            //se cierra el dialogo y sigo en el create
-            Assert.True(createPO.DialogoCerrado() && _driver.Url.Contains("createinscripcion"),
+            //se cierra el dialogo y sigo en el create sin haber guardado
+            Assert.True(createPO.DialogoCerradoSinGuardar(),
                 "Error: al cancelar el dialogo no se queda en el resumen");
         }
 
@@ -347,8 +347,7 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
                 new string[] { clasePadel, deportePadel }
             };
             Assert.True(detailPO.ComprobarDetalle(nombreCliente, apellidosCliente, dniCliente, emailCliente,
-                metodoPago, "16,00", filasEsperadas)
-                && detailPO.ObservacionesDe(clasePadel) == observacionesPadel,
+                metodoPago, "16,00", filasEsperadas, clasePadel, observacionesPadel),
                 "Error: el detalle de la inscripcion no esta bien");
         }
 

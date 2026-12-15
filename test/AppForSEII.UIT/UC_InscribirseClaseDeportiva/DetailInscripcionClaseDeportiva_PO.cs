@@ -45,8 +45,10 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
 
         //mira de una vez todos los datos de la inscripcion: cliente, pago, precio,
         //que la fecha sea la de hoy y las clases de la tabla
+        //si le paso una clase, mira tambien que tenga esas observaciones
         public bool ComprobarDetalle(string nombre, string apellidos, string dni, string email,
-            string metodoPago, string precioTotal, List<string[]> filasEsperadas)
+            string metodoPago, string precioTotal, List<string[]> filasEsperadas,
+            string? clase = null, string? observaciones = null)
         {
             WaitForBeingVisible(_datosCliente);
             bool result = true;
@@ -58,6 +60,10 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             result = result && PrecioTotal().Contains(precioTotal);
             result = result && FechaInscripcion().Contains(DateTime.Today.ToString("dd/MM/yyyy"));
             result = result && ComprobarTablaClases(filasEsperadas);
+            if (clase != null)
+            {
+                result = result && ObservacionesDe(clase) == observaciones;
+            }
             return result;
         }
 

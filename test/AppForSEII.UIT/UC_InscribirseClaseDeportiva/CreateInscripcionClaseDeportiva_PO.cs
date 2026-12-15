@@ -116,8 +116,9 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         public string PrecioTotal() => _driver.FindElement(_precioTotal).Text;
 
         //mira de una vez los datos del cliente, las clases de la tabla y el precio total
+        //si le paso una clase, mira tambien que tenga esas observaciones
         public bool ComprobarResumen(string nombre, string apellidos, string dni, string email,
-            List<string[]> filasEsperadas, string precioTotal)
+            List<string[]> filasEsperadas, string precioTotal, string? clase = null, string? observaciones = null)
         {
             bool result = true;
             result = result && Nombre() == nombre;
@@ -126,6 +127,10 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             result = result && Email() == email;
             result = result && ComprobarTablaClases(filasEsperadas);
             result = result && PrecioTotal().Contains(precioTotal);
+            if (clase != null)
+            {
+                result = result && Observaciones(clase) == observaciones;
+            }
             return result;
         }
 
@@ -166,5 +171,12 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         }
 
         public bool DialogoCerrado() => !_driver.FindElements(_dialogo).Any();
+
+        //el dialogo se ha cerrado y sigo en el resumen sin haber guardado
+        //(miro la url porque si se guardara iria al details, y ahi tampoco hay dialogo)
+        public bool DialogoCerradoSinGuardar()
+        {
+            return DialogoCerrado() && _driver.Url.Contains("createinscripcion");
+        }
     }
 }

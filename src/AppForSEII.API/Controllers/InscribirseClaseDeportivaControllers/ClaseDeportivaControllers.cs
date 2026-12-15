@@ -32,14 +32,13 @@ namespace AppForSEII.API.Controllers
         }
 
         // 3. GET DE LAS CLASES PARA INSCRIBIRSE (select y FA1)
-        // devuelve las clases que tienen plazas libres y se pueden filtrar por nombre,
+        // devuelve las clases que tienen plazas libres y se pueden filtrar por
         // tipo de deporte, monitor y fechas. si un filtro viene vacio no se filtra por el
         [HttpGet]
         [Route("[action]")]
         [ProducesResponseType(typeof(IList<ClaseDeportivaParaInscribirseDTO>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
         public async Task<ActionResult> GetClasesDeportivasParaInscribirse(
-            string? filtroNombre,
             string? filtroTipoDeporte,
             string? filtroMonitor,
             DateTime? fromDate,
@@ -58,8 +57,7 @@ namespace AppForSEII.API.Controllers
             var query = _context.ClasesDeportivas
                 .Include(c => c.TipoDeporte)
                 .Where(c => 
-                    (filtroNombre == null || c.Descripcion.Contains(filtroNombre))
-                    && (filtroTipoDeporte == null || c.TipoDeporte.Nombre.Equals(filtroTipoDeporte))
+                    (filtroTipoDeporte == null || c.TipoDeporte.Nombre.Equals(filtroTipoDeporte))
                     // el monitor lo busco sin mirar mayusculas, asi vale "carlos" o "Carlos"
                     && (filtroMonitor == null || c.Monitor.ToLower().Contains(filtroMonitor.ToLower()))
                     && (fromDate == null || c.FechaHora.Date >= fromDate.Value.Date)
@@ -108,7 +106,6 @@ namespace AppForSEII.API.Controllers
                     i.ApellidosUsuario,
                     i.DNI,
                     i.Telefono,
-                    i.DatosPago,
                     (MetodoPagoTypes)i.MetodoPago,
                     i.PrecioTotal,
                     i.ClasesInscritas.Select(ci => new ClassInscriptionItemDTO(
@@ -140,6 +137,7 @@ namespace AppForSEII.API.Controllers
         [Route("[action]")]
         [ProducesResponseType(typeof(ClaseDeportivaInscripcionDetailDTO), (int)HttpStatusCode.Created)]
         [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
+        [ProducesResponseType(typeof(string), (int)HttpStatusCode.Conflict)]
         public async Task<ActionResult> CreateInscripcionClaseDeportiva(ClaseDeportivaInscripcionForCreateDTO inscripcionForCreate)
         {
             // tiene que haber por lo menos una clase
@@ -228,7 +226,18 @@ namespace AppForSEII.API.Controllers
 
             // guardo la inscripcion (y con ella sus clases inscritas)
             _context.Add(inscription);
-            await _context.SaveChangesAsync();
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                // si falla la base de datos al guardar no se guarda nada y devuelvo 409
+                _logger.LogError(ex.Message);
+                ModelState.AddModelError("Inscripcion", "Error! Ha habido un error al guardar tu inscripcion, por favor, intentalo mas tarde");
+                return Conflict("Error" + ex.Message);
+            }
 
             // preparo el detalle de lo que se ha guardado para devolverlo
             var resultDetail = new ClaseDeportivaInscripcionDetailDTO(
@@ -238,7 +247,6 @@ namespace AppForSEII.API.Controllers
                 inscription.ApellidosUsuario,
                 inscription.DNI,
                 inscription.Telefono,
-                inscription.DatosPago,
                 inscripcionForCreate.MetodoPago,
                 inscription.PrecioTotal,
                 inscription.ClasesInscritas.Select(ci => {

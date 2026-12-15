@@ -57,9 +57,9 @@ namespace AppForSEII.API.Models
         [System.ComponentModel.DataAnnotations.Display(Name = "Nivel")]
         public string Nivel { get; set; }
 
-        // las plazas libres no pueden ser negativas
+        // las plazas libres van de 0 a 30 (el caso de uso dice 30 como maximo)
         [Required]
-        [Range(0, int.MaxValue, ErrorMessage = "Las plazas disponibles no pueden ser negativas.")]
+        [Range(0, 30, ErrorMessage = "Las plazas disponibles tienen que estar entre 0 y 30.")]
         [System.ComponentModel.DataAnnotations.Display(Name = "Plazas Disponibles")]
         public int PlazasDisponibles { get; set; }
 

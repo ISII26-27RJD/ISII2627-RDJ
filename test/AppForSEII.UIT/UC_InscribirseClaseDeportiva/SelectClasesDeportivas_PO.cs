@@ -94,12 +94,25 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         //elige las plazas en el desplegable de esa clase y le da a añadir
         public void AñadirClase(string descripcion, int plazas)
         {
-            var desplegable = new SelectElement(FilaDeClase(descripcion).FindElement(By.TagName("select")));
-            desplegable.SelectByValue(plazas.ToString());
+            //si blazor vuelve a pintar la tabla justo cuando busco la fila, la fila vieja ya no vale
+            //y salta StaleElementReferenceException. con esta espera, si pasa, la vuelve a buscar
+            var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
+            espera.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
+
+            espera.Until(d =>
+            {
+                var desplegable = new SelectElement(FilaDeClase(descripcion).FindElement(By.TagName("select")));
+                desplegable.SelectByValue(plazas.ToString());
+                return true;
+            });
             Thread.Sleep(1500);
 
             //la fila se vuelve a pintar al cambiar las plazas, asi que la busco otra vez
-            FilaDeClase(descripcion).FindElement(By.TagName("button")).Click();
+            espera.Until(d =>
+            {
+                FilaDeClase(descripcion).FindElement(By.TagName("button")).Click();
+                return true;
+            });
             Thread.Sleep(1500);
         }
 
@@ -129,10 +142,6 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             return _driver.FindElement(_precioTotal).Text;
         }
 
-        public bool CarritoContiene(string descripcion)
-        {
-            return _driver.FindElement(_carrito).Text.Contains(descripcion);
-        }
 
         //mira de una vez todo el carrito:
         //que esten justo esas clases (ni mas ni menos) y que su boton de añadir este desactivado,

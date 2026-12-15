@@ -153,14 +153,6 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             return errores.Any(e => e.Displayed && !string.IsNullOrWhiteSpace(e.Text));
         }
 
-        // 9. EL DIALOGO DE CONFIRMAR
-        // es la ventanita que pregunta si quieres guardar o no
-        public bool SaleDialogo()
-        {
-            WaitForBeingVisible(_dialogo);
-            return _driver.FindElement(_dialogo).Displayed;
-        }
-
         public void ConfirmarDialogo() => PressOkModalDialog();
 
         public void CancelarDialogo()

@@ -94,12 +94,24 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
         //elige las plazas en el desplegable de esa clase y le da a añadir
         public void AñadirClase(string descripcion, int plazas)
         {
-            var desplegable = new SelectElement(FilaDeClase(descripcion).FindElement(By.TagName("select")));
-            desplegable.SelectByValue(plazas.ToString());
+            //si blazor vuelve a pintar la tabla la fila vieja ya no vale, asi que la vuelve a buscar
+            var espera = new WebDriverWait(_driver, TimeSpan.FromSeconds(30));
+            espera.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
+
+            espera.Until(d =>
+            {
+                var desplegable = new SelectElement(FilaDeClase(descripcion).FindElement(By.TagName("select")));
+                desplegable.SelectByValue(plazas.ToString());
+                return true;
+            });
             Thread.Sleep(1500);
 
             //la fila se vuelve a pintar al cambiar las plazas, asi que la busco otra vez
-            FilaDeClase(descripcion).FindElement(By.TagName("button")).Click();
+            espera.Until(d =>
+            {
+                FilaDeClase(descripcion).FindElement(By.TagName("button")).Click();
+                return true;
+            });
             Thread.Sleep(1500);
         }
 
@@ -129,12 +141,9 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             return _driver.FindElement(_precioTotal).Text;
         }
 
-        public bool CarritoContiene(string descripcion)
-        {
-            return _driver.FindElement(_carrito).Text.Contains(descripcion);
-        }
 
-        //mira de una vez que en el carrito esten justo esas clases (ni mas ni menos) y el precio total
+        //mira que en el carrito esten esas clases con su boton de añadir desactivado,
+        //el precio total y que el boton de inscribirse este activo si hay clases
         public bool ComprobarCarrito(List<string> clasesEsperadas, string precioTotal)
         {
             WaitForBeingVisible(_carrito);
@@ -143,8 +152,10 @@ namespace AppForSEII.UIT.UC_InscribirseClaseDeportiva
             foreach (var clase in clasesEsperadas)
             {
                 result = result && lineas.Any(l => l.Text.Contains(clase));
+                result = result && !BotonAñadirActivo(clase);
             }
             result = result && PrecioTotal().Contains(precioTotal);
+            result = result && BotonInscribirseActivo() == clasesEsperadas.Any();
             return result;
         }
 

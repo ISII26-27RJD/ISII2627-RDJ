@@ -105,10 +105,52 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
         {
             return new List<object[]>
             {
-                new object[] { null, null, null, 2 },         // Sin filtros: devuelve las 2 competiciones
-                new object[] { "Albacete", null, null, 1 },   // Filtrando por nombre exacto
-                new object[] { null, "Running", null, 1 }     // Filtrando por tipo de deporte exacto
+                new object[] { null, null, null, 2 },               // Sin filtros: devuelve las 2 competiciones
+                new object[] { "Albacete", null, null, 1 },         // Filtrando por nombre exacto
+                new object[] { null, "Running", null, 1 },          // Filtrando por tipo de deporte exacto
+                new object[] { null, null, "Parque", 1 },           // Filtrando por lugar (Flujo Alternativo 1)
+                new object[] { null, "Running", "Parque", 1 },      // Filtrando por tipo de deporte y lugar
+                new object[] { null, null, "Madrid", 0 }            // Sin coincidencias (Flujo Alternativo 0)
             };
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Unit Testing")]
+        public async Task GetCompetitionsForRegistration_ExcludesFullCompetitions_test()
+        {
+            // Arrange: competición con 1 plaza ya ocupada por una inscripción
+            var tipoDeporte = _context.TiposDeportes.First();
+            var competicionLlena = new Competicion("Estadio Lleno", new DateTime(2026, 8, 10), 1, 30.0m, tipoDeporte.Id, "Carrera Completa");
+            competicionLlena.CompeticionesInscritas = new List<CompeticionInscrita>();
+            _context.Add(competicionLlena);
+            _context.SaveChanges();
+
+            var inscripcionExistente = new Inscripcion(
+                "usuario1",
+                "Apellidos",
+                "12345678A",
+                "600000000",
+                DateTime.Now,
+                MetodoPago.Bizum,
+                30.0m,
+                "600000000");
+            inscripcionExistente.CompeticionesInscritas = new List<CompeticionInscrita>
+            {
+                new CompeticionInscrita(competicionLlena.Id, 0, null)
+            };
+            _context.Add(inscripcionExistente);
+            _context.SaveChanges();
+
+            var mock = new Mock<ILogger<GetInscribirCompeticion>>();
+            var controller = new GetInscribirCompeticion(_context, mock.Object);
+
+            // Act
+            var result = await controller.GetCompetitionsForRegistration(null, null, "Estadio Lleno");
+
+            // Assert
+            var okResult = Assert.IsType<OkObjectResult>(result);
+            var competitionsActual = Assert.IsType<List<CompeticionParaInscribirseDTO>>(okResult.Value);
+            Assert.Empty(competitionsActual);
         }
 
 // Caso de error: se pide una inscripción cuyo Id no existe
@@ -187,6 +229,23 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
             var okResult = Assert.IsType<OkObjectResult>(result);
             var detalleActual = Assert.IsType<CompeticionInscripcionDetailDTO>(okResult.Value);
             Assert.Equal(inscripcion.Id, detalleActual.Id);
+            Assert.Equal(inscripcion.FechaInscripcion, detalleActual.FechaInscripcion);
+            Assert.Equal("usuario1", detalleActual.NombreUsuario);
+            Assert.Equal("Apellidos", detalleActual.ApellidosUsuario);
+            Assert.Equal("12345678A", detalleActual.Dni);
+            Assert.Equal("600000000", detalleActual.Telefono);
+            Assert.Equal("DatosPago", detalleActual.DatosPago);
+            Assert.Equal(MetodoPagoTypes.TarjetaCreditoDebito, detalleActual.MetodoPago);
+            Assert.Equal(15.0m, detalleActual.PrecioTotal);
+
+            var itemActual = Assert.Single(detalleActual.CompeticionesInscritas);
+            Assert.Equal(competicion.Id, itemActual.CompeticionId);
+            Assert.Equal("Albacete", itemActual.Nombre);
+            Assert.Equal("Running", itemActual.TipoDeporte);
+            Assert.Equal(competicion.Fecha, itemActual.Fecha);
+            Assert.Equal("Parque", itemActual.Lugar);
+            Assert.Equal(15.0m, itemActual.Precio);
+            Assert.Equal("Ninguna", itemActual.Observaciones);
         }
 
 //caso error: el DTO llega sin ninguna competición
@@ -356,7 +415,15 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
             var createdResult = Assert.IsType<CreatedAtActionResult>(result);
             var detalleActual = Assert.IsType<CompeticionInscripcionDetailDTO>(createdResult.Value);
             Assert.Equal("usuario1", detalleActual.NombreUsuario);
+            Assert.Equal("Apellidos", detalleActual.ApellidosUsuario);
+            Assert.Equal("12345678A", detalleActual.Dni);
+            Assert.Equal("600000000", detalleActual.Telefono);
+            Assert.Equal("DatosPago", detalleActual.DatosPago);
+            Assert.Equal(MetodoPagoTypes.TarjetaCreditoDebito, detalleActual.MetodoPago);
+            Assert.Equal(20.0m, detalleActual.PrecioTotal);
+            Assert.True(detalleActual.Id > 0);
             Assert.Single(detalleActual.CompeticionesInscritas);
+            Assert.NotNull(_context.Inscripciones.Find(detalleActual.Id));
         }
 
 // Caso de error: se intenta crear una inscripción sin competiciones

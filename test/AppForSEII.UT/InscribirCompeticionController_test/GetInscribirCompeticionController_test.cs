@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AppForSEII.API.Data;
 using AppForSEII.API.Controllers;
 using AppForSEII.API.Models;
 using AppForSEII.Shared.CompetitionDTOs;
@@ -17,6 +18,24 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
     public class GetInscribirCompeticionController_test : AppForSEII4SqliteUT
     {
         private readonly ITestOutputHelper _output;
+
+        private sealed class OptionalCompetitionTypeDbContext : ApplicationDbContext
+        {
+            public OptionalCompetitionTypeDbContext(DbContextOptions<ApplicationDbContext> options)
+                : base(options)
+            {
+            }
+
+            protected override void OnModelCreating(ModelBuilder builder)
+            {
+                base.OnModelCreating(builder);
+                builder.Entity<Competicion>()
+                    .HasOne(competition => competition.TipoDeporte)
+                    .WithMany(sportType => sportType.Competiciones)
+                    .HasForeignKey(competition => competition.TipoDeporteId)
+                    .IsRequired(false);
+            }
+        }
 
         public GetInscribirCompeticionController_test(ITestOutputHelper output)
         {
@@ -56,6 +75,30 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
             var okResult = Assert.IsType<OkObjectResult>(result);
             var competitionsActual = Assert.IsType<List<CompeticionParaInscribirseDTO>>(okResult.Value);
             Assert.Equal(expectedCount, competitionsActual.Count);
+
+            if (competitionName == null && sportType == null && location == null)
+            {
+                Assert.Collection(
+                    competitionsActual,
+                    competition =>
+                    {
+                        Assert.Equal(1, competition.Id);
+                        Assert.Equal("Albacete", competition.Name);
+                        Assert.Equal("Running", competition.SportType);
+                        Assert.Equal(new DateTime(2026, 6, 15), competition.Date);
+                        Assert.Equal("Parque", competition.Location);
+                        Assert.Equal(20.0, competition.Price);
+                    },
+                    competition =>
+                    {
+                        Assert.Equal(2, competition.Id);
+                        Assert.Equal("Toledo", competition.Name);
+                        Assert.Equal("Ciclismo", competition.SportType);
+                        Assert.Equal(new DateTime(2026, 7, 20), competition.Date);
+                        Assert.Equal("Circuito", competition.Location);
+                        Assert.Equal(50.0, competition.Price);
+                    });
+            }
         }
 
         public static IEnumerable<object[]> TestCasesFor_GetCompetitions()
@@ -376,6 +419,55 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
             var conflictResult = Assert.IsType<ConflictObjectResult>(result);
             string mensajeError = Assert.IsType<string>(conflictResult.Value);
             Assert.NotNull(mensajeError);
+        }
+
+        [Fact]
+        [Trait("LevelTesting", "Unit Testing")]
+        public async Task CreateCompeticionInscripcion_NullSportType_UsesEmptyTypeName_test()
+        {
+            const int competicionId = 999;
+            const int tipoDeporteIdInexistente = 9999;
+            const string nombreCompeticion = "Competicion sin tipo";
+            const string lugarCompeticion = "Albacete";
+            var fecha = DateTime.Today.AddDays(10);
+
+            await _context.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = OFF;");
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO \"Competiciones\" (\"Id\", \"Nombre\", \"Lugar\", \"Fecha\", \"Plazas\", \"Precio\", \"TipoDeporteId\") VALUES ({competicionId}, {nombreCompeticion}, {lugarCompeticion}, {fecha}, {10}, {20.0m}, {tipoDeporteIdInexistente})");
+            await _context.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = ON;");
+
+            var dtoParaCrear = new CompeticionInscripcionForCreateDTO
+            {
+                NombreUsuario = "usuario1",
+                ApellidosUsuario = "Apellidos",
+                Dni = "12345678A",
+                Telefono = "600000000",
+                DatosPago = "DatosPago",
+                MetodoPago = MetodoPagoTypes.TarjetaCreditoDebito,
+                CompeticionesInscritas = new List<CompeticionInscritaCreateItemDTO>
+                {
+                    new()
+                    {
+                        CompeticionId = competicionId,
+                        ProblemasFisicos = "Ninguna"
+                    }
+                }
+            };
+            using var optionalContext = new OptionalCompetitionTypeDbContext(_contextOptions);
+            var controller = new GetInscribirCompeticion(optionalContext, Mock.Of<ILogger<GetInscribirCompeticion>>());
+
+            var result = await controller.CreateCompeticionInscripcion(dtoParaCrear);
+
+            var createdResult = Assert.IsType<CreatedAtActionResult>(result);
+            var detalleActual = Assert.IsType<CompeticionInscripcionDetailDTO>(createdResult.Value);
+            var competicionActual = Assert.Single(detalleActual.CompeticionesInscritas);
+            Assert.Equal(competicionId, competicionActual.CompeticionId);
+            Assert.Equal(nombreCompeticion, competicionActual.Nombre);
+            Assert.Equal(string.Empty, competicionActual.TipoDeporte);
+            Assert.Equal(fecha, competicionActual.Fecha);
+            Assert.Equal(lugarCompeticion, competicionActual.Lugar);
+            Assert.Equal(20.0m, competicionActual.Precio);
+            Assert.Equal("Ninguna", competicionActual.Observaciones);
         }
     }
 }

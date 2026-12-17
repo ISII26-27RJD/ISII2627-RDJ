@@ -331,6 +331,30 @@ namespace AppForSEII.API.Data
                 pistasSet.Add(nuevaPistaTenis);
             }
 
+            //"Pista Padel Mesa" EXAMEN SPRINT 2
+            if (!pistasSet.Any(p => p.NombrePista == "Pista Padel Mesa")) {
+                var nuevaPista2 = new Pista {
+                    NombrePista = "Pista Padel Mesa",
+                    NPersonas = 4,
+                    Precio = 15.50m,
+                    Stock = 1,
+                    TipoDeporte = tipoPadel // Pasamos objeto entero
+                };
+                pistasSet.Add(nuevaPista2);
+            }
+
+            //"Pista Padel Cubierta" EXAMEN SPRINT 2
+            if (!pistasSet.Any(p => p.NombrePista == "Pista Padel Cubierta")) {
+                var nuevaPista3 = new Pista {
+                    NombrePista = "Pista Padel Cubierta",
+                    NPersonas = 4,
+                    Precio = 15.50m,
+                    Stock = 1,
+                    TipoDeporte = tipoPadel // Pasamos objeto entero
+                };
+                pistasSet.Add(nuevaPista3);
+            }
+
             /*
             
             //ESTE BLOQUE ESTA OBSOLETO, PERO ES UNA MARCA DE LO QUE ANTES SE USABA PARA AÑADIR EN LA COLA DE ESPERA PARA LA BASE DE DATOS

@@ -156,6 +156,7 @@ namespace AppForSEII.API.Controllers
                 return Unauthorized("Usuario no autenticado.");
             }
 
+
             var currentUser = await _context.Users.OfType<ApplicationUser>()
             .FirstOrDefaultAsync(u => u.UserName == reservaForCreate.ClienteEmail
                                     || u.Email == reservaForCreate.ClienteEmail);
@@ -189,6 +190,13 @@ namespace AppForSEII.API.Controllers
                 if (pistaReal == null)
                 {
                     ModelState.AddModelError("PistaNoEncontrada", $"La pista con ID {itemDTO.IdPista} no existe.");
+                    return BadRequest(new ValidationProblemDetails(ModelState));
+                }
+
+                //EXAMEN SPRINT 2 17/12/2026
+                if (pistaReal.NombrePista.EndsWith("Mesa") || pistaReal.NombrePista.EndsWith("Cubierta"))
+                {
+                    ModelState.AddModelError("NombrePista", "Error: los tipos de pista especificados están temporalmente no disponibles.");
                     return BadRequest(new ValidationProblemDetails(ModelState));
                 }
 

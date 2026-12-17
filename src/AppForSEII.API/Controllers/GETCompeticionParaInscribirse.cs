@@ -35,7 +35,7 @@ namespace AppForSEII.API.Controllers
         [Route("[action]")]
         [ProducesResponseType(typeof(IList<CompeticionParaInscribirseDTO>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
-        public async Task<ActionResult> GetCompetitionsForRegistration(string? competitionName, string? sportType, string? location)
+        public async Task<ActionResult> GetCompetitionsForRegistration(string? competitionName, string? sportType, string? location) //corregir filtro nombre
         {
             IList<CompeticionParaInscribirseDTO> selectCompetitions = await _context.Competiciones
                 .Include(c => c.TipoDeporte)
@@ -168,6 +168,10 @@ namespace AppForSEII.API.Controllers
                 if (competicion == null || competicion.NumberOfInscriptions >= competicion.Plazas)
                 {
                     ModelState.AddModelError("CompeticionesInscritas", $"Error! La competición con id '{item.CompeticionId}' no existe o no tiene plazas libres disponibles.");
+                }
+                else if(!competicion.Nombre.EndsWith("Regional") && !competicion.Nombre.EndsWith("Local"))
+                {
+                    ModelState.AddModelError("CompeticionesInscritas", $"Error: Los tipos de competiciones indicados no se celebran actualmente.");
                 }
                 else
                 {

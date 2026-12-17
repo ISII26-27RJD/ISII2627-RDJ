@@ -27,7 +27,7 @@ namespace AppForSEII.UT.ClaseDeportivaParaInscribirse_test
         private const string _deporte2Nombre = "Natacion";
 
         // las 4 clases
-        private const string _clase1Nombre = "Tenis Iniciacion";
+        private const string _clase1Nombre = "Tenis";
         private const string _clase2Nombre = "Tenis Avanzado";
         private const string _clase3Nombre = "Natacion Infantil";
         private const string _clase4Nombre = "Natacion Sin Plazas";
@@ -51,8 +51,10 @@ namespace AppForSEII.UT.ClaseDeportivaParaInscribirse_test
             {
                 new ClaseDeportiva(_clase1Nombre, DateTime.Today.AddDays(2), "Carlos Garcia", "Iniciacion", 1, 15.0m, tiposDeporte[0].Id, "Pista 1"),
                 new ClaseDeportiva(_clase2Nombre, DateTime.Today.AddDays(3), "Carlos Garcia", "Avanzado", 10, 20.0m, tiposDeporte[0].Id, "Pista 1"),
-                new ClaseDeportiva(_clase3Nombre, DateTime.Today.AddDays(4), "Ana Lopez", "Infantil", 15, 12.0m, tiposDeporte[1].Id, "Piscina"),
-                new ClaseDeportiva(_clase4Nombre, DateTime.Today.AddDays(3), "Ana Lopez", "General", 0, 10.0m, tiposDeporte[1].Id, "Piscina")
+                new ClaseDeportiva(_clase3Nombre, DateTime.Today.AddDays(4), "Ana Lopez", "Infantil", 10, 12.0m, tiposDeporte[1].Id, "Piscina"),
+                new ClaseDeportiva(_clase4Nombre, DateTime.Today.AddDays(3), "Ana Lopez", "General", 0, 10.0m, tiposDeporte[1].Id, "Piscina"),
+                new ClaseDeportiva("Tenis Remota", DateTime.Today.AddDays(3), "Carlos Garcia", "Avanzado", 10, 20.0m, tiposDeporte[0].Id, "Pista 1")
+
             };
             _context.AddRange(clases);
             _context.SaveChanges();
@@ -111,6 +113,11 @@ namespace AppForSEII.UT.ClaseDeportivaParaInscribirse_test
                 MetodoPagoTypes.Tarjeta,
                 new List<ClassInscriptionCreateItemDTO> { new ClassInscriptionCreateItemDTO(4, 1, "Observacion") });
 
+            var examen1 = new ClaseDeportivaInscripcionForCreateDTO(
+                _userName, _customerNameSurname, _dni, _telefono, _datosPago,
+                MetodoPagoTypes.Tarjeta,
+                new List<ClassInscriptionCreateItemDTO> { new ClassInscriptionCreateItemDTO(5, 1, "Observacion") });
+
             // todos los casos juntos (lo que se manda - el error que tiene que salir)
             var allTests = new List<object[]>
             {
@@ -118,7 +125,10 @@ namespace AppForSEII.UT.ClaseDeportivaParaInscribirse_test
                 new object[] { inscripcionClasesNull, "Error! Debes incluir al menos una clase deportiva" },
                 new object[] { inscripcionUsuarioNoRegistrado, "Error! El nombre de usuario no esta registrado" },
                 new object[] { inscripcionClaseNoExiste, "Error! La clase deportiva '999' no esta disponible" },
-                new object[] { inscripcionClaseSinPlazas, "Error! La clase deportiva '4' no esta disponible" }
+                new object[] { inscripcionClaseSinPlazas, "Error! La clase deportiva '4' no esta disponible" },
+
+                new object[] { examen1, "Error: el tipo de clase deportiva seleccionado no esta disponible en el sistema" }
+
             };
 
             return allTests;

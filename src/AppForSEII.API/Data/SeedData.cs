@@ -206,6 +206,10 @@ namespace AppForSEII.API.Data
             // clases deportivas de ejemplo (caso de uso inscribirse a clases deportivas)
             // solo se crean si no estan ya en la base de datos
             var clasesSet = dbContext.Set<ClaseDeportiva>();
+
+            if (clasesSet.FirstOrDefault(c => c.Descripcion == "Tenis Remota") == null) {
+                clasesSet.Add(new ClaseDeportiva("Tenis Remota", DateTime.Now.AddDays(5).Date.AddHours(10), "Gonzalo", "facil", 10, 10.50m, tiposDeporte[1].Id, "Pista Exterior Tenis — Campus"));
+            }
             if (clasesSet.FirstOrDefault(c => c.Descripcion == "Clase introductoria de pádel para principiantes.") == null) {
                 clasesSet.Add(new ClaseDeportiva("Clase introductoria de pádel para principiantes.", DateTime.Now.AddDays(3).Date.AddHours(10), "Carlos Ruiz", "Principiante", 12, 8.00m, tiposDeporte[0].Id, "Pista Cubierta 1 — IMD"));
             }
@@ -213,6 +217,8 @@ namespace AppForSEII.API.Data
             if (clasesSet.FirstOrDefault(c => c.Descripcion == "Clase de tenis nivel intermedio, enfocada en el saque.") == null) {
                 clasesSet.Add(new ClaseDeportiva("Clase de tenis nivel intermedio, enfocada en el saque.", DateTime.Now.AddDays(7).Date.AddHours(9), "Laura Gómez", "Intermedio", 10, 10.50m, tiposDeporte[1].Id, "Pista Exterior Tenis — Campus"));
             }
+
+
 
             //it saves the modification of dbcontext to the database
             dbContext.SaveChanges();

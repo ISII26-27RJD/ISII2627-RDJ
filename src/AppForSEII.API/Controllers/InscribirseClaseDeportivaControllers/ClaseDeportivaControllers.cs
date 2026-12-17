@@ -196,6 +196,10 @@ namespace AppForSEII.API.Controllers
                 {
                     ModelState.AddModelError("ClasesInscritas", $"Error! La clase deportiva '{item.ClaseDeportivaId}' no esta disponible para inscribirse");
                 }
+                else if (sportClass.Descripcion.Contains("Remota") || sportClass.Descripcion.Contains("Online"))
+                {
+                    ModelState.AddModelError("Descripcion", "Error: el tipo de clase deportiva seleccionado no esta disponible en el sistema");                    
+                }
                 else
                 {
                     // el precio de esta clase es lo que vale una plaza por las plazas que coje

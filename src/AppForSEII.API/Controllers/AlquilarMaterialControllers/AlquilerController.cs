@@ -85,7 +85,12 @@ namespace AppForSEII.API.Controllers.AlquilarMaterialControllers
             {
                 Material? material = materiales.FirstOrDefault(m => m.Nombre == item.Nombre);
 
-                if(material == null)
+                if(item.Nombre.Length > 40)
+                {
+                    ModelState.AddModelError("NombreItem", "la longitud del nombre del material seleccionado no esta soportada");
+                }
+            
+                else if(material == null)
                 {
 
                     ModelState.AddModelError("AlquilerItem", $"Material '{item.Nombre}' no esta disponible");

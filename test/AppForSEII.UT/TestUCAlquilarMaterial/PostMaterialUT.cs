@@ -29,7 +29,7 @@ namespace AppForSEII.UT.TestUCAlquilarMaterial
             {
 
                 new TipoMaterial("Seguridad"),
-                new TipoMaterial("Entrenamiento")
+                new TipoMaterial("Entrenamiento"),
 
             };
 
@@ -74,6 +74,8 @@ namespace AppForSEII.UT.TestUCAlquilarMaterial
 
             var itemsMal2 = new List<ItemsMaterialDTO>(){new ItemsMaterialDTO(1, "Rodilleras", (decimal)1.0, 9999, "Seguridad", "Futbol")};
 
+            var itemsMal3 = new List<ItemsMaterialDTO>(){new ItemsMaterialDTO(1, "Rodillerasssssssssssssssssssssssssssssssssssssssssssss", (decimal)1.0, 1, "Seguridad", "Futbol")};
+
             var fechaErronea = new AlquilerMaterialPOSTDTO(DNI, nombre, apellidos, telefono, metodoPago, DateTime.Now.AddDays(-1) , new List<ItemsMaterialDTO>());
 
             var numeroMaterialesErroneo = new AlquilerMaterialPOSTDTO(DNI, nombre, apellidos, telefono, metodoPago, DateTime.Now , new List<ItemsMaterialDTO>());
@@ -84,6 +86,8 @@ namespace AppForSEII.UT.TestUCAlquilarMaterial
 
             var cantidadErroneo = new AlquilerMaterialPOSTDTO(DNI, nombre, apellidos, telefono, metodoPago, DateTime.Now , itemsMal2);
 
+            var nombreSuperaLongitud = new AlquilerMaterialPOSTDTO(DNI, nombre, apellidos, telefono, metodoPago, DateTime.Now, itemsMal3);
+
              var allTests = new List<object[]>
             {             
                 new object[] { fechaErronea, "Fecha no valida",  },
@@ -91,6 +95,7 @@ namespace AppForSEII.UT.TestUCAlquilarMaterial
                 new object[] { usuarioErroneo, "Error! UserName is not registered", },
                 new object[] { materialErroneo, "Material 'Barra de pan' no esta disponible", },
                 new object[] { cantidadErroneo, "No hay stock suficiente de material 'Rodilleras'", },
+                new object[] { nombreSuperaLongitud, "la longitud del nombre del material seleccionado no esta soportada"}
             };
 
             return allTests;

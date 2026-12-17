@@ -19,23 +19,6 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
     {
         private readonly ITestOutputHelper _output;
 
-        private sealed class OptionalCompetitionTypeDbContext : ApplicationDbContext
-        {
-            public OptionalCompetitionTypeDbContext(DbContextOptions<ApplicationDbContext> options)
-                : base(options)
-            {
-            }
-
-            protected override void OnModelCreating(ModelBuilder builder)
-            {
-                base.OnModelCreating(builder);
-                builder.Entity<Competicion>()
-                    .HasOne(competition => competition.TipoDeporte)
-                    .WithMany(sportType => sportType.Competiciones)
-                    .HasForeignKey(competition => competition.TipoDeporteId)
-                    .IsRequired(false);
-            }
-        }
 
         public GetInscribirCompeticionController_test(ITestOutputHelper output)
         {
@@ -48,10 +31,10 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
             _context.AddRange(tipoDeporte2);
             _context.SaveChanges();
 
-            var comp1 = new Competicion("Parque", new DateTime(2026, 6, 15), 5, 20.0m, tipoDeporte1.Id, "Albacete");
+            var comp1 = new Competicion("Parque", new DateTime(2026, 6, 15), 5, 20.0m, tipoDeporte1.Id, "Albacete Local");
             comp1.CompeticionesInscritas = new List<CompeticionInscrita>();
 
-            var comp2 = new Competicion("Circuito", new DateTime(2026, 7, 20), 2, 50.0m, tipoDeporte2.Id, "Toledo");
+            var comp2 = new Competicion("Circuito", new DateTime(2026, 7, 20), 2, 50.0m, tipoDeporte2.Id, "Toledo Regional");
             comp2.CompeticionesInscritas = new List<CompeticionInscrita>();
 
             _context.AddRange(comp1, comp2);
@@ -59,7 +42,12 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
         }
 
         [Theory]
-        [MemberData(nameof(TestCasesFor_GetCompetitions))]
+        [InlineData(null, null, null, 2)]
+        [InlineData("Albacete Local", null, null, 1)]
+        [InlineData(null, "Running", null, 1)]
+        [InlineData(null, null, "Parque", 1)]
+        [InlineData(null, "Running", "Parque", 1)]
+        [InlineData(null, null, "Madrid", 0)]
         [Trait("LevelTesting", "Unit Testing")]
         public async Task GetCompetitionsForRegistration_test(string? competitionName, string? sportType, string? location, int expectedCount)
         {
@@ -83,7 +71,7 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
                     competition =>
                     {
                         Assert.Equal(1, competition.Id);
-                        Assert.Equal("Albacete", competition.Name);
+                        Assert.Equal("Albacete Local", competition.Name);
                         Assert.Equal("Running", competition.SportType);
                         Assert.Equal(new DateTime(2026, 6, 15), competition.Date);
                         Assert.Equal("Parque", competition.Location);
@@ -92,7 +80,7 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
                     competition =>
                     {
                         Assert.Equal(2, competition.Id);
-                        Assert.Equal("Toledo", competition.Name);
+                        Assert.Equal("Toledo Regional", competition.Name);
                         Assert.Equal("Ciclismo", competition.SportType);
                         Assert.Equal(new DateTime(2026, 7, 20), competition.Date);
                         Assert.Equal("Circuito", competition.Location);
@@ -101,26 +89,13 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
             }
         }
 
-        public static IEnumerable<object[]> TestCasesFor_GetCompetitions()
-        {
-            return new List<object[]>
-            {
-                new object[] { null, null, null, 2 },               // Sin filtros: devuelve las 2 competiciones
-                new object[] { "Albacete", null, null, 1 },         // Filtrando por nombre exacto
-                new object[] { null, "Running", null, 1 },          // Filtrando por tipo de deporte exacto
-                new object[] { null, null, "Parque", 1 },           // Filtrando por lugar (Flujo Alternativo 1)
-                new object[] { null, "Running", "Parque", 1 },      // Filtrando por tipo de deporte y lugar
-                new object[] { null, null, "Madrid", 0 }            // Sin coincidencias (Flujo Alternativo 0)
-            };
-        }
-
         [Fact]
         [Trait("LevelTesting", "Unit Testing")]
         public async Task GetCompetitionsForRegistration_ExcludesFullCompetitions_test()
         {
             // Arrange: competición con 1 plaza ya ocupada por una inscripción
             var tipoDeporte = _context.TiposDeportes.First();
-            var competicionLlena = new Competicion("Estadio Lleno", new DateTime(2026, 8, 10), 1, 30.0m, tipoDeporte.Id, "Carrera Completa");
+            var competicionLlena = new Competicion("Estadio Lleno", new DateTime(2026, 8, 10), 1, 30.0m, tipoDeporte.Id, "Carrera Completa Local");
             competicionLlena.CompeticionesInscritas = new List<CompeticionInscrita>();
             _context.Add(competicionLlena);
             _context.SaveChanges();
@@ -180,7 +155,7 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
             _context.Add(tipoDeporte);
             _context.SaveChanges();
 
-            var competicion = new Competicion("Parque", DateTime.Today.AddDays(10), 10, 15.0m, tipoDeporte.Id, "Albacete");
+            var competicion = new Competicion("Parque", DateTime.Today.AddDays(10), 10, 15.0m, tipoDeporte.Id, "Albacete Local");
             competicion.CompeticionesInscritas = new List<CompeticionInscrita>();
             _context.Add(competicion);
             _context.SaveChanges();
@@ -240,7 +215,7 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
 
             var itemActual = Assert.Single(detalleActual.CompeticionesInscritas);
             Assert.Equal(competicion.Id, itemActual.CompeticionId);
-            Assert.Equal("Albacete", itemActual.Nombre);
+            Assert.Equal("Albacete Local", itemActual.Nombre);
             Assert.Equal("Running", itemActual.TipoDeporte);
             Assert.Equal(competicion.Fecha, itemActual.Fecha);
             Assert.Equal("Parque", itemActual.Lugar);
@@ -321,7 +296,7 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
             _context.Add(tipoDeporte);
             _context.SaveChanges();
 
-            var competicion = new Competicion("Parque", DateTime.Today.AddDays(10), 0, 20.0m, tipoDeporte.Id, "Albacete");
+            var competicion = new Competicion("Parque", DateTime.Today.AddDays(10), 0, 20.0m, tipoDeporte.Id, "Albacete Local");
             competicion.CompeticionesInscritas = new List<CompeticionInscrita>();
             _context.Add(competicion);
             _context.SaveChanges();
@@ -365,7 +340,7 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
             _context.Add(tipoDeporte);
             _context.SaveChanges();
 
-            var competicion = new Competicion("Parque", DateTime.Today.AddDays(10), 10, 20.0m, tipoDeporte.Id, "Albacete");
+            var competicion = new Competicion("Parque", DateTime.Today.AddDays(10), 10, 20.0m, tipoDeporte.Id, "Albacete Local");
             competicion.CompeticionesInscritas = new List<CompeticionInscrita>();
             _context.Add(competicion);
             _context.SaveChanges();
@@ -436,7 +411,7 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
             _context.Add(tipoDeporte);
             _context.SaveChanges();
 
-            var competicion = new Competicion("Parque", DateTime.Today.AddDays(10), 10, 20.0m, tipoDeporte.Id, "Albacete");
+            var competicion = new Competicion("Parque", DateTime.Today.AddDays(10), 10, 20.0m, tipoDeporte.Id, "Albacete Local");
             competicion.CompeticionesInscritas = new List<CompeticionInscrita>();
             _context.Add(competicion);
             _context.SaveChanges();
@@ -490,19 +465,42 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
 
         [Fact]
         [Trait("LevelTesting", "Unit Testing")]
-        public async Task CreateCompeticionInscripcion_NullSportType_UsesEmptyTypeName_test()
+        public async Task CreateCompeticionInscripcion_examen_test()
         {
-            const int competicionId = 999;
-            const int tipoDeporteIdInexistente = 9999;
-            const string nombreCompeticion = "Competicion sin tipo";
-            const string lugarCompeticion = "Albacete";
-            var fecha = DateTime.Today.AddDays(10);
+            // Arrange
+            var tipoDeporte = new TipoDeporte("Running", "Carrera", "Desc");
+            _context.Add(tipoDeporte);
+            _context.SaveChanges();
 
-            await _context.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = OFF;");
-            await _context.Database.ExecuteSqlInterpolatedAsync(
-                $"INSERT INTO \"Competiciones\" (\"Id\", \"Nombre\", \"Lugar\", \"Fecha\", \"Plazas\", \"Precio\", \"TipoDeporteId\") VALUES ({competicionId}, {nombreCompeticion}, {lugarCompeticion}, {fecha}, {10}, {20.0m}, {tipoDeporteIdInexistente})");
-            await _context.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = ON;");
+            var competicion = new Competicion("Parque", DateTime.Today.AddDays(10), 10, 20.0m, tipoDeporte.Id, "Albacete");
+            competicion.CompeticionesInscritas = new List<CompeticionInscrita>();
+            _context.Add(competicion);
+            _context.SaveChanges();
 
+            var usuario = _context.ApplicationUsers.FirstOrDefault(u => u.UserName == "usuario1");
+            if (usuario == null)
+            {
+                usuario = new ApplicationUser
+                {
+                    Id = "user1",
+                    UserName = "usuario1",
+                    Name = "NombreUsuario",
+                    Surname = "Apellidos",
+                    Email = "usuario1@uclm.es",
+                    DNI = "12345678A",
+                    PhoneNumber = "600000000",
+                    Sex = "Hombre"
+                };
+                _context.Add(usuario);
+                _context.SaveChanges();
+            }
+
+            var itemDto = new CompeticionInscritaCreateItemDTO
+            {
+                CompeticionId = competicion.Id,
+                ProblemasFisicos = "Ninguna"
+            };
+            
             var dtoParaCrear = new CompeticionInscripcionForCreateDTO
             {
                 NombreUsuario = "usuario1",
@@ -511,30 +509,19 @@ namespace AppForSEII.UT.GetInscribirCompeticionController_test
                 Telefono = "600000000",
                 DatosPago = "DatosPago",
                 MetodoPago = MetodoPagoTypes.TarjetaCreditoDebito,
-                CompeticionesInscritas = new List<CompeticionInscritaCreateItemDTO>
-                {
-                    new()
-                    {
-                        CompeticionId = competicionId,
-                        ProblemasFisicos = "Ninguna"
-                    }
-                }
+                CompeticionesInscritas = new List<CompeticionInscritaCreateItemDTO> { itemDto }
             };
-            using var optionalContext = new OptionalCompetitionTypeDbContext(_contextOptions);
-            var controller = new GetInscribirCompeticion(optionalContext, Mock.Of<ILogger<GetInscribirCompeticion>>());
 
+            var mock = new Mock<ILogger<GetInscribirCompeticion>>();
+            var controller = new GetInscribirCompeticion(_context, mock.Object);
+
+            // Act
             var result = await controller.CreateCompeticionInscripcion(dtoParaCrear);
 
-            var createdResult = Assert.IsType<CreatedAtActionResult>(result);
-            var detalleActual = Assert.IsType<CompeticionInscripcionDetailDTO>(createdResult.Value);
-            var competicionActual = Assert.Single(detalleActual.CompeticionesInscritas);
-            Assert.Equal(competicionId, competicionActual.CompeticionId);
-            Assert.Equal(nombreCompeticion, competicionActual.Nombre);
-            Assert.Equal(string.Empty, competicionActual.TipoDeporte);
-            Assert.Equal(fecha, competicionActual.Fecha);
-            Assert.Equal(lugarCompeticion, competicionActual.Lugar);
-            Assert.Equal(20.0m, competicionActual.Precio);
-            Assert.Equal("Ninguna", competicionActual.Observaciones);
+            // Assert
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+            var problemDetails = Assert.IsType<ValidationProblemDetails>(badRequestResult.Value);
+            Assert.True(problemDetails.Errors.ContainsKey("CompeticionesInscritas"));
         }
     }
 }

@@ -179,9 +179,9 @@ namespace AppForSEII.API.Data
 
             // Insertar Competiciones si no existen
             var competicionesSet = dbContext.Set<Competicion>();
-            if (competicionesSet.FirstOrDefault(c => c.Nombre == "Torneo Otoño Pádel 2026") == null) {
+            if (competicionesSet.FirstOrDefault(c => c.Nombre == "Torneo Otoño Pádel 2026 Local") == null) {
                 var competicion1 = new Competicion {
-                    Nombre = "Torneo Otoño Pádel 2026",
+                    Nombre = "Torneo Otoño Pádel 2026 Local",
                     Lugar = "Pabellón Universitario IMD",
                     Fecha = DateTime.Now.AddDays(15),
                     Plazas = 16,
@@ -191,9 +191,9 @@ namespace AppForSEII.API.Data
                 competicionesSet.Add(competicion1);
             }
 
-            if (competicionesSet.FirstOrDefault(c => c.Nombre == "Liga Local Tenis Individual") == null) {
+            if (competicionesSet.FirstOrDefault(c => c.Nombre == "Liga Local Tenis Individual Local") == null) {
                 var competicion2 = new Competicion {
-                    Nombre = "Liga Local Tenis Individual",
+                    Nombre = "Liga Local Tenis Individual Local",
                     Lugar = "Club Tenis Albacete",
                     Fecha = DateTime.Now.AddDays(30),
                     Plazas = 32,
@@ -202,6 +202,14 @@ namespace AppForSEII.API.Data
                 };
                 competicionesSet.Add(competicion2);
             }
+            var competicion3 = new Competicion {
+                    Nombre = "Liga Local Tenis Individual Local",
+                    Lugar = "Club Tenis Albacete",
+                    Fecha = DateTime.Now.AddDays(30),
+                    Plazas = 32,
+                    Precio = 20.00m,
+                    TipoDeporteId = tiposDeporte[3].Id
+                };
 
             // clases deportivas de ejemplo (caso de uso inscribirse a clases deportivas)
             // solo se crean si no estan ya en la base de datos
